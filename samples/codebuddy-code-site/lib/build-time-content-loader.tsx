@@ -34,7 +34,9 @@ const metadataCache = new Map<string, ContentMetadata>()
 function getBaseUrl(): string {
   // 优先使用环境变量配置的 API 基础路径
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || ''
-  return baseUrl
+  // 如果设置了 basePath，需要包含在 URL 中
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '/cli'
+  return baseUrl + basePath
 }
 
 // 加载构建时生成的静态内容
