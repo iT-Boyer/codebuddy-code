@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Onboarding Demo</title>
+    <style>
+        body { font-family: monospace; background: #1a1a1a; color: #00ff00; padding: 20px; }
+        .project-tree { border: 1px solid #333; padding: 15px; margin: 10px 0; }
+        .component { margin: 5px 0; padding: 5px; }
+        .component.found { background: #004400; }
+        .checkmark { color: #00ff00; }
+    </style>
+</head>
+<body>
+    <h2>🚀 Project Onboarding</h2>
+    <div class="project-tree">
+        <h3>📊 Project Structure</h3>
+        <div class="component" id="frontend">
+            <span>Frontend: React + TypeScript</span>
+            <span class="checkmark" style="display: none;">✅</span>
+        </div>
+        <div class="component" id="backend">
+            <span>Backend: Node.js + Express</span>
+            <span class="checkmark" style="display: none;">✅</span>
+        </div>
+        <div class="component" id="database">
+            <span>Database: PostgreSQL</span>
+            <span class="checkmark" style="display: none;">✅</span>
+        </div>
+        <div class="component" id="tests">
+            <span>Tests: Jest + Cypress</span>
+            <span class="checkmark" style="display: none;">✅</span>
+        </div>
+    </div>
+
+    <script>
+        const components = ['frontend', 'backend', 'database', 'tests'];
+        let index = 0;
+        
+        function discoverComponents() {
+            if (index < components.length) {
+                const component = document.getElementById(components[index]);
+                component.classList.add('found');
+                component.querySelector('.checkmark').style.display = 'inline';
+                index++;
+                setTimeout(discoverComponents, 800);
+            }
+        }
+        
+        setTimeout(discoverComponents, 1000);
+    </script>
+</body>
+</html>

@@ -1,83 +1,69 @@
-import type { ContentItem } from "@/lib/dynamic-content-loader"
+"use client"
+
 import { DescriptionInstallation } from "./content-types/description-installation"
 import { DescriptionCode } from "./content-types/description-code"
 import { MultipletabExamples } from "./content-types/multipletab-examples"
+import { EnhancedFeaturesSection } from "./enhanced-features-section"
+import { InteractiveDemoSection } from "./interactive-demo-section"
+import type { ContentItem } from "@/lib/build-time-content-loader"
 
 interface ContentRendererProps {
-  content: ContentItem
+  content: ContentItem[]
 }
 
 export function ContentRenderer({ content }: ContentRendererProps) {
-  const { metadata, content: markdownContent } = content
+  return (
+    <div>
+      {content.map((item, index) => {
+        switch (item.type) {
+          case "description_installation":
+            return (
+              <DescriptionInstallation
+                key={index}
+                title={item.title}
+                description={item.description}
+                installation={item.installation}
+              />
+            )
 
-  switch (metadata.type) {
-    case "description_installation":
-      return (
-        <DescriptionInstallation
-          title={metadata.title || "Your Intelligent Coding Companion"}
-          description={metadata.description || "From idea to implementation in a single command."}
-          installCommand={metadata.installCommand || "npm install -g @tencent-ai/codebuddy-code@beta"}
-          content={markdownContent}
-        />
-      )
+          case "description_code":
+            return (
+              <DescriptionCode
+                key={index}
+                title={item.title}
+                description={item.description}
+                details={item.details}
+                code={item.code}
+                copyable={item.copyable}
+                actions={item.actions}
+              />
+            )
 
-    case "description_code":
-      return (
-        <DescriptionCode
-          title={metadata.title || "CodeBuddy.md"}
-          description={
-            metadata.description ||
-            "An open-standard markdown file that functions as a comprehensive playbook for AI development assistants."
-          }
-          codeExample={
-            metadata.codeExample ||
-            "# Setup commands\n- Install deps: `npm install`\n- Start dev server: `npm dev`\n- Run tests: `npm test`"
-          }
-          exploreUrl={metadata.exploreUrl}
-          howToUseUrl={metadata.howToUseUrl}
-          content={markdownContent}
-        />
-      )
+          case "multipletab_exampls":
+            return (
+              <EnhancedFeaturesSection
+                key={index}
+                title={item.title}
+                description={item.description}
+                tabs={item.tabs || []}
+                examples={item.examples || []}
+              />
+            )
 
-    case "multipletab_exampls":
-      return (
-        <MultipletabExamples
-          title={metadata.title || "What Can You Do with CodeBuddy Code?"}
-          description={
-            metadata.description || "Explore the powerful features that make CodeBuddy your ultimate coding companion."
-          }
-          tabs={
-            metadata.tabs || [
-              {
-                id: "onboarding",
-                title: "Faster Project Onboarding",
-                description: "CodeBuddy Code quickly analyzes and explains your entire project.",
-                features: [
-                  "Automatically maps dependencies and structure in seconds",
-                  "No need to manually sift through files to understand the codebase",
-                ],
-              },
-            ]
-          }
-          content={markdownContent}
-        />
-      )
+          case "interactive_demo":
+            return (
+              <InteractiveDemoSection 
+                key={index}
+                title={item.title}
+                description={item.description}
+                examples={item.examples || []}
+              />
+            )
 
-    default:
-      return (
-        <div className="py-16 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl font-bold mb-6">{metadata.title || "Content"}</h2>
-            <div className="bg-yellow-100 border-l-4 border-yellow-500 p-4 mb-6">
-              <p className="text-yellow-800">
-                <strong>Unknown content type:</strong> {metadata.type}
-              </p>
-            </div>
-            <div className="prose prose-lg max-w-none">
-              <pre className="whitespace-pre-wrap bg-gray-100 p-4 rounded">{markdownContent}</pre>
-            </div>
-          </div>
-        </div>
-      )
-  }
+          default:
+            return null
+        }
+      })}
+    </div>
+  )
 }

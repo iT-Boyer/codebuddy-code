@@ -1,0 +1,21 @@
+{
+  "buildTime": "2025-09-09T06:47:56.829Z",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "pages": [
+    "whatsnew"
+  ],
+  "totalItems": 8,
+  "buildStats": {
+    "processedFiles": 8,
+    "missingFiles": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "validation": {
+    "errors": [],
+    "warnings": []
+  }
+}

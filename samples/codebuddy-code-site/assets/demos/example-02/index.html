@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Jump Jump - WebGL Mini Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #98D8E8 100%);
+            overflow: hidden;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            background: transparent;
+        }
+
+        #gameUI {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .score {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .high-score {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 16px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .settings-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            pointer-events: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .touch-area {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40%;
+            pointer-events: auto;
+            background: transparent;
+        }
+
+        .charge-indicator {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform: translate(-50%, 50%);
+            width: 80px;
+            height: 80px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: none;
+        }
+
+        .charge-fill {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            transition: all 0.1s ease;
+        }
+
+        .direction-joystick {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translate(-50%, 50%);
+            width: 120px;
+            height: 120px;
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            display: none;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(10px);
+        }
+
+        .joystick-knob {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            transition: all 0.1s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .power-bar {
+            position: absolute;
+            bottom: 15%;
+            right: 20px;
+            width: 20px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: none;
+            backdrop-filter: blur(10px);
+        }
+
+        .power-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(to top, #4ECDC4 0%, #FF6B35 50%, #FF3030 100%);
+            border-radius: 10px;
+            transition: height 0.1s ease;
+        }
+
+        .boundary-indicator {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .boundary-warning {
+            position: absolute;
+            border: 3px solid rgba(255, 0, 0, 0.6);
+            background: rgba(255, 0, 0, 0.1);
+            border-radius: 10px;
+            animation: pulse 1s infinite;
+            display: none;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        .modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 300px;
+            width: 80%;
+        }
+
+        .btn {
+            background: #FF6B35;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            margin: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #E55A2B;
+        }
+
+        .btn-secondary {
+            background: #4ECDC4;
+        }
+
+        .btn-secondary:hover {
+            background: #45B7B8;
+        }
+
+        .score-display {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .final-score {
+            font-size: 28px;
+            font-weight: bold;
+            color: #FF6B35;
+            margin-bottom: 10px;
+        }
+
+        .best-score {
+            font-size: 18px;
+            color: #666;
+        }
+
+        .share-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .share-section p {
+            margin-bottom: 15px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .share-btn {
+            background: #1AAD19;
+            margin: 5px;
+            font-size: 14px;
+            padding: 8px 16px;
+        }
+
+        .share-btn:hover {
+            background: #179B16;
+        }
+
+        .share-btn:first-of-type {
+            background: #07C160;
+        }
+
+        .share-btn:first-of-type:hover {
+            background: #06AD56;
+        }
+
+        @media (max-width: 480px) {
+            .score {
+                font-size: 20px;
+            }
+
+            .high-score {
+                font-size: 14px;
+            }
+
+            .final-score {
+                font-size: 24px;
+            }
+
+            .share-btn {
+                display: block;
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="gameUI">
+        <div class="hud">
+            <div>
+                <div class="score" id="currentScore">0</div>
+                <div class="high-score" id="highScore">Best: 0</div>
+            </div>
+            <button class="settings-btn" id="settingsBtn">⚙</button>
+        </div>
+
+        <div class="touch-area" id="touchArea">
+            <div class="charge-indicator" id="chargeIndicator">
+                <div class="charge-fill" id="chargeFill"></div>
+            </div>
+            <div class="direction-joystick" id="directionJoystick">
+                <div class="joystick-knob" id="joystickKnob"></div>
+            </div>
+            <div class="power-bar" id="powerBar">
+                <div class="power-fill" id="powerFill"></div>
+            </div>
+        </div>
+
+        <div class="boundary-indicator" id="boundaryIndicator">
+            <div class="boundary-warning" id="boundaryWarning"></div>
+        </div>
+
+        <div class="modal" id="pauseModal">
+            <div class="modal-content">
+                <h2>Game Paused</h2>
+                <button class="btn" id="resumeBtn">Resume</button>
+                <button class="btn btn-secondary" id="restartBtn">Restart</button>
+                <button class="btn btn-secondary" id="muteBtn">Sound: ON</button>
+            </div>
+        </div>
+
+        <div class="modal" id="gameOverModal">
+            <div class="modal-content">
+                <h2>🎮 Game Over</h2>
+                <div class="score-display">
+                    <div class="final-score">Score: <span id="finalScore">0</span></div>
+                    <div class="best-score">Best: <span id="finalBestScore">0</span></div>
+                </div>
+                <div class="share-section">
+                    <p>🏆 Share your score!</p>
+                    <button class="btn share-btn" id="shareWeChatBtn">📱 WeChat</button>
+                    <button class="btn share-btn" id="shareWebBtn">🔗 Web Link</button>
+                </div>
+                <button class="btn" id="playAgainBtn">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // WebGL Game Engine
+        class JumpJumpGame {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.gl = null;
+                this.shaderProgram = null;
+                this.camera = null;
+                this.player = null;
+                this.platforms = [];
+                this.score = 0;
+                this.highScore = this.getHighScore();
+                this.gameState = 'playing'; // playing, paused, gameOver
+                this.lastTime = 0;
+                this.deltaTime = 0;
+
+                // Enhanced input handling
+                this.isCharging = false;
+                this.chargeStartTime = 0;
+                this.chargeAmount = 0;
+                this.jumpDirection = { x: 0, z: 0 }; // 手动控制的跳跃方向
+                this.joystickActive = false;
+                this.joystickCenter = { x: 0, y: 0 };
+                this.joystickOffset = { x: 0, y: 0 };
+
+                // Enhanced physics parameters
+                this.physics = {
+                    gravity: 12.0,           // 更强的重力感
+                    jumpPowerMin: 2.5,       // 最小跳跃力度
+                    jumpPowerMax: 6.0,       // 最大跳跃力度
+                    horizontalDamping: 0.98, // 空气阻力
+                    bounceEffect: 0.15,      // 着陆弹跳效果
+                    chargeSpeed: 1.8,        // 蓄力速度
+                    maxChargeTime: 2.5       // 最大蓄力时间
+                };
+
+                // Boundary system
+                this.boundaries = {
+                    size: 12,                // 边界大小
+                    warningZone: 10,         // 警告区域
+                    fallLimit: -4,           // 掉落限制
+                    isWarning: false         // 是否在警告状态
+                };
+
+                // Audio system
+                this.audioContext = null;
+                this.sounds = {};
+                this.isMuted = this.getMuteSetting();
+                this.backgroundMusic = null;
+
+                this.init();
+            }
+
+            init() {
+                this.setupCanvas();
+                this.initWebGL();
+                this.initShaders();
+                this.initCamera();
+                this.initPlayer();
+                this.initPlatforms();
+                this.initAudio();
+                this.setupEventListeners();
+                this.updateUI();
+                this.gameLoop();
+            }
+
+            setupCanvas() {
+                const dpr = window.devicePixelRatio || 1;
+                const rect = this.canvas.getBoundingClientRect();
+
+                this.canvas.width = rect.width * dpr;
+                this.canvas.height = rect.height * dpr;
+                this.canvas.style.width = rect.width + 'px';
+                this.canvas.style.height = rect.height + 'px';
+
+                this.aspectRatio = this.canvas.width / this.canvas.height;
+            }
+
+            initWebGL() {
+                this.gl = this.canvas.getContext('webgl') || this.canvas.getContext('experimental-webgl');
+
+                if (!this.gl) {
+                    alert('WebGL not supported');
+                    return;
+                }
+
+                this.gl.enable(this.gl.DEPTH_TEST);
+                this.gl.enable(this.gl.CULL_FACE);
+                this.gl.clearColor(0.53, 0.81, 0.92, 1.0); // Sky blue
+                this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+            }
+
+            initShaders() {
+                const vertexShaderSource = `
+                    attribute vec3 aPosition;
+                    attribute vec3 aNormal;
+                    attribute vec2 aTexCoord;
+                    
+                    uniform mat4 uModelMatrix;
+                    uniform mat4 uViewMatrix;
+                    uniform mat4 uProjectionMatrix;
+                    uniform mat4 uNormalMatrix;
+                    
+                    varying vec3 vNormal;
+                    varying vec3 vPosition;
+                    varying vec2 vTexCoord;
+                    
+                    void main() {
+                        vec4 worldPosition = uModelMatrix * vec4(aPosition, 1.0);
+                        vPosition = worldPosition.xyz;
+                        vNormal = normalize((uNormalMatrix * vec4(aNormal, 0.0)).xyz);
+                        vTexCoord = aTexCoord;
+                        
+                        gl_Position = uProjectionMatrix * uViewMatrix * worldPosition;
+                    }
+                `;
+
+                const fragmentShaderSource = `
+                    precision mediump float;
+                    
+                    uniform vec3 uColor;
+                    uniform vec3 uLightDirection;
+                    uniform vec3 uLightColor;
+                    uniform vec3 uAmbientColor;
+                    
+                    varying vec3 vNormal;
+                    varying vec3 vPosition;
+                    varying vec2 vTexCoord;
+                    
+                    void main() {
+                        vec3 normal = normalize(vNormal);
+                        float lightIntensity = max(dot(normal, -uLightDirection), 0.0);
+                        
+                        vec3 ambient = uAmbientColor * uColor;
+                        vec3 diffuse = uLightColor * uColor * lightIntensity;
+                        
+                        gl_FragColor = vec4(ambient + diffuse, 1.0);
+                    }
+                `;
+
+                const vertexShader = this.createShader(this.gl.VERTEX_SHADER, vertexShaderSource);
+                const fragmentShader = this.createShader(this.gl.FRAGMENT_SHADER, fragmentShaderSource);
+
+                this.shaderProgram = this.gl.createProgram();
+                this.gl.attachShader(this.shaderProgram, vertexShader);
+                this.gl.attachShader(this.shaderProgram, fragmentShader);
+                this.gl.linkProgram(this.shaderProgram);
+
+                if (!this.gl.getProgramParameter(this.shaderProgram, this.gl.LINK_STATUS)) {
+                    console.error('Shader program failed to link:', this.gl.getProgramInfoLog(this.shaderProgram));
+                    return;
+                }
+
+                this.gl.useProgram(this.shaderProgram);
+
+                // Get attribute and uniform locations
+                this.programInfo = {
+                    attribLocations: {
+                        position: this.gl.getAttribLocation(this.shaderProgram, 'aPosition'),
+                        normal: this.gl.getAttribLocation(this.shaderProgram, 'aNormal'),
+                        texCoord: this.gl.getAttribLocation(this.shaderProgram, 'aTexCoord'),
+                    },
+                    uniformLocations: {
+                        modelMatrix: this.gl.getUniformLocation(this.shaderProgram, 'uModelMatrix'),
+                        viewMatrix: this.gl.getUniformLocation(this.shaderProgram, 'uViewMatrix'),
+                        projectionMatrix: this.gl.getUniformLocation(this.shaderProgram, 'uProjectionMatrix'),
+                        normalMatrix: this.gl.getUniformLocation(this.shaderProgram, 'uNormalMatrix'),
+                        color: this.gl.getUniformLocation(this.shaderProgram, 'uColor'),
+                        lightDirection: this.gl.getUniformLocation(this.shaderProgram, 'uLightDirection'),
+                        lightColor: this.gl.getUniformLocation(this.shaderProgram, 'uLightColor'),
+                        ambientColor: this.gl.getUniformLocation(this.shaderProgram, 'uAmbientColor'),
+                    },
+                };
+            }
+
+            createShader(type, source) {
+                const shader = this.gl.createShader(type);
+                this.gl.shaderSource(shader, source);
+                this.gl.compileShader(shader);
+
+                if (!this.gl.getShaderParameter(shader, this.gl.COMPILE_STATUS)) {
+                    console.error('Shader compilation error:', this.gl.getShaderInfoLog(shader));
+                    this.gl.deleteShader(shader);
+                    return null;
+                }
+
+                return shader;
+            }
+
+            initCamera() {
+                this.camera = {
+                    position: [0, 5, 8],
+                    target: [0, 0, 0],
+                    up: [0, 1, 0],
+                    fov: 45 * Math.PI / 180,
+                    near: 0.1,
+                    far: 100.0
+                };
+            }
+
+            initPlayer() {
+                this.player = {
+                    position: [0, 1, 0],
+                    velocity: [0, 0, 0],
+                    size: 0.5,
+                    color: [1.0, 0.4, 0.2], // Orange
+                    onGround: true,
+                    targetPlatform: null
+                };
+
+                // Create cube geometry for player
+                this.playerGeometry = this.createCubeGeometry();
+            }
+
+            initPlatforms() {
+                this.platforms = [];
+
+                // Starting platform
+                this.platforms.push({
+                    position: [0, 0, 0],
+                    size: [2, 0.2, 2],
+                    color: [0.3, 0.8, 0.8] // Teal
+                });
+
+                // Generate initial platforms
+                for (let i = 1; i < 10; i++) {
+                    this.generateNextPlatform();
+                }
+
+                // Create platform geometry
+                this.platformGeometry = this.createCubeGeometry();
+            }
+
+            generateNextPlatform() {
+                const lastPlatform = this.platforms[this.platforms.length - 1];
+                const distance = 2 + Math.random() * 3; // Random distance between platforms
+                const angle = Math.random() * Math.PI * 2; // Random direction
+
+                const newPlatform = {
+                    position: [
+                        lastPlatform.position[0] + Math.cos(angle) * distance,
+                        0,
+                        lastPlatform.position[2] + Math.sin(angle) * distance
+                    ],
+                    size: [1.5 + Math.random() * 0.5, 0.2, 1.5 + Math.random() * 0.5],
+                    color: [
+                        0.5 + Math.random() * 0.5,
+                        0.5 + Math.random() * 0.5,
+                        0.5 + Math.random() * 0.5
+                    ]
+                };
+
+                this.platforms.push(newPlatform);
+            }
+
+            initAudio() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    this.createSounds();
+                    this.createBackgroundMusic();
+                } catch (error) {
+                    console.warn('Audio not supported:', error);
+                }
+            }
+
+            createSounds() {
+                // Jump sound - ascending tone
+                this.sounds.jump = this.createTone(220, 0.1, 'sawtooth');
+
+                // Landing sound - short percussive sound
+                this.sounds.land = this.createTone(110, 0.05, 'square');
+
+                // Charge sound - rising pitch
+                this.sounds.charge = this.createTone(330, 0.02, 'sine');
+
+                // Game over sound - descending tone
+                this.sounds.gameOver = this.createTone(165, 0.3, 'triangle');
+            }
+
+            createTone(frequency, duration, waveType = 'sine') {
+                return () => {
+                    if (this.isMuted || !this.audioContext) return;
+
+                    const oscillator = this.audioContext.createOscillator();
+                    const gainNode = this.audioContext.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(this.audioContext.destination);
+
+                    oscillator.frequency.setValueAtTime(frequency, this.audioContext.currentTime);
+                    oscillator.type = waveType;
+
+                    gainNode.gain.setValueAtTime(0.1, this.audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + duration);
+
+                    oscillator.start(this.audioContext.currentTime);
+                    oscillator.stop(this.audioContext.currentTime + duration);
+                };
+            }
+
+            createBackgroundMusic() {
+                if (this.isMuted || !this.audioContext) return;
+
+                // Simple background music loop
+                const playMelody = () => {
+                    if (this.isMuted || this.gameState !== 'playing') return;
+
+                    const notes = [262, 294, 330, 349, 392, 440, 494, 523]; // C major scale
+                    const noteIndex = Math.floor(Math.random() * notes.length);
+
+                    const oscillator = this.audioContext.createOscillator();
+                    const gainNode = this.audioContext.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(this.audioContext.destination);
+
+                    oscillator.frequency.setValueAtTime(notes[noteIndex], this.audioContext.currentTime);
+                    oscillator.type = 'sine';
+
+                    gainNode.gain.setValueAtTime(0.02, this.audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, this.audioContext.currentTime + 0.5);
+
+                    oscillator.start(this.audioContext.currentTime);
+                    oscillator.stop(this.audioContext.currentTime + 0.5);
+
+                    setTimeout(playMelody, 1000 + Math.random() * 2000);
+                };
+
+                setTimeout(playMelody, 2000);
+            }
+
+            playSound(soundName) {
+                if (this.sounds[soundName]) {
+                    this.sounds[soundName]();
+                }
+            }
+
+            playJumpSound(chargeRatio) {
+                if (this.isMuted || !this.audioContext) return;
+
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+
+                // 根据蓄力程度调整音调：220Hz到440Hz
+                const frequency = 220 + (chargeRatio * 220);
+                oscillator.frequency.setValueAtTime(frequency, this.audioContext.currentTime);
+                oscillator.type = 'sawtooth';
+
+                // 根据蓄力程度调整音量和持续时间
+                const volume = 0.1 + (chargeRatio * 0.1);
+                const duration = 0.1 + (chargeRatio * 0.1);
+
+                gainNode.gain.setValueAtTime(volume, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + duration);
+
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + duration);
+            }
+
+            findNearestPlatform() {
+                let nearestPlatform = null;
+                let minDistance = Infinity;
+
+                // 找到玩家当前所在的平台
+                let currentPlatformIndex = -1;
+                for (let i = 0; i < this.platforms.length; i++) {
+                    const platform = this.platforms[i];
+                    const dx = Math.abs(platform.position[0] - this.player.position[0]);
+                    const dz = Math.abs(platform.position[2] - this.player.position[2]);
+
+                    if (dx < platform.size[0] / 2 + 0.5 && dz < platform.size[2] / 2 + 0.5) {
+                        currentPlatformIndex = i;
+                        break;
+                    }
+                }
+
+                // 寻找下一个可跳跃的平台（优先选择序列中的下一个）
+                for (let i = currentPlatformIndex + 1; i < this.platforms.length; i++) {
+                    const platform = this.platforms[i];
+                    const dx = platform.position[0] - this.player.position[0];
+                    const dz = platform.position[2] - this.player.position[2];
+                    const distance = Math.sqrt(dx * dx + dz * dz);
+
+                    // 优先选择合理距离内的下一个平台
+                    if (distance > 0.5 && distance < 8) {
+                        if (i === currentPlatformIndex + 1 || distance < minDistance) {
+                            minDistance = distance;
+                            nearestPlatform = platform;
+                            if (i === currentPlatformIndex + 1) break; // 优先选择紧邻的下一个
+                        }
+                    }
+                }
+
+                // 如果没找到合适的下一个平台，则选择最近的任意平台
+                if (!nearestPlatform) {
+                    for (const platform of this.platforms) {
+                        const dx = platform.position[0] - this.player.position[0];
+                        const dz = platform.position[2] - this.player.position[2];
+                        const distance = Math.sqrt(dx * dx + dz * dz);
+
+                        if (distance > 0.5 && distance < 8 && distance < minDistance) {
+                            minDistance = distance;
+                            nearestPlatform = platform;
+                        }
+                    }
+                }
+
+                return nearestPlatform;
+            }
+
+            toggleMute() {
+                this.isMuted = !this.isMuted;
+                this.setMuteSetting(this.isMuted);
+
+                const muteBtn = document.getElementById('muteBtn');
+                muteBtn.textContent = this.isMuted ? 'Sound: OFF' : 'Sound: ON';
+
+                if (!this.isMuted && this.audioContext && this.audioContext.state === 'suspended') {
+                    this.audioContext.resume();
+                }
+            }
+
+            createCubeGeometry() {
+                const positions = [
+                    // Front face
+                    -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, 0.5, 0.5, 0.5, -0.5, 0.5, 0.5,
+                    // Back face
+                    -0.5, -0.5, -0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 0.5, -0.5, -0.5,
+                    // Top face
+                    -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -0.5,
+                    // Bottom face
+                    -0.5, -0.5, -0.5, 0.5, -0.5, -0.5, 0.5, -0.5, 0.5, -0.5, -0.5, 0.5,
+                    // Right face
+                    0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, 0.5, 0.5, 0.5, -0.5, 0.5,
+                    // Left face
+                    -0.5, -0.5, -0.5, -0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 0.5, -0.5,
+                ];
+
+                const normals = [
+                    // Front
+                    0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+                    // Back
+                    0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
+                    // Top
+                    0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0,
+                    // Bottom
+                    0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0,
+                    // Right
+                    1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0,
+                    // Left
+                    -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0,
+                ];
+
+                const indices = [
+                    0, 1, 2, 0, 2, 3,    // front
+                    4, 5, 6, 4, 6, 7,    // back
+                    8, 9, 10, 8, 10, 11,    // top
+                    12, 13, 14, 12, 14, 15,    // bottom
+                    16, 17, 18, 16, 18, 19,    // right
+                    20, 21, 22, 20, 22, 23,    // left
+                ];
+
+                const positionBuffer = this.gl.createBuffer();
+                this.gl.bindBuffer(this.gl.ARRAY_BUFFER, positionBuffer);
+                this.gl.bufferData(this.gl.ARRAY_BUFFER, new Float32Array(positions), this.gl.STATIC_DRAW);
+
+                const normalBuffer = this.gl.createBuffer();
+                this.gl.bindBuffer(this.gl.ARRAY_BUFFER, normalBuffer);
+                this.gl.bufferData(this.gl.ARRAY_BUFFER, new Float32Array(normals), this.gl.STATIC_DRAW);
+
+                const indexBuffer = this.gl.createBuffer();
+                this.gl.bindBuffer(this.gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+                this.gl.bufferData(this.gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), this.gl.STATIC_DRAW);
+
+                return {
+                    position: positionBuffer,
+                    normal: normalBuffer,
+                    indices: indexBuffer,
+                    vertexCount: indices.length
+                };
+            }
+
+            setupEventListeners() {
+                const touchArea = document.getElementById('touchArea');
+                const settingsBtn = document.getElementById('settingsBtn');
+                const resumeBtn = document.getElementById('resumeBtn');
+                const restartBtn = document.getElementById('restartBtn');
+                const muteBtn = document.getElementById('muteBtn');
+
+                // Enhanced touch controls with joystick
+                touchArea.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    this.handleInputStart(touch.clientX, touch.clientY);
+                });
+
+                touchArea.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    if (this.isCharging && e.touches.length > 0) {
+                        const touch = e.touches[0];
+                        this.handleInputMove(touch.clientX, touch.clientY);
+                    }
+                });
+
+                touchArea.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    this.handleInputEnd();
+                });
+
+                // Enhanced mouse controls
+                touchArea.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    this.handleInputStart(e.clientX, e.clientY);
+                });
+
+                touchArea.addEventListener('mousemove', (e) => {
+                    e.preventDefault();
+                    if (this.isCharging) {
+                        this.handleInputMove(e.clientX, e.clientY);
+                    }
+                });
+
+                touchArea.addEventListener('mouseup', (e) => {
+                    e.preventDefault();
+                    this.handleInputEnd();
+                });
+
+                // UI controls
+                settingsBtn.addEventListener('click', () => {
+                    this.pauseGame();
+                });
+
+                resumeBtn.addEventListener('click', () => {
+                    this.resumeGame();
+                });
+
+                restartBtn.addEventListener('click', () => {
+                    this.restartGame();
+                });
+
+                muteBtn.addEventListener('click', () => {
+                    this.toggleMute();
+                });
+
+                // Game over modal controls
+                const shareWeChatBtn = document.getElementById('shareWeChatBtn');
+                const shareWebBtn = document.getElementById('shareWebBtn');
+                const playAgainBtn = document.getElementById('playAgainBtn');
+
+                shareWeChatBtn.addEventListener('click', () => {
+                    this.shareToWeChat();
+                });
+
+                shareWebBtn.addEventListener('click', () => {
+                    this.shareToWeb();
+                });
+
+                playAgainBtn.addEventListener('click', () => {
+                    this.closeGameOverModal();
+                    this.restartGame();
+                });
+
+                // Window resize
+                window.addEventListener('resize', () => {
+                    this.setupCanvas();
+                });
+            }
+
+            handleInputStart(clientX, clientY) {
+                if (this.gameState !== 'playing' || !this.player.onGround) return;
+
+                this.isCharging = true;
+                this.chargeStartTime = performance.now();
+                this.chargeAmount = 0;
+                this.joystickActive = true;
+
+                // 记录摇杆中心位置
+                const rect = document.getElementById('touchArea').getBoundingClientRect();
+                this.joystickCenter = {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+
+                // 显示控制界面
+                this.showControlInterface();
+
+                // Play charge sound
+                this.playSound('charge');
+            }
+
+            handleInputMove(clientX, clientY) {
+                if (!this.joystickActive) return;
+
+                const rect = document.getElementById('touchArea').getBoundingClientRect();
+                const currentX = clientX - rect.left;
+                const currentY = clientY - rect.top;
+
+                // 计算摇杆偏移
+                const deltaX = currentX - this.joystickCenter.x;
+                const deltaY = currentY - this.joystickCenter.y;
+                const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+                const maxDistance = 50; // 摇杆最大偏移距离
+
+                // 限制摇杆范围
+                if (distance > maxDistance) {
+                    this.joystickOffset.x = (deltaX / distance) * maxDistance;
+                    this.joystickOffset.y = (deltaY / distance) * maxDistance;
+                } else {
+                    this.joystickOffset.x = deltaX;
+                    this.joystickOffset.y = deltaY;
+                }
+
+                // 计算跳跃方向（屏幕坐标转游戏坐标）
+                this.jumpDirection.x = this.joystickOffset.x / maxDistance;
+                this.jumpDirection.z = -this.joystickOffset.y / maxDistance; // Y轴反向
+
+                // 更新摇杆视觉
+                this.updateJoystickVisual();
+            }
+
+            handleInputEnd() {
+                if (!this.isCharging) return;
+
+                this.jump();
+                this.hideControlInterface();
+                this.joystickActive = false;
+                this.joystickOffset = { x: 0, y: 0 };
+                this.jumpDirection = { x: 0, z: 0 };
+            }
+
+            showControlInterface() {
+                const joystick = document.getElementById('directionJoystick');
+                const powerBar = document.getElementById('powerBar');
+                const chargeIndicator = document.getElementById('chargeIndicator');
+
+                joystick.style.display = 'block';
+                powerBar.style.display = 'block';
+                chargeIndicator.style.display = 'block';
+
+                // 设置摇杆位置
+                joystick.style.left = this.joystickCenter.x + 'px';
+                joystick.style.bottom = (window.innerHeight - this.joystickCenter.y) + 'px';
+                joystick.style.transform = 'translate(-50%, 50%)';
+            }
+
+            hideControlInterface() {
+                document.getElementById('directionJoystick').style.display = 'none';
+                document.getElementById('powerBar').style.display = 'none';
+                document.getElementById('chargeIndicator').style.display = 'none';
+                this.isCharging = false;
+            }
+
+            updateJoystickVisual() {
+                const knob = document.getElementById('joystickKnob');
+                knob.style.transform = `translate(-50%, -50%) translate(${this.joystickOffset.x}px, ${this.joystickOffset.y}px)`;
+
+                // 根据偏移距离改变颜色
+                const distance = Math.sqrt(this.joystickOffset.x ** 2 + this.joystickOffset.y ** 2);
+                const intensity = Math.min(distance / 50, 1);
+                const color = `rgba(255, ${255 - intensity * 100}, ${255 - intensity * 200}, 0.9)`;
+                knob.style.background = color;
+            }
+
+            updateDirectionArrow() {
+                const directionArrow = document.getElementById('directionArrow');
+                const targetPlatform = this.findNearestPlatform();
+
+                if (targetPlatform) {
+                    // 计算从玩家到目标平台的方向
+                    const dx = targetPlatform.position[0] - this.player.position[0];
+                    const dz = targetPlatform.position[2] - this.player.position[2];
+
+                    // 计算角度（以屏幕坐标系为准）
+                    // 注意：WebGL中Z轴向前是负方向，屏幕上向上是负Y
+                    let angle = Math.atan2(dx, -dz) * 180 / Math.PI;
+
+                    // 应用旋转变换
+                    directionArrow.style.transform = `translate(-50%, 50%) rotate(${angle}deg)`;
+                    directionArrow.style.opacity = '0.8';
+                } else {
+                    // 没有目标平台时隐藏箭头
+                    directionArrow.style.opacity = '0.3';
+                }
+            }
+
+            jump() {
+                if (!this.isCharging || !this.player.onGround) return;
+
+                // 计算跳跃参数
+                const chargeRatio = this.chargeAmount;
+                const jumpPower = this.physics.jumpPowerMin +
+                    (this.physics.jumpPowerMax - this.physics.jumpPowerMin) * chargeRatio;
+
+                // 播放增强的跳跃音效
+                this.playEnhancedJumpSound(chargeRatio);
+
+                // 使用摇杆方向或自动瞄准
+                let finalDirection = { x: 0, z: -1 }; // 默认向前
+
+                if (Math.abs(this.jumpDirection.x) > 0.1 || Math.abs(this.jumpDirection.z) > 0.1) {
+                    // 使用玩家手动控制的方向
+                    finalDirection = { ...this.jumpDirection };
+                    console.log(`手动方向: (${finalDirection.x.toFixed(2)}, ${finalDirection.z.toFixed(2)})`);
+                } else {
+                    // 自动瞄准最近平台
+                    const targetPlatform = this.findNearestPlatform();
+                    if (targetPlatform) {
+                        const dx = targetPlatform.position[0] - this.player.position[0];
+                        const dz = targetPlatform.position[2] - this.player.position[2];
+                        const distance = Math.sqrt(dx * dx + dz * dz);
+
+                        if (distance > 0.1) {
+                            finalDirection.x = dx / distance;
+                            finalDirection.z = dz / distance;
+                            console.log(`自动瞄准: 目标距离${distance.toFixed(2)}`);
+                        }
+                    }
+                }
+
+                // 计算跳跃速度（增强的物理模型）
+                const baseHorizontalSpeed = 3.0 + chargeRatio * 4.0; // 基础水平速度
+                const directionMagnitude = Math.sqrt(finalDirection.x ** 2 + finalDirection.z ** 2);
+
+                if (directionMagnitude > 0) {
+                    // 标准化方向并应用速度
+                    const normalizedX = finalDirection.x / directionMagnitude;
+                    const normalizedZ = finalDirection.z / directionMagnitude;
+
+                    this.player.velocity = [
+                        normalizedX * baseHorizontalSpeed,
+                        jumpPower,
+                        normalizedZ * baseHorizontalSpeed
+                    ];
+                } else {
+                    // 垂直跳跃
+                    this.player.velocity = [0, jumpPower * 0.8, 0];
+                }
+
+                this.player.onGround = false;
+
+                // 添加跳跃特效
+                this.addJumpEffect(chargeRatio);
+
+                console.log(`增强跳跃: 蓄力${(chargeRatio * 100).toFixed(1)}%, 力度${jumpPower.toFixed(2)}, 方向(${finalDirection.x.toFixed(2)}, ${finalDirection.z.toFixed(2)})`);
+            }
+
+            playEnhancedJumpSound(chargeRatio) {
+                if (this.isMuted || !this.audioContext) return;
+
+                // 主跳跃音效
+                const oscillator1 = this.audioContext.createOscillator();
+                const gainNode1 = this.audioContext.createGain();
+
+                oscillator1.connect(gainNode1);
+                gainNode1.connect(this.audioContext.destination);
+
+                const baseFreq = 180 + (chargeRatio * 300);
+                oscillator1.frequency.setValueAtTime(baseFreq, this.audioContext.currentTime);
+                oscillator1.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, this.audioContext.currentTime + 0.1);
+                oscillator1.type = 'sawtooth';
+
+                const volume = 0.08 + (chargeRatio * 0.06);
+                gainNode1.gain.setValueAtTime(volume, this.audioContext.currentTime);
+                gainNode1.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.15);
+
+                oscillator1.start(this.audioContext.currentTime);
+                oscillator1.stop(this.audioContext.currentTime + 0.15);
+
+                // 额外的和声音效（高蓄力时）
+                if (chargeRatio > 0.7) {
+                    const oscillator2 = this.audioContext.createOscillator();
+                    const gainNode2 = this.audioContext.createGain();
+
+                    oscillator2.connect(gainNode2);
+                    gainNode2.connect(this.audioContext.destination);
+
+                    oscillator2.frequency.setValueAtTime(baseFreq * 1.5, this.audioContext.currentTime);
+                    oscillator2.type = 'sine';
+
+                    gainNode2.gain.setValueAtTime(0.03, this.audioContext.currentTime);
+                    gainNode2.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.1);
+
+                    oscillator2.start(this.audioContext.currentTime);
+                    oscillator2.stop(this.audioContext.currentTime + 0.1);
+                }
+            }
+
+            addJumpEffect(chargeRatio) {
+                // 屏幕震动效果
+                if (chargeRatio > 0.5) {
+                    const shakeIntensity = (chargeRatio - 0.5) * 8;
+                    const shakeX = (Math.random() - 0.5) * shakeIntensity;
+                    const shakeY = (Math.random() - 0.5) * shakeIntensity;
+
+                    document.body.style.transform = `translate(${shakeX}px, ${shakeY}px)`;
+                    setTimeout(() => {
+                        document.body.style.transform = 'translate(0, 0)';
+                    }, 100);
+                }
+
+                // 可以在这里添加粒子效果等其他视觉特效
+            }
+
+            updatePlayer(deltaTime) {
+                if (!this.player.onGround) {
+                    // Apply enhanced gravity
+                    this.player.velocity[1] -= this.physics.gravity * deltaTime;
+
+                    // Apply horizontal damping (air resistance)
+                    this.player.velocity[0] *= this.physics.horizontalDamping;
+                    this.player.velocity[2] *= this.physics.horizontalDamping;
+
+                    // Update position
+                    this.player.position[0] += this.player.velocity[0] * deltaTime;
+                    this.player.position[1] += this.player.velocity[1] * deltaTime;
+                    this.player.position[2] += this.player.velocity[2] * deltaTime;
+
+                    // Enhanced boundary checking with warnings
+                    this.checkEnhancedBoundaries();
+
+                    // Check platform collisions
+                    this.checkPlatformCollisions();
+                }
+
+                // Update enhanced charging interface
+                if (this.isCharging) {
+                    this.updateChargingInterface();
+                }
+            }
+
+            updateChargingInterface() {
+                const currentTime = performance.now();
+                const chargeTime = (currentTime - this.chargeStartTime) / 1000;
+                const chargePercent = Math.min(chargeTime / this.physics.maxChargeTime, 1);
+
+                // Update power bar
+                const powerFill = document.getElementById('powerFill');
+                powerFill.style.height = (chargePercent * 100) + '%';
+
+                // Update charge indicator with enhanced effects
+                const chargeIndicator = document.getElementById('chargeIndicator');
+                const chargeFill = document.getElementById('chargeFill');
+
+                const fillSize = chargePercent * 80;
+                chargeFill.style.width = fillSize + 'px';
+                chargeFill.style.height = fillSize + 'px';
+
+                // Enhanced color progression
+                let color;
+                if (chargePercent < 0.3) {
+                    color = `rgba(78, 205, 196, ${0.6 + chargePercent * 0.4})`;
+                } else if (chargePercent < 0.7) {
+                    const ratio = (chargePercent - 0.3) / 0.4;
+                    color = `rgba(${78 + ratio * 177}, ${205 - ratio * 98}, ${196 - ratio * 143}, 0.8)`;
+                } else {
+                    const ratio = (chargePercent - 0.7) / 0.3;
+                    color = `rgba(255, ${107 - ratio * 59}, ${53 - ratio * 5}, 0.9)`;
+                }
+                chargeFill.style.background = color;
+
+                // Pulse effect at maximum charge
+                if (chargePercent >= 0.95) {
+                    const pulse = 1 + Math.sin(currentTime * 0.015) * 0.15;
+                    chargeIndicator.style.transform = `translate(-50%, 50%) scale(${pulse})`;
+
+                    // Screen shake effect
+                    if (Math.random() < 0.3) {
+                        const shakeX = (Math.random() - 0.5) * 4;
+                        const shakeY = (Math.random() - 0.5) * 4;
+                        document.body.style.transform = `translate(${shakeX}px, ${shakeY}px)`;
+                        setTimeout(() => {
+                            document.body.style.transform = 'translate(0, 0)';
+                        }, 50);
+                    }
+                } else {
+                    chargeIndicator.style.transform = 'translate(-50%, 50%) scale(1)';
+                }
+
+                this.chargeAmount = chargePercent;
+            }
+
+            checkEnhancedBoundaries() {
+                const px = this.player.position[0];
+                const py = this.player.position[1];
+                const pz = this.player.position[2];
+
+                // 检查掉落
+                if (py < this.boundaries.fallLimit) {
+                    console.log(`玩家掉落: 高度${py.toFixed(2)}`);
+                    this.gameOver();
+                    return;
+                }
+
+                // 检查水平边界
+                const distanceFromCenter = Math.sqrt(px * px + pz * pz);
+
+                if (distanceFromCenter > this.boundaries.size) {
+                    console.log(`玩家超出边界: 距离中心${distanceFromCenter.toFixed(2)}, 边界${this.boundaries.size}`);
+                    this.gameOver();
+                    return;
+                }
+
+                // 警告区域检测
+                const inWarningZone = distanceFromCenter > this.boundaries.warningZone;
+
+                if (inWarningZone && !this.boundaries.isWarning) {
+                    this.showBoundaryWarning();
+                    this.boundaries.isWarning = true;
+                } else if (!inWarningZone && this.boundaries.isWarning) {
+                    this.hideBoundaryWarning();
+                    this.boundaries.isWarning = false;
+                }
+
+                // 边界推力效果（软边界）
+                if (distanceFromCenter > this.boundaries.warningZone) {
+                    const pushForce = (distanceFromCenter - this.boundaries.warningZone) / (this.boundaries.size - this.boundaries.warningZone);
+                    const pushDirection = {
+                        x: -px / distanceFromCenter,
+                        z: -pz / distanceFromCenter
+                    };
+
+                    // 应用轻微的向内推力
+                    this.player.velocity[0] += pushDirection.x * pushForce * 2.0;
+                    this.player.velocity[2] += pushDirection.z * pushForce * 2.0;
+                }
+            }
+
+            showBoundaryWarning() {
+                const warning = document.getElementById('boundaryWarning');
+                const canvas = document.getElementById('gameCanvas');
+                const rect = canvas.getBoundingClientRect();
+
+                warning.style.display = 'block';
+                warning.style.left = '10px';
+                warning.style.top = '10px';
+                warning.style.right = '10px';
+                warning.style.bottom = '10px';
+
+                // 播放警告音效
+                this.playWarningSound();
+            }
+
+            hideBoundaryWarning() {
+                document.getElementById('boundaryWarning').style.display = 'none';
+            }
+
+            playWarningSound() {
+                if (this.isMuted || !this.audioContext) return;
+
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+
+                oscillator.frequency.setValueAtTime(800, this.audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(400, this.audioContext.currentTime + 0.2);
+                oscillator.type = 'triangle';
+
+                gainNode.gain.setValueAtTime(0.05, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.2);
+
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + 0.2);
+            }
+
+            checkPlatformCollisions() {
+                for (const platform of this.platforms) {
+                    const px = this.player.position[0];
+                    const py = this.player.position[1];
+                    const pz = this.player.position[2];
+
+                    const platX = platform.position[0];
+                    const platY = platform.position[1];
+                    const platZ = platform.position[2];
+
+                    // Check if player is above platform and falling
+                    if (this.player.velocity[1] <= 0 &&
+                        py > platY && py < platY + platform.size[1] + this.player.size &&
+                        Math.abs(px - platX) < platform.size[0] / 2 + this.player.size / 2 &&
+                        Math.abs(pz - platZ) < platform.size[2] / 2 + this.player.size / 2) {
+
+                        // Enhanced landing with bounce effect
+                        const landingSpeed = Math.abs(this.player.velocity[1]);
+                        this.player.position[1] = platY + platform.size[1] + this.player.size / 2;
+
+                        // Add subtle bounce effect
+                        const bounceVelocity = landingSpeed * this.physics.bounceEffect;
+                        this.player.velocity = [0, bounceVelocity, 0];
+                        this.player.onGround = true;
+
+                        // Enhanced landing sound based on impact
+                        this.playEnhancedLandingSound(landingSpeed);
+
+                        // Dynamic scoring based on landing accuracy and style
+                        const platformCenter = { x: platX, z: platZ };
+                        const playerPos = { x: px, z: pz };
+                        const distanceFromCenter = Math.sqrt(
+                            (playerPos.x - platformCenter.x) ** 2 +
+                            (playerPos.z - platformCenter.z) ** 2
+                        );
+                        const platformRadius = Math.min(platform.size[0], platform.size[2]) / 2;
+                        const accuracy = 1 - (distanceFromCenter / platformRadius);
+
+                        let scoreBonus = Math.floor(10 + accuracy * 15); // 10-25分基础分
+                        if (accuracy > 0.8) scoreBonus += 10; // 精准着陆奖励
+                        if (landingSpeed > 8) scoreBonus += 5; // 高难度跳跃奖励
+
+                        this.score += scoreBonus;
+                        this.updateUI();
+
+                        // Landing effect
+                        this.addLandingEffect(accuracy, landingSpeed);
+
+                        // Generate new platforms as needed
+                        if (this.platforms.indexOf(platform) > this.platforms.length - 5) {
+                            this.generateNextPlatform();
+                        }
+
+                        console.log(`精彩着陆! 精准度: ${(accuracy * 100).toFixed(1)}%, 得分: +${scoreBonus}, 总分: ${this.score}`);
+                        break;
+                    }
+                }
+            }
+
+            updateCamera() {
+                // Smooth camera follow
+                const targetX = this.player.position[0];
+                const targetZ = this.player.position[2] + 8;
+
+                this.camera.position[0] += (targetX - this.camera.position[0]) * 0.05;
+                this.camera.position[2] += (targetZ - this.camera.position[2]) * 0.05;
+                this.camera.target[0] = this.player.position[0];
+                this.camera.target[2] = this.player.position[2];
+            }
+
+            render() {
+                this.gl.clear(this.gl.COLOR_BUFFER_BIT | this.gl.DEPTH_BUFFER_BIT);
+
+                // Set up matrices
+                const projectionMatrix = this.createPerspectiveMatrix(
+                    this.camera.fov, this.aspectRatio, this.camera.near, this.camera.far
+                );
+
+                const viewMatrix = this.createLookAtMatrix(
+                    this.camera.position, this.camera.target, this.camera.up
+                );
+
+                // Set lighting uniforms
+                this.gl.uniform3fv(this.programInfo.uniformLocations.lightDirection, [0.5, -1, 0.5]);
+                this.gl.uniform3fv(this.programInfo.uniformLocations.lightColor, [1, 1, 1]);
+                this.gl.uniform3fv(this.programInfo.uniformLocations.ambientColor, [0.3, 0.3, 0.3]);
+
+                this.gl.uniformMatrix4fv(this.programInfo.uniformLocations.projectionMatrix, false, projectionMatrix);
+                this.gl.uniformMatrix4fv(this.programInfo.uniformLocations.viewMatrix, false, viewMatrix);
+
+                // Render platforms
+                this.renderPlatforms();
+
+                // Render player
+                this.renderPlayer();
+            }
+
+            renderPlatforms() {
+                this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.platformGeometry.position);
+                this.gl.vertexAttribPointer(this.programInfo.attribLocations.position, 3, this.gl.FLOAT, false, 0, 0);
+                this.gl.enableVertexAttribArray(this.programInfo.attribLocations.position);
+
+                this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.platformGeometry.normal);
+                this.gl.vertexAttribPointer(this.programInfo.attribLocations.normal, 3, this.gl.FLOAT, false, 0, 0);
+                this.gl.enableVertexAttribArray(this.programInfo.attribLocations.normal);
+
+                this.gl.bindBuffer(this.gl.ELEMENT_ARRAY_BUFFER, this.platformGeometry.indices);
+
+                for (const platform of this.platforms) {
+                    const modelMatrix = this.createModelMatrix(platform.position, platform.size);
+                    const normalMatrix = this.createNormalMatrix(modelMatrix);
+
+                    this.gl.uniformMatrix4fv(this.programInfo.uniformLocations.modelMatrix, false, modelMatrix);
+                    this.gl.uniformMatrix4fv(this.programInfo.uniformLocations.normalMatrix, false, normalMatrix);
+                    this.gl.uniform3fv(this.programInfo.uniformLocations.color, platform.color);
+
+                    this.gl.drawElements(this.gl.TRIANGLES, this.platformGeometry.vertexCount, this.gl.UNSIGNED_SHORT, 0);
+                }
+            }
+
+            renderPlayer() {
+                this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.playerGeometry.position);
+                this.gl.vertexAttribPointer(this.programInfo.attribLocations.position, 3, this.gl.FLOAT, false, 0, 0);
+                this.gl.enableVertexAttribArray(this.programInfo.attribLocations.position);
+
+                this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.playerGeometry.normal);
+                this.gl.vertexAttribPointer(this.programInfo.attribLocations.normal, 3, this.gl.FLOAT, false, 0, 0);
+                this.gl.enableVertexAttribArray(this.programInfo.attribLocations.normal);
+
+                this.gl.bindBuffer(this.gl.ELEMENT_ARRAY_BUFFER, this.playerGeometry.indices);
+
+                const modelMatrix = this.createModelMatrix(this.player.position, [this.player.size, this.player.size, this.player.size]);
+                const normalMatrix = this.createNormalMatrix(modelMatrix);
+
+                this.gl.uniformMatrix4fv(this.programInfo.uniformLocations.modelMatrix, false, modelMatrix);
+                this.gl.uniformMatrix4fv(this.programInfo.uniformLocations.normalMatrix, false, normalMatrix);
+                this.gl.uniform3fv(this.programInfo.uniformLocations.color, this.player.color);
+
+                this.gl.drawElements(this.gl.TRIANGLES, this.playerGeometry.vertexCount, this.gl.UNSIGNED_SHORT, 0);
+            }
+
+            // Matrix utility functions
+            createPerspectiveMatrix(fov, aspect, near, far) {
+                const f = 1.0 / Math.tan(fov / 2);
+                const rangeInv = 1 / (near - far);
+
+                return new Float32Array([
+                    f / aspect, 0, 0, 0,
+                    0, f, 0, 0,
+                    0, 0, (near + far) * rangeInv, -1,
+                    0, 0, near * far * rangeInv * 2, 0
+                ]);
+            }
+
+            createLookAtMatrix(eye, target, up) {
+                const zAxis = this.normalize([eye[0] - target[0], eye[1] - target[1], eye[2] - target[2]]);
+                const xAxis = this.normalize(this.cross(up, zAxis));
+                const yAxis = this.cross(zAxis, xAxis);
+
+                return new Float32Array([
+                    xAxis[0], yAxis[0], zAxis[0], 0,
+                    xAxis[1], yAxis[1], zAxis[1], 0,
+                    xAxis[2], yAxis[2], zAxis[2], 0,
+                    -this.dot(xAxis, eye), -this.dot(yAxis, eye), -this.dot(zAxis, eye), 1
+                ]);
+            }
+
+            createModelMatrix(position, scale) {
+                return new Float32Array([
+                    scale[0], 0, 0, 0,
+                    0, scale[1], 0, 0,
+                    0, 0, scale[2], 0,
+                    position[0], position[1], position[2], 1
+                ]);
+            }
+
+            createNormalMatrix(modelMatrix) {
+                // For uniform scaling, we can just use the model matrix
+                return modelMatrix;
+            }
+
+            // Vector utility functions
+            normalize(v) {
+                const length = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+                return length > 0 ? [v[0] / length, v[1] / length, v[2] / length] : [0, 0, 0];
+            }
+
+            cross(a, b) {
+                return [
+                    a[1] * b[2] - a[2] * b[1],
+                    a[2] * b[0] - a[0] * b[2],
+                    a[0] * b[1] - a[1] * b[0]
+                ];
+            }
+
+            dot(a, b) {
+                return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+            }
+
+            updateUI() {
+                document.getElementById('currentScore').textContent = this.score;
+                document.getElementById('highScore').textContent = `Best: ${this.highScore}`;
+
+                // Update mute button text
+                const muteBtn = document.getElementById('muteBtn');
+                muteBtn.textContent = this.isMuted ? 'Sound: OFF' : 'Sound: ON';
+            }
+
+            pauseGame() {
+                this.gameState = 'paused';
+                document.getElementById('pauseModal').style.display = 'flex';
+            }
+
+            resumeGame() {
+                this.gameState = 'playing';
+                document.getElementById('pauseModal').style.display = 'none';
+            }
+
+            closeGameOverModal() {
+                document.getElementById('gameOverModal').style.display = 'none';
+            }
+
+            restartGame() {
+                this.score = 0;
+                this.player.position = [0, 1, 0];
+                this.player.velocity = [0, 0, 0];
+                this.player.onGround = true;
+                this.camera.position = [0, 5, 8];
+                this.camera.target = [0, 0, 0];
+                this.initPlatforms();
+                this.updateUI();
+                this.resumeGame();
+            }
+
+            gameOver() {
+                this.gameState = 'gameOver';
+
+                // Play game over sound
+                this.playSound('gameOver');
+
+                if (this.score > this.highScore) {
+                    this.highScore = this.score;
+                    this.setHighScore(this.highScore);
+                }
+
+                // Show game over modal with score
+                setTimeout(() => {
+                    this.showGameOverModal();
+                }, 500);
+            }
+
+            showGameOverModal() {
+                document.getElementById('finalScore').textContent = this.score;
+                document.getElementById('finalBestScore').textContent = this.highScore;
+                document.getElementById('gameOverModal').style.display = 'flex';
+            }
+
+            shareToWeChat() {
+                const shareText = `🎮 我在Jump Jump游戏中得了${this.score}分！你能超越我吗？`;
+                const shareUrl = window.location.href;
+
+                // 检查是否在微信环境中
+                if (this.isWeChatBrowser()) {
+                    // 微信分享API (需要微信JS-SDK)
+                    if (typeof wx !== 'undefined' && wx.ready) {
+                        wx.ready(() => {
+                            wx.updateAppMessageShareData({
+                                title: 'Jump Jump - 跳一跳小游戏',
+                                desc: shareText,
+                                link: shareUrl,
+                                imgUrl: this.generateShareImage(),
+                                success: () => {
+                                    alert('分享成功！');
+                                }
+                            });
+                        });
+                    } else {
+                        // 降级方案：复制链接
+                        this.copyToClipboard(shareText + ' ' + shareUrl);
+                    }
+                } else {
+                    // 非微信环境：尝试使用Web Share API
+                    if (navigator.share) {
+                        navigator.share({
+                            title: 'Jump Jump - 跳一跳小游戏',
+                            text: shareText,
+                            url: shareUrl
+                        }).catch(console.error);
+                    } else {
+                        this.copyToClipboard(shareText + ' ' + shareUrl);
+                    }
+                }
+            }
+
+            shareToWeb() {
+                const shareText = `🎮 我在Jump Jump游戏中得了${this.score}分！你能超越我吗？`;
+                const shareUrl = window.location.href;
+                const fullText = shareText + ' ' + shareUrl;
+
+                this.copyToClipboard(fullText);
+            }
+
+            copyToClipboard(text) {
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        alert('📋 分享链接已复制到剪贴板！');
+                    }).catch(() => {
+                        this.fallbackCopyTextToClipboard(text);
+                    });
+                } else {
+                    this.fallbackCopyTextToClipboard(text);
+                }
+            }
+
+            fallbackCopyTextToClipboard(text) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                textArea.style.top = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+
+                try {
+                    document.execCommand('copy');
+                    alert('📋 分享链接已复制到剪贴板！');
+                } catch (err) {
+                    alert('📋 请手动复制分享链接：' + text);
+                }
+
+                document.body.removeChild(textArea);
+            }
+
+            isWeChatBrowser() {
+                const ua = navigator.userAgent.toLowerCase();
+                return ua.includes('micromessenger');
+            }
+
+            playEnhancedLandingSound(landingSpeed) {
+                if (this.isMuted || !this.audioContext) return;
+
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+
+                // 根据着陆速度调整音效
+                const baseFreq = 80 + Math.min(landingSpeed * 10, 120);
+                oscillator.frequency.setValueAtTime(baseFreq, this.audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(baseFreq * 0.5, this.audioContext.currentTime + 0.2);
+                oscillator.type = 'square';
+
+                const volume = Math.min(0.06 + landingSpeed * 0.01, 0.12);
+                gainNode.gain.setValueAtTime(volume, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.2);
+
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + 0.2);
+
+                // 高精准度着陆的额外音效
+                if (landingSpeed > 6) {
+                    setTimeout(() => {
+                        const bonusOsc = this.audioContext.createOscillator();
+                        const bonusGain = this.audioContext.createGain();
+
+                        bonusOsc.connect(bonusGain);
+                        bonusGain.connect(this.audioContext.destination);
+
+                        bonusOsc.frequency.setValueAtTime(440, this.audioContext.currentTime);
+                        bonusOsc.type = 'sine';
+
+                        bonusGain.gain.setValueAtTime(0.03, this.audioContext.currentTime);
+                        bonusGain.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.1);
+
+                        bonusOsc.start(this.audioContext.currentTime);
+                        bonusOsc.stop(this.audioContext.currentTime + 0.1);
+                    }, 100);
+                }
+            }
+
+            addLandingEffect(accuracy, landingSpeed) {
+                // 着陆震动效果
+                const shakeIntensity = Math.min(landingSpeed * 0.5, 4);
+                if (shakeIntensity > 1) {
+                    const shakeX = (Math.random() - 0.5) * shakeIntensity;
+                    const shakeY = (Math.random() - 0.5) * shakeIntensity;
+
+                    document.body.style.transform = `translate(${shakeX}px, ${shakeY}px)`;
+                    setTimeout(() => {
+                        document.body.style.transform = 'translate(0, 0)';
+                    }, 80);
+                }
+
+                // 精准着陆的视觉反馈
+                if (accuracy > 0.8) {
+                    const canvas = document.getElementById('gameCanvas');
+                    canvas.style.filter = 'brightness(1.2) saturate(1.3)';
+                    setTimeout(() => {
+                        canvas.style.filter = 'none';
+                    }, 200);
+                }
+            }
+
+            generateShareImage() {
+                // 生成分享图片的base64 URL (简化版)
+                return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+            }
+
+            // Safe localStorage access methods
+            getHighScore() {
+                try {
+                    return parseInt(localStorage.getItem('jumpJumpHighScore') || '0');
+                } catch (error) {
+                    console.warn('localStorage not available, using default high score');
+                    return 0;
+                }
+            }
+
+            setHighScore(score) {
+                try {
+                    localStorage.setItem('jumpJumpHighScore', score.toString());
+                } catch (error) {
+                    console.warn('localStorage not available, high score not saved');
+                }
+            }
+
+            getMuteSetting() {
+                try {
+                    return localStorage.getItem('jumpJumpMuted') === 'true';
+                } catch (error) {
+                    console.warn('localStorage not available, using default mute setting');
+                    return false;
+                }
+            }
+
+            setMuteSetting(isMuted) {
+                try {
+                    localStorage.setItem('jumpJumpMuted', isMuted.toString());
+                } catch (error) {
+                    console.warn('localStorage not available, mute setting not saved');
+                }
+            }
+
+            gameLoop(currentTime = 0) {
+                this.deltaTime = (currentTime - this.lastTime) / 1000;
+                this.lastTime = currentTime;
+
+                if (this.gameState === 'playing') {
+                    this.updatePlayer(this.deltaTime);
+                    this.updateCamera();
+                }
+
+                this.render();
+                requestAnimationFrame((time) => this.gameLoop(time));
+            }
+        }
+
+        // Initialize game when page loads
+        window.addEventListener('load', () => {
+            new JumpJumpGame();
+        });
+    </script>
+</body>
+
+</html>

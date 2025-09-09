@@ -1,0 +1,91 @@
+# Node modules
+**/node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+**/.next/
+**/out/
+**/build/
+**/dist/
+
+# Cache directories
+**/.cache
+**/.parcel-cache
+**/.eslintcache
+
+# Environment files
+**/.env*.local
+**/.env
+
+# IDE files
+**/.vscode
+**/.idea
+**/*.swp
+**/*.swo
+
+# OS files
+**/.DS_Store
+**/Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# CI/CD
+.github
+
+# Documentation
+README.md
+**/*.md
+
+# Docker files
+**/Dockerfile*
+**/docker-compose*
+
+# Test files
+**/test/
+**/tests/
+**/__tests__/
+**/*.test.*
+**/*.spec.*
+
+# Coverage
+**/coverage/
+**/*.lcov
+
+# Temporary files
+**/tmp/
+**/temp/
+
+# Logs
+**/*.log
+
+# TypeScript
+**/*.tsbuildinfo
+
+# Vercel
+**/.vercel
+
+# Specific to this project - exclude other apps we don't need
+apps/extension/
+apps/ide/
+apps/prototypes/
+apps/web/admin/
+apps/web/commerce/
+apps/web/cos/
+apps/web/editor/
+apps/web/ide/
+apps/web/login/
+apps/web/miniprogram/
+apps/web/operation/
+apps/web/pricing/
+apps/web/sandbox/
+apps/web/usercenter/
+apps/web/website/
+benchmark/
+deploy/
+docs/
+services/
+tests/

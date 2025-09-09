@@ -1,6 +1,10 @@
 import Link from "next/link"
+import { LanguageSwitcher } from "./language-switcher"
+import { useI18n } from "@/lib/i18n-context"
 
 export function Header() {
+  const { t } = useI18n()
+
   return (
     <header className="w-full border-b border-border bg-card backdrop-blur-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -14,35 +18,20 @@ export function Header() {
 
           <nav className="hidden md:flex items-center space-x-8">
             <Link
-              href="/whats-new"
+              href="/"
               className="text-primary hover:text-accent font-medium font-mono transition-colors duration-200 hover:terminal-glow"
             >
-              What's New
+              {t("nav.whatsnew")}
             </Link>
             <Link
-              href="/blog"
+              href="https://cnb.cool/codebuddy/codebuddy-code"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-muted-foreground hover:text-foreground font-medium font-mono transition-colors duration-200"
             >
-              Blog
+              {t("nav.docs")}
             </Link>
-            <Link
-              href="/docs"
-              className="text-muted-foreground hover:text-foreground font-medium font-mono transition-colors duration-200"
-            >
-              Docs
-            </Link>
-            <Link
-              href="/resource"
-              className="text-muted-foreground hover:text-foreground font-medium font-mono transition-colors duration-200"
-            >
-              Resource
-            </Link>
-            <Link
-              href="/cn"
-              className="text-muted-foreground hover:text-foreground font-medium font-mono transition-colors duration-200"
-            >
-              CN/中文
-            </Link>
+            <LanguageSwitcher />
           </nav>
 
           <button className="md:hidden text-muted-foreground hover:text-foreground font-mono">

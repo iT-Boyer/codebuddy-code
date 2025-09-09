@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workflow Demo - Issue to PR</title>
+    <style>
+        body { 
+            font-family: monospace; 
+            background: #1a1a1a; 
+            color: #00ff00; 
+            padding: 20px; 
+            line-height: 1.6;
+        }
+        .workflow-container { 
+            border: 1px solid #333; 
+            padding: 20px; 
+            margin: 10px 0; 
+            border-radius: 8px;
+        }
+        .step { 
+            margin: 15px 0; 
+            padding: 10px; 
+            border-left: 4px solid #00ff00;
+            background: rgba(0, 255, 0, 0.1);
+        }
+        .step.completed { 
+            background: rgba(0, 255, 0, 0.2); 
+        }
+        .checkmark { 
+            color: #00ff00; 
+            font-weight: bold;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00, #00aa00);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        .issue-card {
+            background: #2d2d2d;
+            border: 1px solid #444;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .pr-card {
+            background: #1a3d1a;
+            border: 1px solid #00aa00;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h2>🔄 Issue to PR Workflow Demo</h2>
+    
+    <div class="issue-card">
+        <h3>📋 GitHub Issue #123</h3>
+        <p><strong>标题:</strong> Fix responsive layout bug on mobile devices</p>
+        <p><strong>状态:</strong> <span style="color: #ff6b6b;">Open</span></p>
+        <p><strong>标签:</strong> bug, mobile, css</p>
+    </div>
+
+    <div class="workflow-container">
+        <h3>🚀 自动化工作流程</h3>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <div class="step" id="step1">
+            <span>1. 📖 分析Issue内容</span>
+            <span class="checkmark" style="display: none;">✅</span>
+        </div>
+        <div class="step" id="step2">
+            <span>2. 🔍 扫描相关代码文件</span>
+            <span class="checkmark" style="display: none;">✅</span>
+        </div>
+        <div class="step" id="step3">
+            <span>3. 🛠️ 生成修复方案</span>
+            <span class="checkmark" style="display: none;">✅</span>
+        </div>
+        <div class="step" id="step4">
+            <span>4. ⚡ 实施代码修复</span>
+            <span class="checkmark" style="display: none;">✅</span>
+        </div>
+        <div class="step" id="step5">
+            <span>5. 🧪 运行自动化测试</span>
+            <span class="checkmark" style="display: none;">✅</span>
+        </div>
+        <div class="step" id="step6">
+            <span>6. 📝 创建Pull Request</span>
+            <span class="checkmark" style="display: none;">✅</span>
+        </div>
+    </div>
+
+    <div class="pr-card" id="prCard" style="display: none;">
+        <h3>🎉 Pull Request #124 已创建</h3>
+        <p><strong>标题:</strong> Fix mobile responsive layout bug (#123)</p>
+        <p><strong>状态:</strong> <span style="color: #00aa00;">Ready for Review</span></p>
+        <p><strong>变更:</strong></p>
+        <ul>
+            <li>修复CSS媒体查询冲突</li>
+            <li>更新组件断点设置</li>
+            <li>添加移动端测试覆盖</li>
+        </ul>
+        <p><strong>测试结果:</strong> ✅ 所有测试通过 (44/44)</p>
+    </div>
+
+    <script>
+        const steps = ['step1', 'step2', 'step3', 'step4', 'step5', 'step6'];
+        let currentStep = 0;
+        
+        function completeStep() {
+            if (currentStep < steps.length) {
+                const step = document.getElementById(steps[currentStep]);
+                step.classList.add('completed');
+                step.querySelector('.checkmark').style.display = 'inline';
+                
+                // Update progress bar
+                const progress = ((currentStep + 1) / steps.length) * 100;
+                document.getElementById('progressFill').style.width = progress + '%';
+                
+                currentStep++;
+                
+                if (currentStep < steps.length) {
+                    setTimeout(completeStep, 1200);
+                } else {
+                    // Show PR card when all steps are complete
+                    setTimeout(() => {
+                        document.getElementById('prCard').style.display = 'block';
+                    }, 500);
+                }
+            }
+        }
+        
+        // Start the workflow demo
+        setTimeout(completeStep, 1000);
+    </script>
+</body>
+</html>

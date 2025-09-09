@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Camera</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #fff;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        #pixel-display {
+            width: 800px;
+            height: 600px;
+            background: #000;
+            border: 2px solid #333;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            font-size: 24px;
+            color: #4CAF50;
+            margin: 20px 0;
+        }
+
+        .loading.hidden {
+            display: none;
+        }
+
+        #video {
+            display: none;
+        }
+
+        .pixel-block {
+            display: block;
+            position: relative;
+            margin: 0;
+            padding: 0;
+            border: none;
+            box-sizing: border-box;
+            min-width: 4px;
+            min-height: 4px;
+        }
+
+
+
+        /* Simple controls */
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        .btn.active {
+            background: #FF6B35;
+        }
+
+        /* Hide controls after 3 seconds */
+        .controls.fade-out {
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                top: 10px;
+                right: 10px;
+                flex-direction: column;
+                padding: 8px;
+            }
+            
+            .btn {
+                padding: 6px 12px;
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body class="emoji-mode">
+    <div class="loading" id="loading">
+        📷 启动像素摄像头...<br>
+        <small>请允许摄像头权限</small>
+    </div>
+
+    <div class="controls" id="controls">
+        <button id="quality-toggle" class="btn">📱 高清</button>
+    </div>
+
+    <div id="pixel-display"></div>
+    <video id="video" autoplay muted playsinline></video>
+    <canvas id="hidden-canvas" style="display: none;"></canvas>
+
+    <script>
+        class FullScreenPixelCam {
+            constructor() {
+                this.video = document.getElementById('video');
+                this.pixelDisplay = document.getElementById('pixel-display');
+                
+                // 创建优化的Canvas系统
+                this.createCanvasSystem();
+                
+                // 高清晰像素设置
+                this.blockSize = 8; // 更小的块尺寸，获得更高清晰度
+                this.updateSpeed = 100; // 更快的更新速度
+                this.isRunning = false;
+                this.frameCount = 0;
+                this.animationId = null;
+                this.isHighQuality = false;
+                
+                // 性能优化设置
+                this.lastFrameTime = 0;
+                this.targetFPS = 30;
+                this.frameInterval = 1000 / this.targetFPS;
+                
+                // 丰富的emoji库
+                this.emojiLibrary = {
+                    animals: ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🐤', '🦆', '🦅', '🦉', '🦇', '🐺', '🐗', '🐴', '🦄', '🐝', '🐛', '🦋', '🐌', '🐞', '🐜', '🕷️', '🦂', '🐢', '🐍', '🦎', '🐙', '🦑', '🦐', '🦀', '🐡', '🐠', '🐟', '🐬', '🐳', '🐋', '🦈'],
+                    food: ['🍎', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓', '🍈', '🍒', '🍑', '🥭', '🍍', '🥥', '🥝', '🍅', '🍆', '🥑', '🥦', '🥬', '🥒', '🌶️', '🌽', '🥕', '🧄', '🧅', '🥔', '🍠', '🥐', '🥖', '🍞', '🥨', '🧀', '🥚', '🍳', '🧈', '🥞', '🧇', '🥓', '🥩', '🍗', '🍖', '🌭', '🍔', '🍟', '🍕', '🥪', '🥙', '🌮', '🌯', '🥗', '🥘', '🍝', '🍜', '🍲', '🍛', '🍣', '🍱', '🥟', '🦪', '🍤', '🍙', '🍚', '🍘', '🍥', '🥠', '🥮', '🍢', '🍡', '🍧', '🍨', '🍦', '🥧', '🧁', '🍰', '🎂', '🍮', '🍭', '🍬', '🍫', '🍿', '🍩', '🍪', '🌰', '🥜', '🍯'],
+                    objects: ['⚽', '🏀', '🏈', '⚾', '🥎', '🎾', '🏐', '🏉', '🥏', '🎱', '🪀', '🏓', '🏸', '🏒', '🏑', '🥍', '🏏', '🪃', '🥅', '⛳', '🪁', '🏹', '🎣', '🤿', '🥊', '🥋', '🎽', '🛹', '🛷', '⛸️', '🥌', '🎿', '⛷️', '🏂', '🪂', '🏋️', '🤸', '🤺', '🤾', '🏌️', '🏇', '🧘', '🏄', '🏊', '🤽', '🚣', '🧗', '🚵', '🚴', '🏆', '🥇', '🥈', '🥉', '🏅', '🎖️', '🏵️', '🎗️'],
+                    home: ['🏠', '🏡', '🏘️', '🏚️', '🏗️', '🏭', '🏢', '🏬', '🏣', '🏤', '🏥', '🏦', '🏨', '🏪', '🏫', '🏩', '💒', '🏛️', '⛪', '🕌', '🕍', '🛕', '🕋', '⛩️', '🛤️', '🛣️', '🗾', '🎑', '🏞️', '🌅', '🌄', '🌠', '🎇', '🎆', '🌇', '🌆', '🏙️', '🌃', '🌌', '🌉', '🌁', '🚪', '🪟', '🛏️', '🛋️', '🪑', '🚿', '🛁', '🚽', '🪠', '🧴', '🧷', '🧹', '🧺', '🧻', '🪣', '🧽', '🧯', '🛒', '🚬', '⚰️', '🪦', '⚱️', '🗿'],
+                    people: ['😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '🙃', '😉', '😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '☺️', '😚', '😙', '🥲', '😋', '😛', '😜', '🤪', '😝', '🤑', '🤗', '🤭', '🤫', '🤔', '🤐', '🤨', '😐', '😑', '😶', '😏', '😒', '🙄', '😬', '🤥', '😌', '😔', '😪', '🤤', '😴', '😷', '🤒', '🤕', '🤢', '🤮', '🤧', '🥵', '🥶', '🥴', '😵', '🤯', '🤠', '🥳', '🥸', '😎', '🤓', '🧐', '😕', '😟', '🙁', '☹️', '😮', '😯', '😲', '😳', '🥺', '😦', '😧', '😨', '😰', '😥', '😢', '😭', '😱', '😖', '😣', '😞', '😓', '😩', '😫', '🥱', '😤', '😡', '😠', '🤬', '😈', '👿', '💀', '☠️', '💩', '🤡', '👹', '👺', '👻', '👽', '👾', '🤖', '🎃'],
+                    symbols: ['❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎', '💔', '❣️', '💕', '💞', '💓', '💗', '💖', '💘', '💝', '💟', '☮️', '✝️', '☪️', '🕉️', '☸️', '✡️', '🔯', '🕎', '☯️', '☦️', '🛐', '⛎', '♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓', '🆔', '⚛️', '🉑', '☢️', '☣️', '📴', '📳', '🈶', '🈚', '🈸', '🈺', '🈷️', '✴️', '🆚', '💮', '🉐', '㊙️', '㊗️', '🈴', '🈵', '🈹', '🈲', '🅰️', '🅱️', '🆎', '🆑', '🅾️', '🆘', '❌', '⭕', '🛑', '⛔', '📛', '🚫', '💯', '💢', '♨️', '🚷', '🚯', '🚳', '🚱', '🔞', '📵', '🚭']
+                };
+                
+                this.setupEventListeners();
+                this.initializeCamera();
+                this.hideControlsAfterDelay();
+                
+                // 添加调试：3秒后强制显示测试图案
+                setTimeout(() => {
+                    if (this.pixelDisplay.innerHTML.trim() === '') {
+                        console.log('🔧 调试：强制显示测试图案');
+                        this.showTestPattern();
+                    }
+                }, 3000);
+            }
+
+            createCanvasSystem() {
+                console.log('🔧 开始创建Canvas系统...');
+                
+                // 创建主显示Canvas
+                this.mainCanvas = document.createElement('canvas');
+                this.mainCanvas.width = 800;
+                this.mainCanvas.height = 600;
+                this.mainCanvas.style.width = '800px';
+                this.mainCanvas.style.height = '600px';
+                this.mainCanvas.style.border = '2px solid #333';
+                this.mainCanvas.style.margin = '20px auto';
+                this.mainCanvas.style.display = 'block';
+                this.mainCanvas.style.imageRendering = 'pixelated';
+                this.mainCanvas.style.backgroundColor = '#000';
+                
+                // 创建处理Canvas
+                this.processCanvas = document.createElement('canvas');
+                this.processCanvas.style.display = 'none';
+                
+                // 获取上下文
+                this.mainCtx = this.mainCanvas.getContext('2d', { 
+                    willReadFrequently: true,
+                    alpha: false
+                });
+                this.processCtx = this.processCanvas.getContext('2d', { 
+                    willReadFrequently: true,
+                    alpha: false
+                });
+                
+                // 设置图像渲染模式
+                this.mainCtx.imageSmoothingEnabled = false;
+                this.processCtx.imageSmoothingEnabled = false;
+                
+                // 添加到页面
+                document.body.appendChild(this.mainCanvas);
+                document.body.appendChild(this.processCanvas);
+                
+                // 立即显示测试图案
+                setTimeout(() => {
+                    console.log('🔧 立即显示测试图案...');
+                    this.showTestPattern();
+                }, 100);
+                
+                console.log('✅ Canvas系统已创建并添加到页面');
+            }
+
+            testCanvas() {
+                try {
+                    console.log('🧪 开始Canvas像素点测试...');
+                    
+                    // 设置Canvas尺寸
+                    this.mainCanvas.width = 800;
+                    this.mainCanvas.height = 600;
+                    
+                    // 清除画布
+                    this.mainCtx.fillStyle = '#000000';
+                    this.mainCtx.fillRect(0, 0, 800, 600);
+                    
+                    // 绘制像素点测试
+                    const blockSize = 20;
+                    for (let y = 0; y < 30; y++) {
+                        for (let x = 0; x < 40; x++) {
+                            const pixelX = x * blockSize;
+                            const pixelY = y * blockSize;
+                            
+                            // 创建彩色像素点
+                            if (x < 13) {
+                                this.mainCtx.fillStyle = '#ff0000'; // 红色
+                            } else if (x < 26) {
+                                this.mainCtx.fillStyle = '#00ff00'; // 绿色
+                            } else {
+                                this.mainCtx.fillStyle = '#0000ff'; // 蓝色
+                            }
+                            
+                            this.mainCtx.fillRect(pixelX, pixelY, blockSize, blockSize);
+                        }
+                    }
+                    
+                    console.log('✅ Canvas像素点测试完成 - 应该看到红绿蓝像素点区域');
+                    
+                } catch (error) {
+                    console.error('❌ Canvas测试失败:', error);
+                }
+            }
+
+            setupEventListeners() {
+                // 画质切换
+                document.getElementById('quality-toggle').addEventListener('click', () => {
+                    this.isHighQuality = !this.isHighQuality;
+                    this.blockSize = this.isHighQuality ? 4 : 8; // 超高清模式：4px vs 8px
+                    this.targetFPS = this.isHighQuality ? 60 : 30; // 调整FPS
+                    this.frameInterval = 1000 / this.targetFPS;
+                    
+                    const btn = document.getElementById('quality-toggle');
+                    btn.textContent = this.isHighQuality ? '🔥 超清' : '📱 高清';
+                    btn.classList.toggle('active', this.isHighQuality);
+                    
+                    console.log(`🎮 画质切换: ${this.isHighQuality ? '超清' : '高清'}, 像素块: ${this.blockSize}px, FPS: ${this.targetFPS}`);
+                });
+
+                // 点击显示/隐藏控制面板
+                document.addEventListener('click', () => {
+                    const controls = document.getElementById('controls');
+                    controls.classList.remove('fade-out');
+                    this.hideControlsAfterDelay();
+                });
+
+                // 键盘快捷键
+                document.addEventListener('keydown', (e) => {
+                    if (e.code === 'Space') {
+                        e.preventDefault();
+                        document.getElementById('quality-toggle').click();
+                    }
+                });
+            }
+
+            hideControlsAfterDelay() {
+                setTimeout(() => {
+                    document.getElementById('controls').classList.add('fade-out');
+                }, 3000);
+            }
+
+            async initializeCamera() {
+                try {
+                    console.log('🔍 开始初始化摄像头...');
+                    
+                    // 检查浏览器支持
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        throw new Error('浏览器不支持摄像头访问');
+                    }
+                    
+                    // 检查HTTPS
+                    if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+                        console.warn('⚠️ 非HTTPS环境，摄像头可能无法访问');
+                    }
+                    
+                    // 请求摄像头权限
+                    console.log('📹 请求摄像头权限...');
+                    const stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { 
+                            width: { ideal: 640, min: 320 }, 
+                            height: { ideal: 480, min: 240 },
+                            frameRate: { ideal: 30 }
+                        } 
+                    });
+                    
+                    console.log('✅ 摄像头权限已获得');
+                    this.video.srcObject = stream;
+                    
+                    this.video.addEventListener('loadedmetadata', () => {
+                        console.log('📺 视频元数据加载完成:', this.video.videoWidth, 'x', this.video.videoHeight);
+                        document.getElementById('loading').classList.add('hidden');
+                        this.startPixelProcessing();
+                    });
+                    
+                    this.video.addEventListener('error', (e) => {
+                        console.error('❌ 视频错误:', e);
+                        document.getElementById('loading').innerHTML = '❌ 视频加载失败<br><small>请检查摄像头是否被其他应用占用</small>';
+                    });
+                    
+                    // 添加播放事件监听
+                    this.video.addEventListener('playing', () => {
+                        console.log('▶️ 视频开始播放');
+                    });
+                    
+                } catch (error) {
+                    console.error('❌ 摄像头错误:', error);
+                    let errorMessage = '❌ 无法访问摄像头<br>';
+                    
+                    if (error.name === 'NotAllowedError') {
+                        errorMessage += '<small>请允许摄像头权限并刷新页面</small>';
+                    } else if (error.name === 'NotFoundError') {
+                        errorMessage += '<small>未找到摄像头设备</small>';
+                    } else if (error.name === 'NotSupportedError') {
+                        errorMessage += '<small>浏览器不支持摄像头访问</small>';
+                    } else {
+                        errorMessage += `<small>错误: ${error.message}</small>`;
+                    }
+                    
+                    document.getElementById('loading').innerHTML = errorMessage;
+                    
+                    // 显示测试模式
+                    setTimeout(() => {
+                        this.showTestPattern();
+                    }, 2000);
+                }
+            }
+
+            showTestPattern() {
+                console.log('🎨 开始显示测试图案');
+                
+                try {
+                    // 隐藏加载提示
+                    const loadingEl = document.getElementById('loading');
+                    if (loadingEl) {
+                        loadingEl.classList.add('hidden');
+                    }
+                    
+                    // 使用固定尺寸
+                    const canvasWidth = 800;
+                    const canvasHeight = 600;
+                    const pixelWidth = Math.floor(canvasWidth / this.blockSize);
+                    const pixelHeight = Math.floor(canvasHeight / this.blockSize);
+                    
+                    console.log(`📐 Canvas尺寸: ${canvasWidth}x${canvasHeight}, 像素块: ${pixelWidth}x${pixelHeight}, 块大小: ${this.blockSize}px`);
+                    
+                    // 设置Canvas尺寸
+                    this.mainCanvas.width = canvasWidth;
+                    this.mainCanvas.height = canvasHeight;
+                    this.processCanvas.width = pixelWidth;
+                    this.processCanvas.height = pixelHeight;
+                    
+                    // 创建测试图案
+                    this.createTestPattern(pixelWidth, pixelHeight, canvasWidth, canvasHeight);
+                    
+                    console.log(`✅ 测试图案已显示: ${pixelWidth}x${pixelHeight} 像素块，实心像素块渲染`);
+                    
+                } catch (error) {
+                    console.error('❌ 显示测试图案失败:', error);
+                    // 备用方案：显示简单的彩色背景
+                    this.showFallbackPattern();
+                }
+            }
+
+            showFallbackPattern() {
+                console.log('🔧 使用备用图案方案');
+                this.mainCtx.fillStyle = '#ff0000';
+                this.mainCtx.fillRect(0, 0, this.mainCanvas.width, this.mainCanvas.height);
+                
+                this.mainCtx.fillStyle = '#00ff00';
+                this.mainCtx.fillRect(100, 100, 200, 200);
+                
+                this.mainCtx.fillStyle = '#0000ff';
+                this.mainCtx.fillRect(300, 300, 200, 200);
+                
+                console.log('✅ 备用图案已显示');
+            }
+
+            createTestPattern(pixelWidth, pixelHeight, screenWidth, screenHeight) {
+                console.log('🎨 开始创建像素点测试图案...');
+                
+                try {
+                    // 直接在主Canvas上绘制像素点
+                    this.mainCanvas.width = screenWidth;
+                    this.mainCanvas.height = screenHeight;
+                    
+                    console.log(`📊 直接绘制像素点: ${pixelWidth}x${pixelHeight} -> ${screenWidth}x${screenHeight}`);
+                    
+                    // 清除画布
+                    this.mainCtx.fillStyle = '#000000';
+                    this.mainCtx.fillRect(0, 0, screenWidth, screenHeight);
+                    
+                    // 绘制像素点
+                    for (let y = 0; y < pixelHeight; y++) {
+                        for (let x = 0; x < pixelWidth; x++) {
+                            // 计算像素点位置
+                            const pixelX = x * this.blockSize;
+                            const pixelY = y * this.blockSize;
+                            
+                            // 创建彩虹渐变颜色
+                            const hue = (x + y) * 2;
+                            const r = Math.floor(128 + 127 * Math.sin(hue * Math.PI / 180));
+                            const g = Math.floor(128 + 127 * Math.sin((hue + 120) * Math.PI / 180));
+                            const b = Math.floor(128 + 127 * Math.sin((hue + 240) * Math.PI / 180));
+                            
+                            // 颜色量化
+                            const qr = Math.floor(r / 10) * 10;
+                            const qg = Math.floor(g / 10) * 10;
+                            const qb = Math.floor(b / 10) * 10;
+                            
+                            // 绘制像素点
+                            this.mainCtx.fillStyle = `rgb(${qr}, ${qg}, ${qb})`;
+                            this.mainCtx.fillRect(pixelX, pixelY, this.blockSize, this.blockSize);
+                        }
+                    }
+                    
+                    console.log('✅ 像素点测试图案绘制完成');
+                    
+                } catch (error) {
+                    console.error('❌ 创建像素点测试图案失败:', error);
+                    throw error;
+                }
+            }
+
+            startPixelProcessing() {
+                this.isRunning = true;
+                this.processFrame();
+            }
+
+            processFrame() {
+                const now = performance.now();
+                
+                // FPS控制
+                if (now - this.lastFrameTime < this.frameInterval) {
+                    this.animationId = requestAnimationFrame(() => this.processFrame());
+                    return;
+                }
+                this.lastFrameTime = now;
+
+                if (!this.isRunning) {
+                    this.animationId = requestAnimationFrame(() => this.processFrame());
+                    return;
+                }
+
+                if (!this.video.videoWidth || !this.video.videoHeight) {
+                    console.log('⏳ 视频未就绪:', this.video.videoWidth, 'x', this.video.videoHeight);
+                    this.animationId = requestAnimationFrame(() => this.processFrame());
+                    return;
+                }
+
+                // 使用固定尺寸
+                const canvasWidth = 800;
+                const canvasHeight = 600;
+                
+                const pixelWidth = Math.floor(canvasWidth / this.blockSize);
+                const pixelHeight = Math.floor(canvasHeight / this.blockSize);
+                
+                // 设置Canvas尺寸
+                this.mainCanvas.width = canvasWidth;
+                this.mainCanvas.height = canvasHeight;
+                this.processCanvas.width = pixelWidth;
+                this.processCanvas.height = pixelHeight;
+                
+                try {
+                    // 高效像素化处理
+                    this.renderPixelatedFrame(pixelWidth, pixelHeight, canvasWidth, canvasHeight);
+                    
+                    // 调试信息（每100帧输出一次）
+                    if (this.frameCount % 100 === 0) {
+                        console.log(`🎨 渲染帧 #${this.frameCount}: ${pixelWidth}x${pixelHeight} -> ${canvasWidth}x${canvasHeight}`);
+                    }
+                    this.frameCount++;
+                    
+                } catch (error) {
+                    console.error('❌ 帧处理错误:', error);
+                }
+                
+                this.animationId = requestAnimationFrame(() => this.processFrame());
+            }
+
+            renderPixelatedFrame(pixelWidth, pixelHeight, screenWidth, screenHeight) {
+                // 1. 将视频绘制到处理Canvas（小尺寸）
+                this.processCtx.drawImage(this.video, 0, 0, pixelWidth, pixelHeight);
+                
+                // 2. 获取像素数据
+                const imageData = this.processCtx.getImageData(0, 0, pixelWidth, pixelHeight);
+                
+                // 3. 直接在主Canvas上绘制像素点
+                this.mainCanvas.width = screenWidth;
+                this.mainCanvas.height = screenHeight;
+                
+                // 清除画布
+                this.mainCtx.fillStyle = '#000000';
+                this.mainCtx.fillRect(0, 0, screenWidth, screenHeight);
+                
+                // 4. 绘制像素点
+                const data = imageData.data;
+                for (let y = 0; y < pixelHeight; y++) {
+                    for (let x = 0; x < pixelWidth; x++) {
+                        const index = (y * pixelWidth + x) * 4;
+                        const r = data[index];
+                        const g = data[index + 1];
+                        const b = data[index + 2];
+                        
+                        // 颜色量化
+                        const qr = Math.floor(r / 10) * 10;
+                        const qg = Math.floor(g / 10) * 10;
+                        const qb = Math.floor(b / 10) * 10;
+                        
+                        // 计算像素点位置
+                        const pixelX = x * this.blockSize;
+                        const pixelY = y * this.blockSize;
+                        
+                        // 绘制像素点
+                        this.mainCtx.fillStyle = `rgb(${qr}, ${qg}, ${qb})`;
+                        this.mainCtx.fillRect(pixelX, pixelY, this.blockSize, this.blockSize);
+                    }
+                }
+            }
+
+            pixelateImageData(imageData, width, height) {
+                const data = imageData.data;
+                
+                // 颜色量化处理
+                for (let i = 0; i < data.length; i += 4) {
+                    // 更精细的颜色量化
+                    data[i] = Math.floor(data[i] / 10) * 10;     // R
+                    data[i + 1] = Math.floor(data[i + 1] / 10) * 10; // G
+                    data[i + 2] = Math.floor(data[i + 2] / 10) * 10; // B
+                    // data[i + 3] 保持alpha不变
+                }
+            }
+
+            renderPixelArt(imageData, width, height) {
+                let html = '';
+                let pixelCount = 0;
+                
+                for (let y = 0; y < height; y++) {
+                    for (let x = 0; x < width; x++) {
+                        const i = (y * width + x) * 4;
+                        const r = imageData.data[i];
+                        const g = imageData.data[i + 1];
+                        const b = imageData.data[i + 2];
+                        
+                        html += this.createPixelBlock(r, g, b);
+                        pixelCount++;
+                    }
+                }
+                
+                // 调试信息（每100帧输出一次）
+                if (this.frameCount % 100 === 0) {
+                    console.log(`🎨 渲染像素块: ${pixelCount}个, 尺寸: ${width}x${height}`);
+                }
+                
+                this.pixelDisplay.innerHTML = html;
+                // 设置网格布局
+                this.pixelDisplay.style.display = 'grid';
+                this.pixelDisplay.style.gridTemplateColumns = `repeat(${width}, ${this.blockSize}px)`;
+                this.pixelDisplay.style.gap = '0';
+                
+                // 确保像素块可见
+                this.pixelDisplay.style.visibility = 'visible';
+                this.pixelDisplay.style.opacity = '1';
+            }
+
+            createPixelBlock(r, g, b) {
+                // 高精度颜色处理 - 减少量化以获得更清晰的颜色
+                const qr = Math.floor(r / 10) * 10;  // 更精细的颜色量化
+                const qg = Math.floor(g / 10) * 10;
+                const qb = Math.floor(b / 10) * 10;
+                
+                const size = this.blockSize;
+                
+                // 纯色块 - 无emoji，只显示颜色
+                const bgColor = `rgb(${qr}, ${qg}, ${qb})`;
+                
+                return `<div class="pixel-block" style="background-color: ${bgColor}; width: ${size}px; height: ${size}px; min-width: ${size}px; min-height: ${size}px; border: none;"></div>`;
+            }
+
+            getColorEmoji(r, g, b) {
+                // 根据颜色选择相应的emoji
+                const brightness = (r + g + b) / 3;
+                const hue = this.rgbToHue(r, g, b);
+                
+                // 根据亮度选择
+                if (brightness < 50) {
+                    // 暗色 - 使用深色emoji
+                    return ['🌑', '🖤', '⚫', '🔳', '⬛'][Math.floor(Math.random() * 5)];
+                } else if (brightness > 200) {
+                    // 亮色 - 使用亮色emoji
+                    return ['☀️', '⭐', '✨', '💎', '🔆', '⚪', '🤍'][Math.floor(Math.random() * 7)];
+                } else {
+                    // 中等亮度 - 根据色相选择
+                    if (hue >= 0 && hue < 30) {
+                        // 红色系
+                        return ['❤️', '🌹', '🍎', '🍅', '🌶️', '🔥'][Math.floor(Math.random() * 6)];
+                    } else if (hue >= 30 && hue < 60) {
+                        // 橙黄色系
+                        return ['🧡', '🍊', '🌻', '⭐', '🌞', '🍋'][Math.floor(Math.random() * 6)];
+                    } else if (hue >= 60 && hue < 120) {
+                        // 绿色系
+                        return ['💚', '🌿', '🍀', '🌱', '🥬', '🐸'][Math.floor(Math.random() * 6)];
+                    } else if (hue >= 120 && hue < 180) {
+                        // 青色系
+                        return ['💙', '🌊', '🐟', '🦋', '💎', '❄️'][Math.floor(Math.random() * 6)];
+                    } else if (hue >= 180 && hue < 240) {
+                        // 蓝色系
+                        return ['💙', '🌌', '🦋', '💎', '❄️', '🌊'][Math.floor(Math.random() * 6)];
+                    } else if (hue >= 240 && hue < 300) {
+                        // 紫色系
+                        return ['💜', '🟣', '🍇', '🦄', '🌸', '🌺'][Math.floor(Math.random() * 6)];
+                    } else {
+                        // 粉红色系
+                        return ['💗', '🌸', '🌺', '🦩', '🍑', '💕'][Math.floor(Math.random() * 6)];
+                    }
+                }
+            }
+
+            getRandomEmoji() {
+                // 丰富的emoji池，随机选择
+                const allEmojis = [
+                    // 表情
+                    '😀', '😃', '😄', '😁', '😅', '😂', '🙂', '😊', '😍', '🤩',
+                    '😘', '😋', '😎', '🤗', '🤔', '😐', '😑', '😒', '🙄', '😬',
+                    '😴', '🤤', '😷', '🤒', '🤕', '🥳', '🥸', '😇', '🤠', '🥰',
+                    
+                    // 动物
+                    '🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯',
+                    '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🐤', '🦆',
+                    '🦅', '🦉', '🦇', '🐺', '🐗', '🐴', '🦄', '🐝', '🐛', '🦋',
+                    '🐌', '🐞', '🐜', '🕷️', '🦂', '🐢', '🐍', '🦎', '🐙', '🦑',
+                    
+                    // 食物
+                    '🍎', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓', '🍈', '🍒', '🍑',
+                    '🥭', '🍍', '🥥', '🥝', '🍅', '🍆', '🥑', '🥦', '🥬', '🥒',
+                    '🌶️', '🌽', '🥕', '🧄', '🧅', '🥔', '🍠', '🥐', '🥖', '🍞',
+                    '🥨', '🧀', '🥚', '🍳', '🧈', '🥞', '🧇', '🥓', '🥩', '🍗',
+                    
+                    // 物品
+                    '⚽', '🏀', '🏈', '⚾', '🥎', '🎾', '🏐', '🏉', '🥏', '🎱',
+                    '🪀', '🏓', '🏸', '🏒', '🏑', '🥍', '🏏', '🪃', '🥅', '⛳',
+                    '🪁', '🏹', '🎣', '🤿', '🥊', '🥋', '🎽', '🛹', '🛷', '⛸️',
+                    
+                    // 符号
+                    '❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎', '💔',
+                    '❣️', '💕', '💞', '💓', '💗', '💖', '💘', '💝', '💟', '☮️',
+                    '⭐', '🌟', '💫', '✨', '🌈', '🔥', '💎', '🎉', '🎊', '🎈',
+                    
+                    // 自然
+                    '🌸', '🌺', '🌻', '🌷', '🌹', '🥀', '🌾', '🌿', '🍀', '🍃',
+                    '🌳', '🌲', '🌴', '🌵', '🌶️', '🍄', '🌰', '🐚', '🪨', '⛰️'
+                ];
+                
+                // 随机选择emoji
+                const randomIndex = Math.floor(Math.random() * allEmojis.length);
+                return allEmojis[randomIndex];
+            }
+
+            rgbToHue(r, g, b) {
+                r /= 255;
+                g /= 255;
+                b /= 255;
+                
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                const delta = max - min;
+                
+                if (delta === 0) return 0;
+                
+                let hue;
+                if (max === r) {
+                    hue = ((g - b) / delta) % 6;
+                } else if (max === g) {
+                    hue = (b - r) / delta + 2;
+                } else {
+                    hue = (r - g) / delta + 4;
+                }
+                
+                return hue * 60;
+            }
+        }
+
+        // 页面加载完成后立即启动
+        document.addEventListener('DOMContentLoaded', () => {
+            new FullScreenPixelCam();
+        });
+
+        // 防止页面滚动
+        document.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+        }, { passive: false });
+
+        // 防止双击缩放
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                e.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>
