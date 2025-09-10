@@ -2,6 +2,8 @@
 
 CodeBuddy Code 深度融入日常开发工作流，本指南展示如何在各种场景下发挥 AI 助手的最大价值。
 
+> **注意**: 本文档中的所有命令示例都基于当前版本的实际功能。如果某个功能暂未实现，会在相应章节中明确标注。
+
 ## 📸 图片分析功能
 
 ### 支持的图片类型
@@ -95,37 +97,22 @@ codebuddy --resume
 # 恢复特定的对话会话
 codebuddy --resume session-id-12345
 
-# 查看可恢复的会话列表
-codebuddy --list-sessions
+# 交互式选择会话恢复
+codebuddy --resume
 ```
 
 ### 会话管理
 
-#### 查看会话历史
+#### 恢复会话
 ```bash
-codebuddy --list-sessions
-```
+# 交互式选择要恢复的会话
+codebuddy --resume
 
-输出示例：
-```
-📋 可恢复的会话：
-
-🕐 [2024-01-15 14:30] session-abc123
-   📝 "开发用户管理系统"
-   💬 15 条对话
-   
-🕐 [2024-01-15 10:45] session-def456  
-   📝 "重构数据库查询优化"
-   💬 8 条对话
-
-🕐 [2024-01-14 16:20] session-ghi789
-   📝 "实现 OAuth 登录集成"
-   💬 23 条对话
-```
-
-#### 恢复特定会话
-```bash
+# 恢复特定会话（如果知道会话ID）
 codebuddy --resume session-abc123
+
+# 使用指定的会话ID开始新会话
+codebuddy --session-id "550e8400-e29b-41d4-a716-446655440000"
 ```
 
 ### 实用场景
@@ -133,12 +120,12 @@ codebuddy --resume session-abc123
 #### 📱 跨设备开发
 ```bash
 # 在办公室电脑上
-codebuddy -p "开始开发一个 React Native 应用"
+codebuddy --session-id "mobile-app-dev-session"
+> 开始开发一个 React Native 应用
 [进行一些开发工作]
-> /save-session mobile-app-dev
 
 # 在家里的电脑上
-codebuddy --resume mobile-app-dev
+codebuddy --resume mobile-app-dev-session
 > 继续之前的 React Native 开发，现在添加导航功能
 ```
 
@@ -149,7 +136,6 @@ codebuddy -p "实现用户注册功能"
 [开发中...]
 
 # 紧急 Bug 需要处理
-> /pause
 codebuddy -p "修复登录页面的样式问题"
 [修复完成]
 
@@ -176,11 +162,11 @@ gh pr diff 123 | codebuddy -p "分析这个 PR 的影响和风险"
 
 #### 团队协作审查
 ```bash
-# 生成审查报告
-codebuddy --output report.md "生成详细的代码审查报告" src/
+# 生成审查报告（JSON格式便于后续处理）
+codebuddy -p "生成详细的代码审查报告" --output-format json > report.json
 
 # 检查编码规范
-codebuddy -p "检查是否遵循团队的编码规范" --config .codebuddy/team-standards.md
+codebuddy -p "检查 src/ 目录是否遵循团队的编码规范"
 ```
 
 ### 2. 智能重构工作流
@@ -258,7 +244,7 @@ codebuddy -p "将这些 CSS 改为 Tailwind CSS"
 codebuddy -p "设计 RESTful API 接口，用于博客系统"
 
 # 数据库优化
-codebuddy -p "优化这个 SQL 查询的性能" --file slow-query.sql
+cat slow-query.sql | codebuddy -p "优化这个 SQL 查询的性能"
 
 # 微服务架构
 codebuddy -p "设计一个电商系统的微服务架构"
@@ -291,13 +277,16 @@ cbp "设计数据库架构"
 cbr  # 恢复上次会话
 ```
 
-### 2. 项目模板和预设
+### 2. 配置管理
 ```bash
-# 创建项目模板
-codebuddy -p "创建 React TypeScript 项目模板" --save-template react-ts
+# 查看当前配置
+codebuddy config list
 
-# 使用模板
-codebuddy --template react-ts "创建新的管理后台项目"
+# 设置默认模型
+codebuddy config set model gpt-5
+
+# 获取特定配置
+codebuddy config get model
 ```
 
 ### 3. 批处理操作
