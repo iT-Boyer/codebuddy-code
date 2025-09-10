@@ -87,7 +87,9 @@ AI: 这是一个微服务架构图，我注意到几个可以优化的点：
 Resume 功能让您能够：
 - 恢复之前的对话上下文
 - 继续未完成的任务
-- 在不同终端会话间保持工作状态
+- 在同一设备的不同终端会话间保持工作状态
+
+> **注意**: 会话数据仅存储在本地设备上，不支持跨设备同步。
 
 ### 基本使用
 ```bash
@@ -103,9 +105,9 @@ codebuddy --resume
 
 ### 会话管理
 
-#### 恢复会话
+#### 本地会话恢复
 ```bash
-# 交互式选择要恢复的会话
+# 交互式选择要恢复的会话（仅显示本地会话）
 codebuddy --resume
 
 # 恢复特定会话（如果知道会话ID）
@@ -113,21 +115,31 @@ codebuddy --resume session-abc123
 
 # 使用指定的会话ID开始新会话
 codebuddy --session-id "550e8400-e29b-41d4-a716-446655440000"
+
+# 继续最近的对话
+codebuddy --continue
 ```
+
+> **会话存储说明**: 
+> - 会话数据存储在本地设备的用户目录中
+> - 每个设备维护独立的会话历史
+> - 会话ID在本地设备内唯一，不同设备可能有相同ID
 
 ### 实用场景
 
-#### 📱 跨设备开发
+#### 📱 多终端开发（同一设备）
 ```bash
-# 在办公室电脑上
+# 在终端窗口 A 中
 codebuddy --session-id "mobile-app-dev-session"
 > 开始开发一个 React Native 应用
 [进行一些开发工作]
 
-# 在家里的电脑上
+# 在同一设备的终端窗口 B 中
 codebuddy --resume mobile-app-dev-session
 > 继续之前的 React Native 开发，现在添加导航功能
 ```
+
+> **限制说明**: 会话仅在本地设备存储，无法在不同设备间同步。如需跨设备协作，建议使用代码仓库和文档记录工作进度。
 
 #### 🔄 任务切换
 ```bash
@@ -142,6 +154,22 @@ codebuddy -p "修复登录页面的样式问题"
 # 回到功能 A
 codebuddy --resume
 > 继续用户注册功能的开发
+```
+
+#### 💡 跨设备协作建议
+由于会话不支持跨设备同步，推荐以下协作方式：
+
+```bash
+# 方式1: 使用 Git 提交记录工作进度
+git add . && git commit -m "WIP: 实现用户注册功能 - 完成表单验证"
+git push origin feature/user-registration
+
+# 方式2: 在项目中记录工作状态
+echo "## 当前进度\n- [x] 表单验证\n- [ ] API 集成\n- [ ] 错误处理" > PROGRESS.md
+git add PROGRESS.md && git commit -m "更新开发进度"
+
+# 方式3: 使用 CodeBuddy 生成工作总结
+codebuddy -p "总结当前的开发进度和下一步计划" --output-format json > work-summary.json
 ```
 
 ## 🔧 高级工作流
