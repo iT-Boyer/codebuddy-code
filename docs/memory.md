@@ -15,7 +15,7 @@ CodeBuddy Code 支持将关键信息持久化为“记忆”，在后续对话�
 
 ## @import 引用
 
-记忆文件支持通过 `@import <path>` 引用其他文件片段，便于复用现有文档中的规则或约定：
+记忆文件支持通过 `@<path>` 引用其他文件片段，便于复用现有文档中的规则或约定：
 
 - 支持相对路径或绝对路径
 - 引用内容在运行时被展开并参与上下文
@@ -25,11 +25,11 @@ CodeBuddy Code 支持将关键信息持久化为“记忆”，在后续对话�
 
 ```
 ## CodeBuddy Added Memories
-@import ./docs/team-conventions.md
+@./docs/team-conventions.md
 - 项目默认分支为 main
 ```
 
-> 建议：将体量较大的规范拆分为独立 Markdown，并在记忆文件中使用 @import 引用，便于维护。
+> 建议：将体量较大的规范拆分为独立 Markdown，并在记忆文件中使用 @ 引用，便于维护。
 
 ## 如何添加记忆
 
