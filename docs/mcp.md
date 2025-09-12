@@ -29,7 +29,7 @@ MCP 服务器是提供工具和资源的独立进程，CodeBuddy 通过不同的
 ### 配置文件位置
 
 - **user 作用域**: `~/.codebuddy.json`
-- **project 作用域**: `<项目根目录>/.codebuddy.json`
+- **project 作用域**: `<项目根目录>/.mcp.json`
 - **local 作用域**: `~/.codebuddy.json#/projects/<workspace_path>`
 
 ### 配置文件格式
