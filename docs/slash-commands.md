@@ -42,6 +42,19 @@ CodeBuddy Code 支持斜杠命令,允许您在聊天中执行特殊操作、管�
 
 创建一个命令,只需在上述任一目录中添加一个 `.md` 文件即可。例如,`test.md` 文件会自动注册为 `/test` 命令。
 
+#### 子目录中的命令命名
+
+您可以在 `commands/` 目录下创建子目录来组织您的命令。子目录中的命令会使用冒号分隔的层级命名结构：
+
+- `commands/test.md` → `/test`
+- `commands/frontend/build.md` → `/frontend:build`
+- `commands/backend/deploy/staging.md` → `/backend:deploy:staging`
+
+这种命名方式让您可以：
+- 按功能模块组织命令（如 `frontend`、`backend`、`database` 等）
+- 创建层级化的命令结构
+- 避免命名冲突，提高命令的可维护性
+
 ### Frontmatter 与元数据
 
 您可以在 Markdown 文件的顶部使用 YAML Frontmatter 来定义命令的元数据。
