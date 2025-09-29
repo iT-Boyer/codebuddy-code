@@ -4,7 +4,7 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 我们遵循 [语义化版本](https://semver.org/spec/v2.0.0.html) 规范。
 
-## [未发布]
+## [1.5.0] - 2025-09-29
 
 ### ✨ 新功能
 - **Plan Mode（计划模式）**：新增ExitPlanMode工具，支持在计划模式下完成规划后请求用户确认执行
