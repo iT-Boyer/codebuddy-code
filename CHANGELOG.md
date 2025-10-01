@@ -4,7 +4,7 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 我们遵循 [语义化版本](https://semver.org/spec/v2.0.0.html) 规范。
 
-## [Unreleased]
+## [1.7.0] - 2025-10-01
 
 ### ✨ 新功能
 - **思考状态管理**：新增thinking状态管理hook，支持模型推理状态的实时监控和显示
