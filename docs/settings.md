@@ -186,10 +186,20 @@ CodeBuddy Code 支持通过环境变量进行配置。
 
 | 环境变量 | 描述 |
 |----------|------|
+| `CODEBUDDY_BASE_URL` | 自定义 CodeBuddy 服务的基础 URL 地址 |
 | `CODEBUDDY_INTERNET_ENVIRONMENT` | 网络环境配置 |
 | `ENV_PRODUCT_CLI_ACCOUNT_TYPE` | CLI 账户类型 |
 
+### 代理配置
+
+| 环境变量 | 描述 |
+|----------|------|
+| `HTTP_PROXY` | HTTP 代理服务器地址（例如: `http://proxy.example.com:8080`） |
+| `HTTPS_PROXY` | HTTPS 代理服务器地址（例如: `https://proxy.example.com:8080`） |
+
 ### 使用示例
+
+#### 基础认证配置
 
 ```bash
 # 设置认证令牌
@@ -198,12 +208,30 @@ export CODEBUDDY_AUTH_TOKEN="your-auth-token"
 # 设置 API 密钥
 export CODEBUDDY_API_KEY="your-api-key"
 
+# 设置代理服务器
+export HTTP_PROXY="http://proxy.example.com:8080"
+export HTTPS_PROXY="https://proxy.example.com:8080"
+
 # 设置自定义请求头
 export CODEBUDDY_CUSTOM_HEADERS="X-Custom-Header: value1
 X-Another-Header: value2"
 
 # 启动 CodeBuddy
 codebuddy
+```
+
+#### 使用 OpenRouter 自定义模型
+
+```bash
+# 使用 OpenRouter 服务，一行命令启动自定义模型
+CODEBUDDY_API_KEY=sk-or-v1-9a951951428092casdffs702bsdf2513c292680cd621b9d0e39cf \
+CODEBUDDY_BASE_URL=https://openrouter.ai/api/v1 \
+codebuddy --model openai/gpt-5-codex
+
+# 或者先设置环境变量
+export CODEBUDDY_API_KEY="sk-or-v1-your-openrouter-api-key"
+export CODEBUDDY_BASE_URL="https://openrouter.ai/api/v1"
+codebuddy --model openai/gpt-5-codex
 ```
 
 ## 🔧 配置管理命令
