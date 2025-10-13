@@ -34,6 +34,7 @@ CodeBuddy Code 使用分层配置系统，设置按以下优先级合并（后�
 {
   "model": "gpt-5",
   "cleanupPeriodDays": 30,
+  "theme": "dark",
   "env": {
     "NODE_ENV": "development",
     "DEBUG": "true"
@@ -64,6 +65,7 @@ CodeBuddy Code 使用分层配置系统，设置按以下优先级合并（后�
 | `model` | string | - | 默认 AI 模型 (`gpt-5`, `gpt-4`) |
 | `cleanupPeriodDays` | number | 30 | 本地聊天记录保留天数 |
 | `includeCoAuthoredBy` | boolean | false | Git 提交是否包含 co-authored-by |
+| `theme` | string | `dark` | 界面主题 (`light`, `dark`) |
 | `autoCompactEnabled` | boolean | - | 开启自动压缩功能 |
 | `autoUpdates` | boolean | - | 自动更新设置 |
 | `apiKeyHelper` | string | - | 获取认证密钥的脚本路径 |
@@ -315,6 +317,7 @@ codebuddy config remove model
 |--------|------|------|
 | `model` | string | AI 模型设置 |
 | `cleanupPeriodDays` | number | 本地聊天记录保留天数 |
+| `theme` | string | 界面主题设置 |
 | `env` | object | 环境变量 |
 | `includeCoAuthoredBy` | boolean | Git 提交是否包含 co-authored-by |
 | `permissions` | object | 权限配置 |
@@ -333,6 +336,7 @@ codebuddy config remove model
 |--------|------|------|
 | `permissions` | object | 权限配置 |
 | `model` | string | AI 模型设置 |
+| `theme` | string | 界面主题设置 |
 | `env` | object | 环境变量 |
 | `apiKeyHelper` | string | API 密钥助手脚本路径 |
 
