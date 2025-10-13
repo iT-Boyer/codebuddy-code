@@ -178,15 +178,15 @@ CodeBuddy Code 支持通过环境变量进行配置。
 
 | 环境变量 | 描述 |
 |----------|------|
-| `CODEBUDDY_AUTH_TOKEN` | CodeBuddy 认证令牌 |
-| `CODEBUDDY_API_KEY` | API 密钥，用于请求认证 |
-| `CODEBUDDY_CUSTOM_HEADERS` | 自定义 HTTP 请求头，支持多行格式 |
+| `CODEBUDDY_AUTH_TOKEN` | CodeBuddy 认证令牌,用于所有接口调用(包括模型接口、Token 刷新接口、账单接口等) |
+| `CODEBUDDY_API_KEY` | API 密钥,仅用于模型接口调用。配置后将跳过 Token 刷新、账单查询等其他接口调用,通常与 `CODEBUDDY_BASE_URL` 配合使用以接入自定义模型服务 |
+| `CODEBUDDY_CUSTOM_HEADERS` | 自定义 HTTP 请求头,支持多行格式 |
 
 ### 运行环境
 
 | 环境变量 | 描述 |
 |----------|------|
-| `CODEBUDDY_BASE_URL` | 自定义 CodeBuddy 服务的基础 URL 地址 |
+| `CODEBUDDY_BASE_URL` | 自定义模型服务的基础 URL 地址,通常与 `CODEBUDDY_API_KEY` 配合使用。要求:兼容 OpenAI 接口协议 |
 | `CODEBUDDY_INTERNET_ENVIRONMENT` | 网络环境配置 |
 | `ENV_PRODUCT_CLI_ACCOUNT_TYPE` | CLI 账户类型 |
 
@@ -223,7 +223,7 @@ codebuddy
 #### 使用 OpenRouter 自定义模型
 
 ```bash
-# 使用 OpenRouter 服务，一行命令启动自定义模型
+# 使用 OpenRouter 服务,一行命令启动自定义模型
 CODEBUDDY_API_KEY=sk-or-v1-9a951951428092casdffs702bsdf2513c292680cd621b9d0e39cf \
 CODEBUDDY_BASE_URL=https://openrouter.ai/api/v1 \
 codebuddy --model openai/gpt-5-codex
@@ -233,6 +233,12 @@ export CODEBUDDY_API_KEY="sk-or-v1-your-openrouter-api-key"
 export CODEBUDDY_BASE_URL="https://openrouter.ai/api/v1"
 codebuddy --model openai/gpt-5-codex
 ```
+
+> **说明**: 当配置 `CODEBUDDY_API_KEY` 后:
+> - 仅会用于模型接口调用
+> - 不再调用 Token 刷新接口、账单接口等其他服务接口
+> - 通常需要与 `CODEBUDDY_BASE_URL` 配合使用
+> - `CODEBUDDY_BASE_URL` 配置的模型服务需兼容 OpenAI 接口协议
 
 ## 🔧 配置管理命令
 
