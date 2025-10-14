@@ -108,6 +108,27 @@ npm 全局安装目录未加入系统环境变量 PATH
 
 ## 常用功能
 
+### JetBrains IDE 中 ESC 键不生效
+
+**症状**: 在 JetBrains 系列 IDE (IntelliJ IDEA、WebStorm、PyCharm 等) 的终端中，按 `ESC` 键无法触发 CodeBuddy 的退出、取消等操作。
+
+**原因**: JetBrains IDE 终端对 ESC 键的处理机制与标准终端不同。
+
+**解决方案**:
+
+所有需要使用 `ESC` 键的场景，在 JetBrains IDE 终端中改用 `Ctrl + ESC` 组合键：
+
+| 场景 | 系统终端 | JetBrains IDE 终端 |
+|------|---------|-------------------|
+| 退出 Bash Mode | `ESC` | `Ctrl + ESC` 或 BackSpace 退格至行首 |
+| 取消模型选择 | `ESC` | `Ctrl + ESC` |
+| 退出配置界面 | `ESC` | `Ctrl + ESC` |
+| 其他需要 ESC 的操作 | `ESC` | `Ctrl + ESC` |
+
+**BackSpace 退格退出** (仅适用于 Bash Mode):
+- 在 Bash Mode 中，连续按 `BackSpace` 删除所有输入
+- 当光标退格至行首时，自动退出 Bash Mode
+
 ### 模型切换
 
 CodeBuddy Code 支持多个 AI 模型，可根据不同的使用场景和需求灵活切换。
