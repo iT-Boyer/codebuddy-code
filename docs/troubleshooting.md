@@ -116,14 +116,14 @@ npm 全局安装目录未加入系统环境变量 PATH
 
 **解决方案**:
 
-所有需要使用 `ESC` 键的场景，在 JetBrains IDE 终端中改用 `Ctrl + ESC` 组合键：
+所有需要使用 `ESC` 键的场景，在 JetBrains IDE 终端中改用 `Ctrl + ESC` or `Shift + ESC` 组合键：
 
 | 场景 | 系统终端 | JetBrains IDE 终端 |
 |------|---------|-------------------|
-| 退出 Bash Mode | `ESC` | `Ctrl + ESC` 或 BackSpace 退格至行首 |
-| 取消模型选择 | `ESC` | `Ctrl + ESC` |
-| 退出配置界面 | `ESC` | `Ctrl + ESC` |
-| 其他需要 ESC 的操作 | `ESC` | `Ctrl + ESC` |
+| 退出 Bash Mode | `ESC` | `Ctrl + ESC` or `Shift + ESC` or BackSpace 退格至行首 |
+| 取消模型选择 | `ESC` | `Ctrl + ESC` or `Shift + ESC` |
+| 退出配置界面 | `ESC` | `Ctrl + ESC` or `Shift + ESC` |
+| 其他需要 ESC 的操作 | `ESC` | `Ctrl + ESC` or `Shift + ESC` |
 
 **BackSpace 退格退出** (仅适用于 Bash Mode):
 - 在 Bash Mode 中，连续按 `BackSpace` 删除所有输入
