@@ -67,6 +67,9 @@ CodeBuddy Code 默认启动交互式会话，使用 `-p/--print` 进行非交互
 ```bash
 -H, --header <headers...>             自定义HTTP请求头 (格式: "Header-Key: Header-Value")
                                       可多次使用以设置多个请求头
+-s, --serve                           启动 HTTP 服务器模式 (非交互式) (默认: false)
+    --port <number>                   HTTP 服务器端口 (默认: 自动分配)
+    --host <string>                   HTTP 服务器绑定地址 (默认: 127.0.0.1)
 ```
 
 ### MCP 集成
@@ -161,18 +164,34 @@ codebuddy mcp add-json <name> <json>
 
 ## 🛠️ 实用命令
 
+### HTTP 服务器模式
+```bash
+# 启动 HTTP 服务器(自动分配端口)
+codebuddy --serve
+
+# 指定端口启动服务器
+codebuddy --serve --port 3000
+
+# 自定义绑定地址和端口
+codebuddy --serve --host 0.0.0.0 --port 8080
+
+# 使用 npm script 启动
+npm run serve          # 自动分配端口
+npm run serve:port     # 固定 3000 端口
+```
+
 ### 安装和更新
 ```bash
-# 安装（当前不支持，执行会提示不支持）
+# 安装(当前不支持,执行会提示不支持)
 codebuddy install [options] [target]
 
-# 检查更新（支持）
+# 检查更新(支持)
 codebuddy update
 
-# 从全局npm安装迁移（当前不支持，执行会提示不支持）
+# 从全局npm安装迁移(当前不支持,执行会提示不支持)
 codebuddy migrate-installer
 
-# 健康检查（当前不支持，执行会提示不支持）
+# 健康检查(当前不支持,执行会提示不支持)
 codebuddy doctor
 ```
 
