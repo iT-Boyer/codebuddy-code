@@ -9,7 +9,7 @@ CodeBuddy Code 支持将关键信息持久化为“记忆”，在后续对话�
 
 对应文件位置：
 - 用户级：~/.codebuddy/CODEBUDDY.md
-- 项目级：./CODEBUDDY.md
+- 项目级：./CODEBUDDY.md 或 ./AGENTS.md（优先使用 CODEBUDDY.md）
 
 记忆内容以章节形式追加到文件中的“## CodeBuddy Added Memories”段落。
 
@@ -41,21 +41,23 @@ CodeBuddy Code 支持将关键信息持久化为“记忆”，在后续对话�
 /memory
 ```
 
-执行此命令会弹出记忆管理界面，您可以选择：
-- **项目记忆**：保存到 `./CODEBUDDY.md`
-- **用户记忆**：保存到 `~/.codebuddy/CODEBUDDY.md`
+执行此命令会弹出记忆管理界面,您可以选择:
+- **项目记忆**:保存到 `./CODEBUDDY.md` 或 `./AGENTS.md`(如果已存在)
+- **用户记忆**:保存到 `~/.codebuddy/CODEBUDDY.md`
 
 选择后会自动打开对应的记忆文件，您可以直接编辑添加记忆内容。
 
 ### 方法二：直接编辑记忆文件
 
-您也可以直接编辑上述记忆文件，将事实以列表项形式追加到"CodeBuddy Added Memories"章节。
+您也可以直接编辑上述记忆文件,将事实以列表项形式追加到"CodeBuddy Added Memories"章节。
 
-规范：
-- fact：要保存的事实，建议简洁、可验证、可复用
-- scope：user | project（通过选择编辑对应文件实现）
+规范:
+- fact:要保存的事实,建议简洁、可验证、可复用
+- scope:user | project(通过选择编辑对应文件实现)
 
-去重：如果相同的条目已存在，请勿重复添加。
+去重:如果相同的条目已存在,请勿重复添加。
+
+> 注意:系统会自动检测项目中是否存在 AGENTS.md 文件。如果存在,项目级记忆将使用 AGENTS.md,否则使用 CODEBUDDY.md。
 
 ## 会话中的使用
 
