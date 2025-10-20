@@ -155,6 +155,33 @@ codebuddy --permission-mode acceptEdits
 # 权限模式会在会话中保持，并可通过UI查看当前状态
 ```
 
+### 状态行配置
+
+配置终端底部显示的状态行，可以显示当前会话、模型、成本等信息：
+
+| 配置键 | 类型 | 描述 |
+|--------|------|------|
+| `statusLine.type` | string | 状态行类型，目前支持 "command" |
+| `statusLine.command` | string | 执行的命令路径，支持 ~ 路径扩展 |
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "~/.codebuddy/statusline-script.sh"
+  }
+}
+```
+
+状态行命令会接收包含会话信息的 JSON 数据作为 stdin 输入，包括：
+- `session_id`: 会话ID
+- `model`: 当前模型信息
+- `workspace`: 工作空间路径信息
+- `cost`: 成本统计信息
+- `version`: 应用版本
+
+使用 `/statusline` 命令可以快速配置状态行。
+
 ### MCP 服务器管理
 
 控制 Model Context Protocol (MCP) 服务器的启用和禁用：
