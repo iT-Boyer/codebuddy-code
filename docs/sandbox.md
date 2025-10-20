@@ -74,6 +74,47 @@ codebuddy --sandbox e2b.dev --sandbox-upload-dir "分析这个项目"
 
 E2B Sandbox 支持智能复用,提升启动速度和资源利用率。
 
+### 别名系统 - 调度场景最佳实践
+
+**适用场景**: 多用户调度系统，需要为每个用户/项目分配独立沙箱
+
+```bash
+# 调度系统为用户 123 分配别名
+codebuddy --sandbox e2b.dev --sandbox-id user-123 -p "分析代码"
+# → 首次使用: 创建新沙箱 sb_abc123，建立映射 user-123 → sb_abc123
+
+# 用户 123 再次请求
+codebuddy --sandbox e2b.dev --sandbox-id user-123 -p "修复bug"
+# → 自动复用: 通过别名找到 sb_abc123，直接复用
+
+# 用户 456 的请求 (独立沙箱)
+codebuddy --sandbox e2b.dev --sandbox-id user-456 -p "开发功能"
+# → 创建新沙箱 sb_def456，建立映射 user-456 → sb_def456
+```
+
+**别名映射存储**: `~/.codebuddy/sandbox-state.json`
+```json
+{
+  "e2b": {
+    "aliasMapping": {
+      "user-123": "sb_abc123",
+      "user-456": "sb_def456",
+      "project-foo": "sb_xyz789"
+    }
+  }
+}
+```
+
+**识别规则**:
+1. **优先查询别名映射**: 检查 `--sandbox-id` 是否在映射表中
+   - 存在 → 复用对应的真实沙箱
+   - 不存在 → 进入步骤 2
+2. **尝试作为真实 ID 连接**: 直接连接到 E2B
+   - 成功 → 使用该沙箱
+   - 失败 → 视为新别名，创建新沙箱并保存映射
+
+这种设计支持**任意字符串**作为别名，包括 `sb_` 开头的名称。
+
 ### 默认行为 - 自动复用
 
 ```bash
@@ -131,8 +172,13 @@ codebuddy --sandbox seatbelt --sandbox-profile restrictive-open "高安全任务
 # 强制创建新沙箱 (忽略缓存)
 codebuddy --sandbox --sandbox-new "从头开始"
 
-# 连接到指定沙箱 ID
+# 连接到指定沙箱 ID (真实 ID)
 codebuddy --sandbox --sandbox-id sb_abc123 "继续上次的工作"
+
+# 使用别名 (自定义名称，自动创建和复用)
+codebuddy --sandbox e2b.dev --sandbox-id user-123 -p "任务"     # 用户ID
+codebuddy --sandbox e2b.dev --sandbox-id project-foo -p "任务"  # 项目名
+codebuddy --sandbox e2b.dev --sandbox-id team-backend -p "任务" # 团队名
 
 # 退出时终止沙箱 (默认保持运行以便复用)
 codebuddy --sandbox --sandbox-kill "完成后清理"
