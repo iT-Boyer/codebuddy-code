@@ -5,6 +5,16 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 我们遵循 [语义化版本](https://semver.org/spec/v2.0.0.html) 规范。
 
 
+## [1.17.3] - 2025-10-22
+
+### 🔧 功能改进
+- **E2B沙箱API配置优化**：E2B沙箱启动器现在使用`apiUrl`参数替代`domain`参数，支持完整的API URL配置（如`https://api.e2b.dev`），与E2B SDK最新版本保持一致
+- **沙箱终端Raw Mode修复**：修复E2B沙箱PTY模式下的终端状态管理问题，确保在所有退出场景（正常退出、异常、进程被强制终止）下都能正确还原stdin的raw mode状态，避免终端状态异常
+
+### 📝 文档更新
+- **Sandbox文档更新**：更新sandbox.md和cli-reference.md文档，明确`--sandbox`参数需要使用完整的E2B API URL而非域名
+- **CLI参数说明优化**：优化`--sandbox`参数的描述，提供更清晰的使用示例和说明
+
 ## [1.17.2] - 2025-10-22
 
 ### 🔧 功能改进

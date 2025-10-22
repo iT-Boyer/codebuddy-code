@@ -63,11 +63,11 @@ echo "运行测试" | codebuddy --sandbox --print
 # 设置 E2B API Key
 export E2B_API_KEY=your_api_key
 
-# 基本使用
-codebuddy --sandbox e2b.dev "创建一个 Python web 应用"
+# 基本使用 (需要完整的 API URL)
+codebuddy --sandbox https://api.e2b.dev "创建一个 Python web 应用"
 
 # 上传当前工作目录
-codebuddy --sandbox e2b.dev --sandbox-upload-dir "分析这个项目"
+codebuddy --sandbox https://api.e2b.dev --sandbox-upload-dir "分析这个项目"
 ```
 
 ## 📦 沙箱复用机制
@@ -80,15 +80,15 @@ E2B Sandbox 支持智能复用,提升启动速度和资源利用率。
 
 ```bash
 # 调度系统为用户 123 分配别名
-codebuddy --sandbox e2b.dev --sandbox-id user-123 -p "分析代码"
+codebuddy --sandbox https://api.e2b.dev --sandbox-id user-123 -p "分析代码"
 # → 首次使用: 创建新沙箱 sb_abc123，建立映射 user-123 → sb_abc123
 
 # 用户 123 再次请求
-codebuddy --sandbox e2b.dev --sandbox-id user-123 -p "修复bug"
+codebuddy --sandbox https://api.e2b.dev --sandbox-id user-123 -p "修复bug"
 # → 自动复用: 通过别名找到 sb_abc123，直接复用
 
 # 用户 456 的请求 (独立沙箱)
-codebuddy --sandbox e2b.dev --sandbox-id user-456 -p "开发功能"
+codebuddy --sandbox https://api.e2b.dev --sandbox-id user-456 -p "开发功能"
 # → 创建新沙箱 sb_def456，建立映射 user-456 → sb_def456
 ```
 
@@ -120,21 +120,21 @@ codebuddy --sandbox e2b.dev --sandbox-id user-456 -p "开发功能"
 ```bash
 # 第一次启动 - 创建新沙箱
 $ cd ~/projectA
-$ codebuddy --sandbox e2b.dev "Hello"
+$ codebuddy --sandbox https://api.e2b.dev "Hello"
 [Sandbox] Creating new E2B sandbox...
 [Sandbox] Created new sandbox: sb_abc123
 [Sandbox] Uploading project to /workspace/home-user-projectA...
 > Hello! How can I help you?
 
 # 再次启动 - 自动复用
-$ codebuddy --sandbox e2b.dev "继续工作"
+$ codebuddy --sandbox https://api.e2b.dev "继续工作"
 [Sandbox] Reusing sandbox: sb_abc123
 [Sandbox] Project: /home/user/projectA → /workspace/home-user-projectA
 > Sure, let's continue...
 
 # 切换项目 - 同一沙箱
 $ cd ~/projectB
-$ codebuddy --sandbox e2b.dev "新项目"
+$ codebuddy --sandbox https://api.e2b.dev "新项目"
 [Sandbox] Reusing sandbox: sb_abc123
 [Sandbox] Uploading project to /workspace/home-user-projectB...
 > I'm ready to work on this new project!
@@ -176,9 +176,9 @@ codebuddy --sandbox --sandbox-new "从头开始"
 codebuddy --sandbox --sandbox-id sb_abc123 "继续上次的工作"
 
 # 使用别名 (自定义名称，自动创建和复用)
-codebuddy --sandbox e2b.dev --sandbox-id user-123 -p "任务"     # 用户ID
-codebuddy --sandbox e2b.dev --sandbox-id project-foo -p "任务"  # 项目名
-codebuddy --sandbox e2b.dev --sandbox-id team-backend -p "任务" # 团队名
+codebuddy --sandbox https://api.e2b.dev --sandbox-id user-123 -p "任务"     # 用户ID
+codebuddy --sandbox https://api.e2b.dev --sandbox-id project-foo -p "任务"  # 项目名
+codebuddy --sandbox https://api.e2b.dev --sandbox-id team-backend -p "任务" # 团队名
 
 # 退出时终止沙箱 (默认保持运行以便复用)
 codebuddy --sandbox --sandbox-kill "完成后清理"
@@ -304,7 +304,7 @@ codebuddy --sandbox seatbelt "快速开发任务"
 codebuddy --sandbox container "需要容器隔离"
 
 # 云端协作或无本地环境 - 使用 E2B
-codebuddy --sandbox e2b.dev "云端开发"
+codebuddy --sandbox https://api.e2b.dev "云端开发"
 ```
 
 ### 1. 项目隔离
@@ -403,7 +403,7 @@ codebuddy --sandbox "打开 bash shell"
 Error: Seatbelt sandbox is only available on macOS
 ```
 
-**解决**: Seatbelt 仅支持 macOS,其他系统请使用 `--sandbox container` 或 `--sandbox e2b.dev`
+**解决**: Seatbelt 仅支持 macOS,其他系统请使用 `--sandbox container` 或 `--sandbox https://api.e2b.dev`
 
 ### 权限被拒绝
 

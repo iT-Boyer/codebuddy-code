@@ -81,7 +81,7 @@ CodeBuddy Code 默认启动交互式会话，使用 `-p/--print` 进行非交互
 --sandbox [url]                       在沙箱中运行 CodeBuddy:
                                       - 不带参数或 "container": 使用容器 (Docker/Podman)
                                       - "seatbelt": 使用 macOS Seatbelt (仅 macOS)
-                                      - 提供 E2B domain 或 URL: 使用云端沙箱
+                                      - 提供完整的 E2B API URL: 使用云端沙箱 (如 https://api.e2b.dev)
 --sandbox-upload-dir                  上传当前工作目录到沙箱 (仅 E2B) (默认: false)
 --sandbox-new                         强制创建新沙箱 (忽略缓存的沙箱) (默认: false)
 --sandbox-id <id>                     连接到指定的沙箱 ID 或别名
@@ -105,8 +105,8 @@ codebuddy --sandbox "分析这个项目"              # 等价于 --sandbox cont
 codebuddy --sandbox container "分析这个项目"
 
 # E2B 云端沙箱 (自动复用)
-codebuddy --sandbox e2b.dev "创建 Python web 应用"
-codebuddy --sandbox e2b.dev --sandbox-upload-dir "分析代码"
+codebuddy --sandbox https://api.e2b.dev "创建 Python web 应用"
+codebuddy --sandbox https://api.e2b.dev --sandbox-upload-dir "分析代码"
 
 # 强制创建新沙箱
 codebuddy --sandbox --sandbox-new "从头开始"
@@ -115,8 +115,8 @@ codebuddy --sandbox --sandbox-new "从头开始"
 codebuddy --sandbox --sandbox-id sb_abc123 "继续工作"
 
 # 使用别名 (自动创建和复用)
-codebuddy --sandbox e2b.dev --sandbox-id user-123 -p "任务"  # 首次创建
-codebuddy --sandbox e2b.dev --sandbox-id user-123 -p "任务"  # 自动复用
+codebuddy --sandbox https://api.e2b.dev --sandbox-id user-123 -p "任务"  # 首次创建
+codebuddy --sandbox https://api.e2b.dev --sandbox-id user-123 -p "任务"  # 自动复用
 
 # 退出时清理沙箱
 codebuddy --sandbox --sandbox-kill "临时测试"
