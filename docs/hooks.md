@@ -81,6 +81,15 @@ Settings 文件中的 `hooks` 字段以事件名作为顶级键：
             "timeout": 30
           }
         ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/local/bin/audit-all-tools.sh"
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
@@ -97,7 +106,7 @@ Settings 文件中的 `hooks` 字段以事件名作为顶级键：
 }
 ```
 
-- `matcher`：可选。`PreToolUse`/`PostToolUse` 对应工具名匹配，`PreCompact` 对应 `manual`/`auto`，`SessionStart` 等事件对应表格中列出的字段。
+- `matcher`：可选。`PreToolUse`/`PostToolUse` 对应工具名匹配，`PreCompact` 对应 `manual`/`auto`，`SessionStart` 等事件对应表格中列出的字段。使用 `*` 匹配所有工具/事件（与空字符串 `""` 或不设置 `matcher` 效果相同）。
 - `hooks`：数组，允许并行执行多个命令。
   - `type`：目前仅支持 `command`。
   - `command`：Shell 命令，建议使用完整路径或环境变量。
