@@ -445,6 +445,7 @@ done
 
 - **[学习交互模式](interactive-mode.md)** - 掌握键盘快捷键和技巧
 - **[探索斜杠命令](slash-commands.md)** - 了解内置命令
+- **[Skills 技能系统](skills.md)** - 扩展 AI 专业能力
 - **[学习 MCP 集成](mcp.md)** - 扩展工具能力
 
 ---
