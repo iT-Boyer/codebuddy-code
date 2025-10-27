@@ -108,6 +108,10 @@ npm 全局安装目录未加入系统环境变量 PATH
 
 ## 常用功能
 
+### CLI 版本的额度跟 IDE 是共用的吗？
+
+一套账号体系，一套资源。CLI、CodeBuddy IDE 和 CodeBuddy Plugin 共享同一账号的资源配额和 Token 额度。
+
 ### JetBrains IDE 中 ESC 键不生效
 
 **症状**: 在 JetBrains 系列 IDE (IntelliJ IDEA、WebStorm、PyCharm 等) 的终端中，按 `ESC` 键无法触发 CodeBuddy 的退出、取消等操作。
