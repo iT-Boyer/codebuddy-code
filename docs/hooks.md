@@ -55,7 +55,7 @@ Hook（钩子）允许你在 CodeBuddy Code 的会话生命周期内插入自定
 | `PreToolUse` | 工具执行前 | 支持（工具名） | 校验命令、二次审批、日志记录 |
 | `PostToolUse` | 工具成功执行后 | 支持 | 自动格式化、补充上下文 |
 | `Notification` | 权限请求或 60 秒无输入提醒 | 不支持 | 桌面提示、IM 通知 |
-| `UserPromptSubmit` | 用户提交消息时 | 不支持 | 内容审查、上下文注入 |
+| `UserPromptSubmit` | 用户提交消息时<br/>**注：不包括内部命令** | 不支持 | 内容审查、上下文注入 |
 | `Stop` | 主代理响应结束时 | 不支持 | 要求继续执行、追加提醒 |
 | `SubagentStop` | 子代理（TaskTool）结束时 | 不支持 | 子任务继续执行或补充说明 |
 | `PreCompact` | 执行上下文压缩前 | 支持（`manual`/`auto`） | 保留关键信息、防止压缩 |
@@ -134,7 +134,7 @@ Settings 文件中的 `hooks` 字段以事件名作为顶级键：
 - **PreToolUse**：`tool_name`、`tool_input`（结构与具体工具一致）。
 - **PostToolUse**：额外包含 `tool_response`。
 - **Notification**：包含 `message`。
-- **UserPromptSubmit**：包含用户提交的 `prompt`。
+- **UserPromptSubmit**：包含用户提交的 `prompt`。**注意：内部命令消息不会触发此事件**。
 - **Stop/SubagentStop**：包含 `stop_hook_active` 表示是否已因 hook 继续执行。
 - **PreCompact**：包含 `trigger`、`custom_instructions`。
 - **SessionStart**：包含 `source`。
