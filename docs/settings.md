@@ -226,8 +226,8 @@ CodeBuddy Code 支持通过环境变量进行配置。
 
 | 环境变量 | 描述 |
 |----------|------|
-| `HTTP_PROXY` | HTTP 代理服务器地址（例如: `http://proxy.example.com:8080`） |
-| `HTTPS_PROXY` | HTTPS 代理服务器地址（例如: `https://proxy.example.com:8080`） |
+| `HTTP_PROXY` / `http_proxy` | HTTP 代理服务器地址（例如: `http://proxy.example.com:8080`），支持大小写格式 |
+| `HTTPS_PROXY` / `https_proxy` | HTTPS 代理服务器地址（例如: `https://proxy.example.com:8080`），支持大小写格式 |
 
 ### 使用示例
 
@@ -240,9 +240,12 @@ export CODEBUDDY_AUTH_TOKEN="your-auth-token"
 # 设置 API 密钥
 export CODEBUDDY_API_KEY="your-api-key"
 
-# 设置代理服务器
+# 设置代理服务器（支持大小写格式）
 export HTTP_PROXY="http://proxy.example.com:8080"
 export HTTPS_PROXY="https://proxy.example.com:8080"
+# 或使用小写格式
+# export http_proxy="http://proxy.example.com:8080"
+# export https_proxy="https://proxy.example.com:8080"
 
 # 设置自定义请求头
 export CODEBUDDY_CUSTOM_HEADERS="X-Custom-Header: value1
