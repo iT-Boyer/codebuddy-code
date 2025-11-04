@@ -66,6 +66,7 @@ cbc "帮我优化这个函数的性能"
 ### 🔧 配置和扩展
 - [MCP 集成](mcp.md) - 模型上下文协议集成
 - [斜杠命令](slash-commands.md) - 内置命令参考
+- [插件系统](plugins.md) - 扩展 CodeBuddy 功能，管理插件市场
 - [Skills 技能系统](skills.md) - 扩展 AI 专业能力
 - [设置配置](settings.md) - 配置文件、环境变量、工具设置
 
