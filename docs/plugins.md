@@ -22,89 +22,225 @@ CodeBuddy Code 支持强大的插件系统，允许您扩展和定制 CLI 的功
 
 ## 快速开始
 
-### 使用 `/plugin` 命令
+有两种方式管理插件：**交互式界面** 和 **命令行子命令**。
 
-所有插件相关的操作都通过 `/plugin` 命令完成：
+### 方式一：交互式界面
+
+在 CodeBuddy 对话中输入 `/plugin`，会打开交互式插件管理界面。
+
+#### 打开管理界面
 
 ```bash
-/plugin                                    # 打开插件管理界面
-/plugin marketplace add <source>           # 添加插件市场
-/plugin install <name>[@marketplace]       # 安装插件
-/plugin enable <name>[@marketplace]        # 启用插件
-/plugin disable <name>[@marketplace]       # 禁用插件
-/plugin uninstall <name>[@marketplace]     # 卸载插件
+/plugin
 ```
 
-### 交互式管理界面
-
-在 CodeBuddy 对话中输入 `/plugin`，会打开交互式插件管理界面，提供以下功能：
+#### 界面功能
 
 1. **浏览和安装插件** - 从已配置的市场中浏览和安装插件
-2. **管理和卸载插件** - 查看已安装插件，启用/禁用/卸载插件
+2. **管理已安装插件** - 查看已安装插件，启用/禁用/卸载插件
 3. **添加插件市场** - 添加新的插件市场源
-4. **管理插件市场** - 查看和移除已配置的市场
+4. **管理插件市场** - 查看、更新和移除已配置的市场
+
+#### 交互式命令示例
+
+```bash
+/plugin                                    # 打开管理界面
+/plugin install my-plugin                  # 安装插件
+/plugin install my-plugin@marketplace      # 从指定市场安装
+/plugin enable my-plugin                   # 启用禁用的插件
+/plugin disable my-plugin                  # 禁用启用的插件
+/plugin uninstall my-plugin                # 卸载插件
+/plugin marketplace add <source>           # 添加市场
+/plugin marketplace list                   # 列出市场
+/plugin marketplace update <name>          # 更新市场
+/plugin marketplace remove <name>          # 移除市场
+```
+
+### 方式二：命令行子命令
+
+在终端中使用 `codebuddy plugin` 命令进行管理。
+
+#### 插件操作
+
+```bash
+# 安装插件
+codebuddy plugin install <plugin>              # 从默认市场安装
+codebuddy plugin install <plugin>@<marketplace> # 从指定市场安装
+codebuddy plugin i <plugin>                    # 简写形式
+
+# 启用和禁用插件
+codebuddy plugin enable <plugin>               # 启用插件
+codebuddy plugin disable <plugin>              # 禁用插件
+
+# 卸载插件
+codebuddy plugin uninstall <plugin>            # 卸载插件
+codebuddy plugin remove <plugin>               # 别名形式
+
+# 验证插件或市场清单
+codebuddy plugin validate <path>               # 验证本地插件或市场
+```
+
+#### 市场管理
+
+```bash
+# 添加市场
+codebuddy plugin marketplace add <source>
+codebuddy plugin marketplace add <source> -n <name>   # 指定市场名称
+
+# 列出市场
+codebuddy plugin marketplace list
+
+# 更新市场
+codebuddy plugin marketplace update <name>
+
+# 移除市场
+codebuddy plugin marketplace remove <name>
+codebuddy plugin marketplace rm <name>                # 别名形式
+```
 
 ## 插件管理
 
 ### 添加插件市场
 
-#### 通过命令添加
-
-```bash
-# 添加 GitHub 仓库市场
-/plugin marketplace add https://github.com/username/plugin-repo
-
-# 添加本地目录市场
-/plugin marketplace add /path/to/local/plugins
-
-# 添加 HTTP 市场
-/plugin marketplace add https://example.com/plugins
-```
-
-#### 通过界面添加
+#### 使用交互式界面
 
 1. 输入 `/plugin`
 2. 选择 "3. Add marketplace"
 3. 输入市场源地址
 4. 等待自动识别市场类型和加载插件清单
 
-### 安装插件
-
-#### 通过命令安装
+#### 使用子命令
 
 ```bash
-# 从默认市场安装
-/plugin install my-plugin
+# 添加 GitHub 仓库市场
+codebuddy plugin marketplace add https://github.com/username/plugin-repo
 
-# 从指定市场安装
-/plugin install my-plugin@marketplace-name
+# 添加市场并指定显示名称
+codebuddy plugin marketplace add https://github.com/username/plugin-repo -n my-marketplace
+
+# 添加本地目录市场
+codebuddy plugin marketplace add /path/to/local/plugins
+
+# 添加 HTTP 市场
+codebuddy plugin marketplace add https://example.com/plugins
 ```
 
-#### 通过界面安装
+**参数说明**:
+- `<source>`: 市场源地址（本地路径、GitHub URL 或 HTTP(S) URL）
+- `-n, --name <name>`: 可选，为市场指定显示名称
+
+### 安装插件
+
+#### 使用交互式界面
 
 1. 输入 `/plugin`
 2. 选择 "1. Browse and install plugins"
 3. 选择插件市场
 4. 浏览可用插件并选择安装
 
+#### 使用子命令
+
+```bash
+# 从默认市场安装
+codebuddy plugin install my-plugin
+
+# 从指定市场安装
+codebuddy plugin install my-plugin@marketplace-name
+
+# 使用别名
+codebuddy plugin i my-plugin
+```
+
 ### 启用和禁用插件
+
+#### 使用交互式界面
+
+1. 输入 `/plugin`
+2. 选择 "2. Manage plugins"
+3. 选择要启用或禁用的插件
+
+#### 使用子命令
 
 ```bash
 # 启用插件
-/plugin enable my-plugin
+codebuddy plugin enable my-plugin
 
 # 禁用插件
-/plugin disable my-plugin
+codebuddy plugin disable my-plugin
 ```
 
 **注意**: 启用/禁用插件后需要重启 CodeBuddy 才能生效。
 
 ### 卸载插件
 
+#### 使用交互式界面
+
+1. 输入 `/plugin`
+2. 选择 "2. Manage plugins"
+3. 选择要卸载的插件，确认卸载
+
+#### 使用子命令
+
 ```bash
 # 卸载插件
-/plugin uninstall my-plugin@marketplace-name
+codebuddy plugin uninstall my-plugin
+
+# 使用别名
+codebuddy plugin remove my-plugin
 ```
+
+### 管理插件市场
+
+#### 列出市场
+
+使用交互式界面：
+1. 输入 `/plugin`
+2. 选择 "4. Manage marketplaces"
+
+使用子命令：
+```bash
+codebuddy plugin marketplace list
+```
+
+#### 更新市场
+
+使用交互式界面：
+1. 输入 `/plugin`
+2. 选择 "4. Manage marketplaces"
+3. 选择要更新的市场
+
+使用子命令：
+```bash
+codebuddy plugin marketplace update my-marketplace
+```
+
+#### 移除市场
+
+使用交互式界面：
+1. 输入 `/plugin`
+2. 选择 "4. Manage marketplaces"
+3. 选择要移除的市场，确认移除
+
+使用子命令：
+```bash
+codebuddy plugin marketplace remove my-marketplace
+codebuddy plugin marketplace rm my-marketplace
+```
+
+### 验证插件或市场清单
+
+```bash
+# 验证插件清单格式
+codebuddy plugin validate /path/to/plugin
+
+# 验证市场清单格式
+codebuddy plugin validate /path/to/marketplace
+
+# 验证来自 GitHub 的插件清单
+codebuddy plugin validate https://github.com/username/plugin-repo
+```
+
+验证命令会检查 `manifest.json` 或 `marketplace.json` 的格式和完整性。
 
 ## 插件结构
 
@@ -313,7 +449,7 @@ local-plugins/
 
 ### 插件未加载
 
-- 确认插件已启用: `/plugin` → "Manage plugins"
+- 确认插件已启用：`/plugin` → "2. Manage plugins"
 - 检查 `manifest.json` 格式是否正确
 - 重启 CodeBuddy 以加载新插件
 - 使用 `--debug` 模式查看加载日志
