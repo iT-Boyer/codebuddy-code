@@ -19,6 +19,7 @@ codebuddy --serve [--port PORT] [--host HOST]
 - **Content-Type**: `application/json`
 - **HTTP Method**: 主要使用 `POST` 方法，OAuth 回调使用 `GET`
 - **响应格式**: JSON 或 HTML（OAuth 回调）
+- **自定义请求头**: 在 HTTP 请求中添加自定义请求头（非标准 HTTP 头）将被转发到模型服务，用于扩展功能和集成
 
 ## API 端点列表
 
@@ -95,6 +96,20 @@ data: {}
 ```
 
 **描述:** 执行 AI Agent 请求，支持所有 CLI 参数作为请求参数
+
+**自定义请求头处理:**
+- 在 HTTP 请求中传递的任何非标准 HTTP 头都会被保留
+- 标准 HTTP 头（如 `Host`, `User-Agent`, `Content-Type` 等）会被过滤出去
+- 保留的自定义头会优先级最高地转发给模型服务请求
+- 示例：
+```bash
+curl -X POST http://127.0.0.1:3000/agent \
+  -H "Content-Type: application/json" \
+  -H "X-Custom-Header: custom-value" \
+  -H "X-API-Version: v2" \
+  -d '{"prompt": "Say hello"}'
+```
+在上述请求中，`X-Custom-Header` 和 `X-API-Version` 会被转发到模型服务。
 
 ---
 
