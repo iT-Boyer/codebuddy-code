@@ -240,7 +240,7 @@ export CODEBUDDY_AUTH_TOKEN="your-auth-token"
 # 设置 API 密钥
 export CODEBUDDY_API_KEY="your-api-key"
 
-# 设置代理服务器（支持大小写格式）
+# 设置代理服务器(支持大小写格式)
 export HTTP_PROXY="http://proxy.example.com:8080"
 export HTTPS_PROXY="https://proxy.example.com:8080"
 # 或使用小写格式
@@ -254,6 +254,37 @@ X-Another-Header: value2"
 # 启动 CodeBuddy
 codebuddy
 ```
+
+#### iOA 账号使用 API KEY
+
+iOA 账号用户可以通过 API KEY 方式使用 CodeBuddy Code,需要配置以下环境变量:
+
+```bash
+# 设置 iOA 环境标识
+export CODEBUDDY_INTERNET_ENVIRONMENT=iOA
+
+# 设置自定义请求头(包含域名和企业ID)
+export CODEBUDDY_CUSTOM_HEADERS="X-Domain:tencent.sso.copilot.tencent.com\nX-Enterprise-Id:your-enterprise-id"
+
+# 设置 API KEY
+export CODEBUDDY_API_KEY="your-api-key"
+
+# 启动 CodeBuddy
+codebuddy
+```
+
+也可以在一行命令中完成配置:
+
+```bash
+CODEBUDDY_CUSTOM_HEADERS="X-Domain:tencent.sso.copilot.tencent.com\nX-Enterprise-Id:your-enterprise-id" \
+CODEBUDDY_INTERNET_ENVIRONMENT=iOA \
+CODEBUDDY_API_KEY="your-api-key" \
+codebuddy
+```
+
+> **获取 API KEY**: iOA 账号用户可以访问 https://tencent.sso.copilot.tencent.com/usercenter/access-keys 获取 API KEY。
+> 
+> **注意**: 请妥善保管您的 API KEY,不要在代码仓库或公开场所泄露。
 
 #### 使用 OpenRouter 自定义模型
 
