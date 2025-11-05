@@ -212,7 +212,7 @@ CodeBuddy Code 支持通过环境变量进行配置。
 |----------|------|
 | `CODEBUDDY_AUTH_TOKEN` | CodeBuddy 认证令牌,用于所有接口调用(包括模型接口、Token 刷新接口、账单接口等) |
 | `CODEBUDDY_API_KEY` | API 密钥,仅用于模型接口调用。配置后将跳过 Token 刷新、账单查询等其他接口调用,通常与 `CODEBUDDY_BASE_URL` 配合使用以接入自定义模型服务 |
-| `CODEBUDDY_CUSTOM_HEADERS` | 自定义 HTTP 请求头,支持多行格式 |
+| `CODEBUDDY_CUSTOM_HEADERS` | 自定义 HTTP 请求头。多个 header 使用 `\n` 或换行符分隔,格式: `Header1: value1\nHeader2: value2` |
 
 ### 运行环境
 
@@ -247,9 +247,8 @@ export HTTPS_PROXY="https://proxy.example.com:8080"
 # export http_proxy="http://proxy.example.com:8080"
 # export https_proxy="https://proxy.example.com:8080"
 
-# 设置自定义请求头
-export CODEBUDDY_CUSTOM_HEADERS="X-Custom-Header: value1
-X-Another-Header: value2"
+# 设置自定义请求头 (多个 header 使用 \n 分隔)
+export CODEBUDDY_CUSTOM_HEADERS="X-Custom-Header: value1\nX-Another-Header: value2"
 
 # 启动 CodeBuddy
 codebuddy
