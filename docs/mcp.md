@@ -8,7 +8,17 @@ MCP (Model Context Protocol) 是一个开放标准，允许 CodeBuddy 与外部�
 
 ### MCP 服务器
 
-MCP 服务器是提供工具和资源的独立进程，CodeBuddy 通过不同的传输协议与这些服务器通信。
+MCP 服务器是提供工具、资源和提示的独立进程,CodeBuddy 通过不同的传输协议与这些服务器通信。
+
+### MCP Prompts 集成
+
+MCP 服务器可以提供 Prompts(提示模板),这些 Prompts 会自动转换为 CodeBuddy 的斜杠命令。当 MCP 服务器连接后:
+
+- 服务器提供的 Prompts 会自动注册为斜杠命令
+- 命令名称格式为: `/服务器名:prompt名称`
+- 支持动态参数,通过交互式界面收集用户输入
+- 命令执行时会调用 MCP 服务器的 `prompts/get` 接口获取完整内容
+- 支持实时监听配置变更,自动更新可用命令列表
 
 ### 传输类型
 
