@@ -9,6 +9,7 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 ### ✨ 新功能
 
 - **MCP Prompts 集成**:MCP 服务器提供的 Prompts 现在会自动转换为斜杠命令,支持动态参数
+- **模型配置更新**:新增多个 AI 模型支持,优化现有模型参数配置
 
 ### 🔧 功能改进
 - **statusline 兼容性**:增强 statusline 对第三方 statusline 命令的兼容性
