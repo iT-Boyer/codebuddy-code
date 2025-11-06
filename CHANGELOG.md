@@ -10,6 +10,9 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 - **MCP Prompts 集成**:MCP 服务器提供的 Prompts 现在会自动转换为斜杠命令,支持动态参数
 
+### 🔧 功能改进
+- **statusline 兼容性**:增强 statusline 对第三方 statusline 命令的兼容性
+
 ### 🐛 Bug修复
 
 - **管道输入顺序优化**：调整管道输入和用户提示的拼接顺序，确保用户提示优先显示
