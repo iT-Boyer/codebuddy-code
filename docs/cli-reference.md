@@ -11,9 +11,11 @@ codebuddy [options] [command] [prompt]
 cbc [options] [command] [prompt]
 ```
 
-CodeBuddy Code 默认启动交互式会话，使用 `-p/--print` 进行非交互式输出。
+CodeBuddy Code 默认启动交互式会话,使用 `-p/--print` 进行非交互式输出。
 
-> **重要提示**：当使用 `-p/--print` 参数时，如果需要调用需要授权的工具（如文件操作、网络请求等），必须明确指定 `--dangerously-skip-permissions` 参数，否则会被权限检查阻止。
+> **重要提示**:
+> - 当使用 `-p/--print` 参数时,如果需要调用需要授权的工具(如文件操作、网络请求等),必须明确指定 `--dangerously-skip-permissions` 参数,否则会被权限检查阻止。
+> - 打印模式下会自动跳过自动更新检查,避免在非交互环境中进行不必要的更新操作。
 
 ## 📋 全局选项
 
