@@ -37,6 +37,10 @@ CodeBuddy Code 默认启动交互式会话，使用 `-p/--print` 进行非交互
                                       (实时流式输入)
 ```
 
+> 说明：
+> - 使用 `--input-format stream-json` 时，必须配合 `-p/--print` 且建议同时使用 `--output-format stream-json` 以获得对等的流式输入/输出体验。
+> - `stream-json` 输入通过标准输入以 JSONL（每行一个完整 JSON 对象）的方式传入，每一行代表一次用户轮次（turn）。
+
 ### 会话管理
 ```bash
 -c, --continue                        继续最近的对话 (默认: false)
@@ -294,6 +298,61 @@ codebuddy -p "分析代码" --output-format json
 codebuddy -p "生成长代码" --output-format stream-json
 # 输出: 实时流式JSON响应
 ```
+
+## 📥 输入格式详解
+
+### text 输入 (默认)
+
+在非交互（-p/--print）模式下，从标准输入读取原始文本作为一次性用户输入。适用于单轮任务和常见管道场景。
+
+要点：
+- 默认输入格式为 text，可省略 `--input-format text`
+- 支持多行文本（整段作为单次请求的输入）
+- 可同时提供命令行提示词作为指令，stdin 作为待分析内容
+- 需多轮对话或逐条消息时，请改用 `--input-format stream-json`
+
+示例：
+```bash
+# 直接将一段文本作为输入（单轮）
+echo "解释这个函数的作用" | codebuddy -p --output-format text
+
+# 带指令 + 管道文本（指令在参数，内容经 stdin 传入）
+cat README.md | codebuddy -p "总结以下文本" --output-format json
+
+# 指定输入格式为 text（等价于默认行为）
+cat notes.txt | codebuddy -p --input-format text --output-format stream-json
+```
+
+### stream-json 输入
+
+`stream-json` 输入允许在无交互（-p/--print）模式下，通过标准输入持续发送多轮用户消息，而无需反复启动 CLI 进程。输入采用 JSONL 格式：每一行都是一个完整的“用户消息” JSON 对象（与流式输出的消息模式一致）。
+
+必备参数：
+- `-p/--print`
+- `--input-format stream-json`
+- 建议同时使用 `--output-format stream-json`
+
+消息对象示例（每行一条）：
+```json
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"解释这段代码"}]}}
+```
+
+使用示例：
+```bash
+# 单条消息（一行一个完整 JSON 对象）
+echo '{"type":"user","message":{"role":"user","content":[{"type":"text","text":"解释这段代码"}]}}' \
+  | codebuddy -p --input-format=stream-json --output-format=stream-json
+
+# 多轮对话（多行 JSON，对同一进程持续发送）
+printf '%s\n' \
+  '{"type":"user","message":{"role":"user","content":[{"type":"text","text":"第一问"}]}}' \
+  '{"type":"user","message":{"role":"user","content":[{"type":"text","text":"第二问"}]}}' \
+  | codebuddy -p --input-format=stream-json --output-format=stream-json --verbose
+```
+
+行为说明：
+- 每一行输入被视为同一会话中的一次“用户轮次”。
+- 可在模型处理过程中继续追加后续行，实现连续指导。
 
 ## 🔒 安全和权限控制
 
