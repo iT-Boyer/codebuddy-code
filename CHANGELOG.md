@@ -8,6 +8,7 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ### 🐛 Bug修复
 
+- **输入框模式字符处理优化**：优化特殊模式字符重复输入时的处理逻辑，防止在激活状态下重复输入相同字符
 - **update命令修复**：如果旧版本 update 报错，请尝试 `npm install -g @tencent-ai/codebuddy-code` 重新安装
 
 ## [2.0.0] - 2025-11-08
