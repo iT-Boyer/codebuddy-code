@@ -22,12 +22,11 @@
 ## 配置优先级
 
 配置合并优先级从高到低:
-1. 环境变量配置 (最高优先级)
-2. 项目级 models.json
-3. 用户级 models.json
-4. 内置默认配置
+1. 项目级 models.json
+2. 用户级 models.json
+3. 内置默认配置
 
-项目级配置会覆盖用户级配置中的相同模型定义。
+项目级配置会覆盖用户级配置中的相同模型定义(基于 `id` 字段匹配)。`availableModels` 字段:项目级完全覆盖用户级,不进行合并。
 
 ## 配置结构
 
@@ -37,14 +36,13 @@
     {
       "id": "model-id",
       "name": "Model Display Name",
-      "provider": "provider-name",
-      "apiKey": "API_KEY_ENV_VAR",
-      "contextWindow": 200000,
-      "maxOutput": 8192,
+      "vendor": "vendor-name",
+      "apiKey": "sk-actual-api-key-value",
+      "maxInputTokens": 200000,
+      "maxOutputTokens": 8192,
       "url": "https://api.example.com/v1",
-      "additionalConfig": {
-        // 额外的提供商特定配置
-      }
+      "supportsToolCall": true,
+      "supportsImages": true
     }
   ],
   "availableModels": ["model-id-1", "model-id-2"]
@@ -54,22 +52,24 @@
 ## 配置字段说明
 
 ### models
-类型: `Array<ModelConfiguration>`
+类型: `Array<LanguageModel>`
 
 定义自定义模型列表。可以添加新模型或覆盖内置模型配置。
 
-#### ModelConfiguration 字段
+#### LanguageModel 字段
 
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | `id` | string | ✓ | 模型唯一标识符 |
-| `name` | string | ✓ | 模型显示名称 |
-| `provider` | string | ✓ | 模型提供商 (如 anthropic, openai, google) |
-| `apiKey` | string | - | API 密钥对应的环境变量名 |
-| `contextWindow` | number | - | 上下文窗口大小 (tokens) |
-| `maxOutput` | number | - | 最大输出长度 (tokens) |
-| `url` | string | - | API 端点 URL |
-| `additionalConfig` | object | - | 提供商特定的额外配置 |
+| `name` | string | - | 模型显示名称 |
+| `vendor` | string | - | 模型供应商 (如 OpenAI, Anthropic, Google) |
+| `apiKey` | string | - | API 密钥(实际密钥值,非环境变量名) |
+| `maxInputTokens` | number | - | 最大输入 token 数 |
+| `maxOutputTokens` | number | - | 最大输出 token 数 |
+| `url` | string | - | API 端点 URL (完整路径) |
+| `supportsToolCall` | boolean | - | 是否支持工具调用 |
+| `supportsImages` | boolean | - | 是否支持图片输入 |
+| `supportsReasoning` | boolean | - | 是否支持推理模式 |
 
 ### availableModels
 类型: `Array<string>`
@@ -92,11 +92,12 @@
     {
       "id": "my-custom-model",
       "name": "My Custom Model",
-      "provider": "openai",
-      "apiKey": "MY_CUSTOM_API_KEY",
-      "contextWindow": 128000,
-      "maxOutput": 4096,
-      "url": "https://api.myservice.com/v1"
+      "vendor": "OpenAI",
+      "apiKey": "sk-custom-key-here",
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 4096,
+      "url": "https://api.myservice.com/v1",
+      "supportsToolCall": true
     }
   ]
 }
@@ -110,11 +111,11 @@
 {
   "models": [
     {
-      "id": "claude-3-5-sonnet-20241022",
-      "name": "Claude 3.5 Sonnet (Custom Endpoint)",
-      "provider": "anthropic",
-      "url": "https://my-proxy.example.com/anthropic",
-      "apiKey": "MY_ANTHROPIC_KEY"
+      "id": "gpt-4-turbo",
+      "name": "GPT-4 Turbo (Custom Endpoint)",
+      "vendor": "OpenAI",
+      "url": "https://my-proxy.example.com/v1",
+      "apiKey": "sk-your-key-here"
     }
   ]
 }
@@ -127,8 +128,8 @@
 ```json
 {
   "availableModels": [
-    "claude-3-5-sonnet-20241022",
     "gpt-4-turbo",
+    "gpt-4o",
     "my-custom-model"
   ]
 }
@@ -145,11 +146,14 @@
     {
       "id": "project-a-model",
       "name": "Project A Model",
-      "provider": "openai",
-      "url": "https://project-a-api.example.com"
+      "vendor": "OpenAI",
+      "url": "https://project-a-api.example.com/v1",
+      "apiKey": "sk-project-a-key",
+      "maxInputTokens": 100000,
+      "maxOutputTokens": 4096
     }
   ],
-  "availableModels": ["project-a-model", "claude-3-5-sonnet-20241022"]
+  "availableModels": ["project-a-model", "gpt-4-turbo"]
 }
 ```
 
@@ -184,24 +188,28 @@
 {
   "models": [
     {
-      "id": "claude-3-5-sonnet-20241022",
-      "name": "Claude 3.5 Sonnet",
-      "provider": "anthropic",
-      "apiKey": "ANTHROPIC_API_KEY",
-      "contextWindow": 200000,
-      "maxOutput": 8192
+      "id": "gpt-4o",
+      "name": "GPT-4o",
+      "vendor": "OpenAI",
+      "apiKey": "sk-your-openai-key",
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 16384,
+      "supportsToolCall": true,
+      "supportsImages": true
     },
     {
       "id": "my-local-llm",
       "name": "My Local LLM",
-      "provider": "openai",
+      "vendor": "Ollama",
       "url": "http://localhost:11434/v1",
-      "contextWindow": 8192,
-      "maxOutput": 2048
+      "apiKey": "ollama",
+      "maxInputTokens": 8192,
+      "maxOutputTokens": 2048,
+      "supportsToolCall": true
     }
   ],
   "availableModels": [
-    "claude-3-5-sonnet-20241022",
+    "gpt-4o",
     "my-local-llm"
   ]
 }
@@ -225,7 +233,3 @@
 - 确保文件确实被保存到磁盘
 - 检查文件监听是否正常启动 (查看调试日志)
 
-## 相关文件
-
-- `packages/product/src/node/custom-models-product-provider.ts` - 自定义模型配置加载器
-- `packages/product/src/common/available-models-filter-provider.ts` - 模型列表过滤器
