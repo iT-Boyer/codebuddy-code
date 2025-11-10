@@ -4,6 +4,12 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 我们遵循 [语义化版本](https://semver.org/spec/v2.0.0.html) 规范。
 
+## [未发布]
+
+### 🐛 Bug修复
+
+- **update命令修复**：如果旧版本 update 报错，请尝试 `npm install -g @tencent-ai/codebuddy-code` 重新安装
+
 ## [2.0.0] - 2025-11-08
 
 ### 🎉 重大版本更新
