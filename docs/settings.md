@@ -262,9 +262,6 @@ iOA 账号用户可以通过 API KEY 方式使用 CodeBuddy Code,需要配置以
 # 设置 iOA 环境标识
 export CODEBUDDY_INTERNET_ENVIRONMENT=iOA
 
-# 设置自定义请求头(包含域名和企业ID)
-export CODEBUDDY_CUSTOM_HEADERS="X-Domain:tencent.sso.copilot.tencent.com\nX-Enterprise-Id:your-enterprise-id"
-
 # 设置 API KEY
 export CODEBUDDY_API_KEY="your-api-key"
 
@@ -275,7 +272,6 @@ codebuddy
 也可以在一行命令中完成配置:
 
 ```bash
-CODEBUDDY_CUSTOM_HEADERS="X-Domain:tencent.sso.copilot.tencent.com\nX-Enterprise-Id:your-enterprise-id" \
 CODEBUDDY_INTERNET_ENVIRONMENT=iOA \
 CODEBUDDY_API_KEY="your-api-key" \
 codebuddy

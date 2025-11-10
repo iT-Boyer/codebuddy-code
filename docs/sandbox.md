@@ -11,6 +11,7 @@ Sandbox (沙箱) 是一个隔离的执行环境,可以安全地运行代码、�
 - **Seatbelt Sandbox (macOS 沙箱)**: 基于 macOS 内置的 Seatbelt 机制,轻量级进程隔离 (仅 macOS)
 - **Container Sandbox (容器沙箱)**: 基于 Docker/Podman,使用本地容器
 - **E2B Sandbox (云端沙箱)**: 基于 E2B 云服务,提供远程隔离环境
+- **Teleport 模式 (远程连接)**: 连接到已部署的远程沙箱服务,支持跨网络访问
 
 ## 🚀 快速开始
 
@@ -69,6 +70,24 @@ codebuddy --sandbox https://api.e2b.dev "创建一个 Python web 应用"
 # 上传当前工作目录
 codebuddy --sandbox https://api.e2b.dev --sandbox-upload-dir "分析这个项目"
 ```
+
+### Teleport 模式 (远程连接)
+
+```bash
+# 使用传送码连接到远程沙箱
+codebuddy --teleport 0020i0hbw80w2n6o4qm8fefm448681145 "连接到远程沙箱"
+
+# 自定义请求头 (用于认证或路由)
+codebuddy --teleport 0020i0hbw80w2n6o4qm8fefm448681145 \
+  -H "X-Domain: example.com" \
+  -H "X-Enterprise-Id: ent123" \
+  "执行任务"
+```
+
+**前置要求**:
+- 有效的传送码
+- 正确的认证凭证 (通过 E2B_API_KEY 或自定义请求头)
+- 网络连通性
 
 ## 📦 沙箱复用机制
 
@@ -305,6 +324,9 @@ codebuddy --sandbox container "需要容器隔离"
 
 # 云端协作或无本地环境 - 使用 E2B
 codebuddy --sandbox https://api.e2b.dev "云端开发"
+
+# 连接到远程部署的沙箱服务 - 使用 Teleport
+codebuddy --teleport 0020i0hbw80w2n6o4qm8fefm448681145 "远程开发"
 ```
 
 ### 1. 项目隔离

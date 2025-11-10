@@ -98,6 +98,8 @@ CodeBuddy Code 默认启动交互式会话,使用 `-p/--print` 进行非交互�
 --sandbox-profile <profile>           Seatbelt 配置文件 (仅 Seatbelt):
                                       permissive-open (默认), permissive-closed,
                                       restrictive-open, restrictive-closed
+--teleport <code>                     远程连接模式: 使用传送码连接到远程沙箱服务
+                                      示例: codebuddy --teleport 0020i0hbw80w2n6o4qm8fefm448681145
 ```
 
 #### 沙箱使用示例
@@ -126,6 +128,9 @@ codebuddy --sandbox https://api.e2b.dev --sandbox-id user-123 -p "任务"  # 自
 
 # 退出时清理沙箱
 codebuddy --sandbox --sandbox-kill "临时测试"
+
+# 远程连接模式 (Teleport)
+codebuddy --teleport 0020i0hbw80w2n6o4qm8fefm448681145 "连接到远程沙箱"
 ```
 
 #### 沙箱环境变量
