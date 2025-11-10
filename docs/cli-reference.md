@@ -343,13 +343,17 @@ cat notes.txt | codebuddy -p --input-format text --output-format stream-json
 ```bash
 # 单条消息（一行一个完整 JSON 对象）
 echo '{"type":"user","message":{"role":"user","content":[{"type":"text","text":"解释这段代码"}]}}' \
-  | codebuddy -p --input-format=stream-json --output-format=stream-json
+  | codebuddy -p --input-format stream-json --output-format stream-json
+
+# 单条消息（包含图片）
+echo '{"type":"user","message":{"role":"user","content":[{"type":"text","text":"文本提示词，如参考以下图片的文案"},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"原始base64（不含协议前缀）"}}]}}' \
+  | codebuddy -p --input-format stream-json --output-format stream-json
 
 # 多轮对话（多行 JSON，对同一进程持续发送）
 printf '%s\n' \
   '{"type":"user","message":{"role":"user","content":[{"type":"text","text":"第一问"}]}}' \
   '{"type":"user","message":{"role":"user","content":[{"type":"text","text":"第二问"}]}}' \
-  | codebuddy -p --input-format=stream-json --output-format=stream-json --verbose
+  | codebuddy -p --input-format stream-json --output-format stream-json --verbose
 ```
 
 行为说明：
