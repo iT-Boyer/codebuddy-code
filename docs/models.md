@@ -40,7 +40,7 @@
       "apiKey": "sk-actual-api-key-value",
       "maxInputTokens": 200000,
       "maxOutputTokens": 8192,
-      "url": "https://api.example.com/v1",
+      "url": "https://api.example.com/v1/chat/completions",
       "supportsToolCall": true,
       "supportsImages": true
     }
@@ -66,10 +66,15 @@
 | `apiKey` | string | - | API 密钥(实际密钥值,非环境变量名) |
 | `maxInputTokens` | number | - | 最大输入 token 数 |
 | `maxOutputTokens` | number | - | 最大输出 token 数 |
-| `url` | string | - | API 端点 URL (完整路径) |
+| `url` | string | - | API 端点 URL (必须是接口完整路径,一般以 `/chat/completions` 结尾) |
 | `supportsToolCall` | boolean | - | 是否支持工具调用 |
 | `supportsImages` | boolean | - | 是否支持图片输入 |
 | `supportsReasoning` | boolean | - | 是否支持推理模式 |
+
+**重要说明:**
+- 目前仅支持 OpenAI 接口格式的 API
+- `url` 字段必须是接口完整路径,一般以 `/chat/completions` 结尾
+- 例如: `https://api.openai.com/v1/chat/completions` 或 `http://localhost:11434/v1/chat/completions`
 
 ### availableModels
 类型: `Array<string>`
@@ -96,7 +101,7 @@
       "apiKey": "sk-custom-key-here",
       "maxInputTokens": 128000,
       "maxOutputTokens": 4096,
-      "url": "https://api.myservice.com/v1",
+      "url": "https://api.myservice.com/v1/chat/completions",
       "supportsToolCall": true
     }
   ]
@@ -114,7 +119,7 @@
       "id": "gpt-4-turbo",
       "name": "GPT-4 Turbo (Custom Endpoint)",
       "vendor": "OpenAI",
-      "url": "https://my-proxy.example.com/v1",
+      "url": "https://my-proxy.example.com/v1/chat/completions",
       "apiKey": "sk-your-key-here"
     }
   ]
@@ -147,7 +152,7 @@
       "id": "project-a-model",
       "name": "Project A Model",
       "vendor": "OpenAI",
-      "url": "https://project-a-api.example.com/v1",
+      "url": "https://project-a-api.example.com/v1/chat/completions",
       "apiKey": "sk-project-a-key",
       "maxInputTokens": 100000,
       "maxOutputTokens": 4096
@@ -182,6 +187,69 @@
 
 ## 示例配置
 
+### API 端点 URL 格式说明
+
+**必须使用完整路径:**
+所有自定义模型的 `url` 字段一般以 `/chat/completions` 结尾。
+
+✅ **正确示例:**
+```
+https://api.openai.com/v1/chat/completions
+https://api.myservice.com/v1/chat/completions
+http://localhost:11434/v1/chat/completions
+https://my-proxy.example.com/v1/chat/completions
+```
+
+❌ **错误示例:**
+```
+https://api.openai.com/v1
+https://api.myservice.com
+http://localhost:11434
+```
+
+### OpenRouter 平台配置示例
+
+使用 OpenRouter 访问多种模型:
+
+```json
+{
+  "models": [
+    {
+      "id": "openai/gpt-4o",
+      "name": "open-router-model",
+      "url": "https://openrouter.ai/api/v1/chat/completions",
+      "apiKey": "sk-or-v1-your-openrouter-api-key",
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 4096,
+      "supportsToolCall": true,
+      "supportsImages": false
+    }
+  ]
+}
+```
+
+### DeepSeek 平台配置示例
+
+使用 DeepSeek 模型:
+
+```json
+{
+  "models": [
+    {
+      "id": "deepseek-chat",
+      "name": "DeepSeek Chat",
+      "vendor": "DeepSeek",
+      "url": "https://api.deepseek.com/v1/chat/completions",
+      "apiKey": "sk-your-deepseek-api-key",
+      "maxInputTokens": 32000,
+      "maxOutputTokens": 4096,
+      "supportsToolCall": true,
+      "supportsImages": false
+    }
+  ]
+}
+```
+
 ### 完整示例
 
 ```json
@@ -201,7 +269,7 @@
       "id": "my-local-llm",
       "name": "My Local LLM",
       "vendor": "Ollama",
-      "url": "http://localhost:11434/v1",
+      "url": "http://localhost:11434/v1/chat/completions",
       "apiKey": "ollama",
       "maxInputTokens": 8192,
       "maxOutputTokens": 2048,
