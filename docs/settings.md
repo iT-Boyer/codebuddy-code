@@ -254,6 +254,45 @@ export CODEBUDDY_CUSTOM_HEADERS="X-Custom-Header: value1\nX-Another-Header: valu
 codebuddy
 ```
 
+#### 海外版使用 API KEY
+
+海外版用户可以直接使用 API KEY 方式使用 CodeBuddy Code,无需设置 `CODEBUDDY_INTERNET_ENVIRONMENT` 变量:
+
+```bash
+# 设置 API KEY
+export CODEBUDDY_API_KEY="your-api-key"
+
+# 启动 CodeBuddy
+codebuddy
+```
+
+> **获取 API KEY**: 海外版用户可以访问 https://www.codebuddy.ai/profile/access-keys 获取 API KEY。
+
+#### 中国版使用 API KEY
+
+中国版用户需要配置 `CODEBUDDY_INTERNET_ENVIRONMENT=internal` 环境变量:
+
+```bash
+# 设置中国版环境标识
+export CODEBUDDY_INTERNET_ENVIRONMENT=internal
+
+# 设置 API KEY
+export CODEBUDDY_API_KEY="your-api-key"
+
+# 启动 CodeBuddy
+codebuddy
+```
+
+也可以在一行命令中完成配置:
+
+```bash
+CODEBUDDY_INTERNET_ENVIRONMENT=internal \
+CODEBUDDY_API_KEY="your-api-key" \
+codebuddy
+```
+
+> **获取 API KEY**: 中国版用户可以访问 https://copilot.tencent.com/usercenter/ 获取 API KEY。
+
 #### iOA 账号使用 API KEY
 
 iOA 账号用户可以通过 API KEY 方式使用 CodeBuddy Code,需要配置以下环境变量:
