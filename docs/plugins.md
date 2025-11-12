@@ -22,9 +22,67 @@ CodeBuddy Code 支持强大的插件系统，允许您扩展和定制 CLI 的功
 
 ## 快速开始
 
-有两种方式管理插件：**交互式界面** 和 **命令行子命令**。
+有三种方式管理插件：**团队配置自动安装**、**交互式界面** 和 **命令行子命令**。
 
-### 方式一：交互式界面
+### 方式一：团队配置自动安装（推荐）
+
+团队可以通过在项目的 `.codebuddy/settings.json` 中配置 `extraKnownMarketplaces` 和 `enabledPlugins`，实现插件的自动安装和启用。当团队成员启动 CodeBuddy 时，系统会自动安装配置中指定的插件市场和插件。
+
+#### 配置示例
+
+在 `.codebuddy/settings.json` 中添加以下配置：
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "team-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "your-org/team-plugins-marketplace"
+      }
+    },
+    "custom-marketplace": {
+      "source": {
+        "source": "git",
+        "url": "https://git.example.com/plugins-marketplace"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "team-plugin-a@team-marketplace": true,
+    "team-plugin-b@team-marketplace": true
+  }
+}
+```
+
+#### 配置说明
+
+- **`extraKnownMarketplaces`**: 定义额外的插件市场
+  - 键名为市场名称（如 `team-marketplace`）
+  - `source.source`: 市场类型，支持 `github` 和 `git`
+  - `source.repo`: GitHub 仓库路径（格式：`owner/repo`）
+  - `source.url`: Git 仓库 URL
+
+- **`enabledPlugins`**: 指定要启用的插件
+  - 键名格式：`插件名@市场名`
+  - 值为 `true` 表示启用，`false` 表示禁用
+
+#### 自动安装流程
+
+1. **启动检测**: CodeBuddy 启动时会自动检测配置文件
+2. **市场安装**: 自动安装 `extraKnownMarketplaces` 中未安装的市场
+3. **插件安装**: 自动安装 `enabledPlugins` 中已启用但未安装的插件
+4. **后台执行**: 安装过程在后台异步执行，不阻塞启动流程
+5. **日志记录**: 安装过程会记录详细日志，可通过 `--debug` 查看
+
+#### 优势
+
+- **团队统一**: 确保团队成员使用相同的插件配置
+- **自动化**: 无需手动安装，提升开发效率
+- **版本控制**: 配置文件可提交到 Git，便于团队协作
+- **灵活覆盖**: 个人可在本地配置中覆盖团队配置
+
+### 方式二：交互式界面
 
 在 CodeBuddy 对话中输入 `/plugin`，会打开交互式插件管理界面。
 
@@ -56,7 +114,7 @@ CodeBuddy Code 支持强大的插件系统，允许您扩展和定制 CLI 的功
 /plugin marketplace remove <name>          # 移除市场
 ```
 
-### 方式二：命令行子命令
+### 方式三：命令行子命令
 
 在终端中使用 `codebuddy plugin` 命令进行管理。
 

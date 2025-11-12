@@ -208,6 +208,84 @@ codebuddy --permission-mode acceptEdits
 }
 ```
 
+### 插件系统配置
+
+CodeBuddy 支持通过配置文件统一管理插件市场和插件，特别适合团队协作场景。
+
+#### 插件市场配置
+
+通过 `extraKnownMarketplaces` 字段配置额外的插件市场：
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "team-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "your-org/team-plugins-marketplace"
+      }
+    },
+    "custom-marketplace": {
+      "source": {
+        "source": "git",
+        "url": "https://git.example.com/plugins-marketplace"
+      }
+    }
+  }
+}
+```
+
+**配置说明**：
+- 键名为市场名称（如 `team-marketplace`）
+- `source.source`: 市场类型，支持 `github` 和 `git`
+- `source.repo`: GitHub 仓库路径（格式：`owner/repo`）
+- `source.url`: Git 仓库 URL
+
+#### 插件启用配置
+
+通过 `enabledPlugins` 字段配置启用的插件：
+
+```json
+{
+  "enabledPlugins": {
+    "my-plugin@marketplace-name": true,
+    "another-plugin@marketplace-name": false
+  }
+}
+```
+
+**配置说明**：
+- 键名格式：`插件名@市场名`
+- 值为 `true` 表示启用，`false` 表示禁用
+- 配置的插件会在 CodeBuddy 启动时自动安装
+
+#### 团队协作配置示例
+
+在项目的 `.codebuddy/settings.json` 中配置团队统一使用的插件：
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "company-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "company/codebuddy-plugins"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "code-review@company-plugins": true,
+    "commit-template@company-plugins": true
+  }
+}
+```
+
+团队成员启动 CodeBuddy 时，会自动：
+1. 安装 `company-plugins` 市场
+2. 安装并启用 `code-review` 和 `commit-template` 插件
+
+详细说明请参考: [插件系统文档](plugins.md)
+
 
 
 ## 🌍 环境变量
