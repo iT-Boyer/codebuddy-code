@@ -44,7 +44,47 @@ Hook（钩子）允许你在 CodeBuddy Code 的会话生命周期内插入自定
 | 项目本地 | `<项目根>/.codebuddy/settings.local.json` | 本地未提交配置 |
 | 企业策略 | 集成发布的策略文件 | 受企业统一管理 |
 
-> **提示**：请始终通过 `/hooks` 面板完成新增或修改。直接编辑 JSON 文件需要重新进入面板确认，系统会在面板中提示“外部修改待审核”。
+### Hooks 配置合并策略
+
+当在多个层级配置 hooks 时,系统会按照以下规则进行智能合并:
+
+- **按事件类型分组**: 同一事件类型(如 `PreToolUse`)的 hooks 配置会从所有层级收集
+- **按 matcher 合并**: 相同 matcher 的配置会合并其 hooks 数组
+- **累加式执行**: 最终会执行所有层级中匹配的 hook 命令(去重后)
+
+**示例**:
+
+用户级配置 (`~/.codebuddy/settings.json`):
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [{"type": "command", "command": "/usr/local/bin/global-audit.sh"}]
+      }
+    ]
+  }
+}
+```
+
+项目级配置 (`<项目根>/.codebuddy/settings.json`):
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [{"type": "command", "command": "./hooks/project-lint.sh"}]
+      }
+    ]
+  }
+}
+```
+
+**合并结果**: 执行 `Write` 工具前,会依次运行 `global-audit.sh` 和 `project-lint.sh` 两个脚本。
+
+> **提示**:请始终通过 `/hooks` 面板完成新增或修改。直接编辑 JSON 文件需要重新进入面板确认,系统会在面板中提示"外部修改待审核"。
 
 ---
 
