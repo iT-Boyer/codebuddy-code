@@ -296,9 +296,13 @@ CodeBuddy Code 支持通过环境变量进行配置。
 
 | 环境变量 | 描述 |
 |----------|------|
-| `CODEBUDDY_AUTH_TOKEN` | CodeBuddy 认证令牌,用于所有接口调用(包括模型接口、Token 刷新接口、账单接口等) |
-| `CODEBUDDY_API_KEY` | API 密钥,仅用于模型接口调用。配置后将跳过 Token 刷新、账单查询等其他接口调用,通常与 `CODEBUDDY_BASE_URL` 配合使用以接入自定义模型服务 |
+| `CODEBUDDY_API_KEY` | **推荐使用**。API 密钥,可以是 CodeBuddy 平台的 API Key,也可以是第三方模型提供商(如 OpenRouter)的 API Key。仅用于模型接口调用,大部分情况下配置此项即可 |
+| `CODEBUDDY_AUTH_TOKEN` | CodeBuddy 平台认证令牌,用于所有 CodeBuddy 平台接口调用(包括模型接口、Token 刷新接口、计费接口、配置下发接口、admin 管控接口等)。如果希望获得与本地登录认证后使用 CLI 等价的完整功能,可以配置此项 |
 | `CODEBUDDY_CUSTOM_HEADERS` | 自定义 HTTP 请求头。多个 header 使用 `\n` 或换行符分隔,格式: `Header1: value1\nHeader2: value2` |
+
+**使用场景说明**:
+- **CODEBUDDY_API_KEY**: 大部分场景推荐使用,仅用于模型接口调用,不会调用 Token 刷新、计费查询等其他平台接口。可以配置 CodeBuddy 平台的 API Key,也可以配合 `CODEBUDDY_BASE_URL` 使用第三方模型服务
+- **CODEBUDDY_AUTH_TOKEN**: 如果需要 CodeBuddy 平台的完整功能(Token 刷新、计费查询、配置下发、admin 管控等),可以使用此环境变量,效果等价于本地登录认证后使用 CLI。配置的必须是 CodeBuddy 平台的 API Key
 
 ### 运行环境
 
@@ -345,7 +349,7 @@ codebuddy
 海外版用户可以直接使用 API KEY 方式使用 CodeBuddy Code,无需设置 `CODEBUDDY_INTERNET_ENVIRONMENT` 变量:
 
 ```bash
-# 设置 API KEY
+# 设置 API KEY (推荐方式,大部分情况下配置此项即可)
 export CODEBUDDY_API_KEY="your-api-key"
 
 # 启动 CodeBuddy
@@ -362,7 +366,7 @@ codebuddy
 # 设置中国版环境标识
 export CODEBUDDY_INTERNET_ENVIRONMENT=internal
 
-# 设置 API KEY
+# 设置 API KEY (推荐方式,大部分情况下配置此项即可)
 export CODEBUDDY_API_KEY="your-api-key"
 
 # 启动 CodeBuddy
@@ -422,8 +426,8 @@ codebuddy --model openai/gpt-5-codex
 
 > **说明**: 当配置 `CODEBUDDY_API_KEY` 后:
 > - 仅会用于模型接口调用
-> - 不再调用 Token 刷新接口、账单接口等其他服务接口
-> - 通常需要与 `CODEBUDDY_BASE_URL` 配合使用
+> - 不再调用 Token 刷新接口、计费接口等其他服务接口
+> - 可以配置 CodeBuddy 平台的 API Key,也可以配合 `CODEBUDDY_BASE_URL` 使用第三方模型服务
 > - `CODEBUDDY_BASE_URL` 配置的模型服务需兼容 OpenAI 接口协议
 
 ## 🔧 配置管理命令
