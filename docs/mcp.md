@@ -150,6 +150,78 @@ mcp__服务器名__工具名
 
 建议显式指定 `type` 字段以确保配置的准确性。
 
+### 配置结构详解
+
+根据不同的传输类型，MCP 服务器配置具有不同的结构：
+
+#### STDIO 类型配置
+
+通过标准输入输出与本地进程通信。
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `type` | string | 是 | 固定值 `"stdio"` |
+| `command` | string | 是 | 可执行文件路径或命令 |
+| `args` | Array&lt;string&gt; | 否 | 命令行参数列表 |
+| `env` | Object | 否 | 环境变量键值对 |
+
+**示例**：
+```json
+{
+  "type": "stdio",
+  "command": "python",
+  "args": ["-m", "my_mcp_server"],
+  "env": {
+    "PYTHONPATH": "/path/to/tools",
+    "DEBUG": "true"
+  }
+}
+```
+
+#### SSE 类型配置
+
+通过 Server-Sent Events 与远程服务通信。
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `type` | string | 是 | 固定值 `"sse"` |
+| `url` | string | 是 | SSE 服务端点 URL |
+| `headers` | Object | 否 | HTTP 请求头键值对 |
+
+**示例**：
+```json
+{
+  "type": "sse",
+  "url": "https://api.example.com/mcp/sse",
+  "headers": {
+    "Authorization": "Bearer your-api-token",
+    "X-API-Version": "v1"
+  }
+}
+```
+
+#### HTTP 类型配置
+
+通过 HTTP 流式传输与远程服务通信。
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `type` | string | 是 | 固定值 `"http"` |
+| `url` | string | 是 | HTTP 服务端点 URL |
+| `headers` | Object | 否 | HTTP 请求头键值对 |
+
+**示例**：
+```json
+{
+  "type": "http",
+  "url": "https://mcp.example.com/api/v1",
+  "headers": {
+    "Authorization": "Bearer secret-token",
+    "Content-Type": "application/json"
+  }
+}
+```
+
 ## 命令行使用
 
 ### 添加 MCP 服务器
@@ -181,8 +253,17 @@ codebuddy mcp add --scope project --transport http http-server https://example.c
 ### 使用 JSON 配置添加服务器
 
 ```bash
-# 通过 JSON 字符串添加
+# 添加 STDIO 类型服务器
 codebuddy mcp add-json --scope user my-server '{"type":"stdio","command":"/usr/local/bin/tool","args":["--verbose"]}'
+
+# 添加 HTTP 类型服务器
+codebuddy mcp add-json --scope user http-server '{"type":"http","url":"https://example.com/mcp","headers":{"Authorization":"Bearer token"}}'
+
+# 添加 SSE 类型服务器
+codebuddy mcp add-json --scope project sse-server '{"type":"sse","url":"https://api.example.com/mcp/sse","headers":{"X-API-Key":"your-api-key"}}'
+
+# 添加带环境变量的 STDIO 服务器
+codebuddy mcp add-json --scope user python-tool '{"type":"stdio","command":"python","args":["-m","my_mcp_server"],"env":{"PYTHONPATH":"/path/to/tools"}}'
 ```
 
 ### 管理 MCP 服务器
