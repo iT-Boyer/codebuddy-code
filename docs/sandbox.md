@@ -73,21 +73,41 @@ codebuddy --sandbox https://api.e2b.dev --sandbox-upload-dir "分析这个项目
 
 ### Teleport 模式 (远程连接)
 
+Teleport 模式用于连接到 BGA (Background Agent) 后台已创建的远程沙箱环境。这是一种特殊的连接模式,主要用于云端调度场景。
+
 ```bash
-# 使用传送码连接到远程沙箱
-codebuddy --teleport 0020i0hbw80w2n6o4qm8fefm448681145 "连接到远程沙箱"
+# 使用 teleport 值连接到远程沙箱
+codebuddy --teleport session_abc123XYZ4567890 "连接到远程沙箱"
 
 # 自定义请求头 (用于认证或路由)
-codebuddy --teleport 0020i0hbw80w2n6o4qm8fefm448681145 \
+codebuddy --teleport session_abc123XYZ4567890 \
   -H "X-Domain: example.com" \
   -H "X-Enterprise-Id: ent123" \
   "执行任务"
 ```
 
+**Teleport 值格式**:
+- 格式: `session_{cliSessionId}`
+- `cliSessionId`: 唯一的会话标识符
+- 示例: `session_abc123XYZ4567890`
+
+**工作原理**:
+1. BGA 后台生成唯一的 `cliSessionId`
+2. BGA 在沙箱中将代码 clone 到 `/workspace/{cliSessionId}` 目录
+3. BGA 生成 teleport 命令: `codebuddy --teleport session_{cliSessionId}`
+4. CLI 解析 teleport 值,连接到指定沙箱并切换到正确的工作目录
+5. 以 `root` 用户身份在沙箱中执行命令
+
 **前置要求**:
-- 有效的传送码
-- 正确的认证凭证 (通过 E2B_API_KEY 或自定义请求头)
-- 网络连通性
+- 有效的 teleport 值 (由 BGA 后台生成)
+- 正确的认证凭证 (通过 E2B_API_KEY 或 CODEBUDDY_AUTH_TOKEN)
+- 网络连通性到 BGA 后台服务
+
+**特点**:
+- 代码已由 BGA 后台准备,无需上传
+- 自动使用 root 用户执行命令
+- 工作目录自动设置为 `/workspace/{cliSessionId}`
+- 支持自定义 HTTP 请求头进行认证和路由
 
 ## 📦 沙箱复用机制
 
@@ -326,7 +346,7 @@ codebuddy --sandbox container "需要容器隔离"
 codebuddy --sandbox https://api.e2b.dev "云端开发"
 
 # 连接到远程部署的沙箱服务 - 使用 Teleport
-codebuddy --teleport 0020i0hbw80w2n6o4qm8fefm448681145 "远程开发"
+codebuddy --teleport session_abc123XYZ4567890 "远程开发"
 ```
 
 ### 1. 项目隔离

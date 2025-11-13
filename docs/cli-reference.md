@@ -98,8 +98,11 @@ CodeBuddy Code 默认启动交互式会话,使用 `-p/--print` 进行非交互�
 --sandbox-profile <profile>           Seatbelt 配置文件 (仅 Seatbelt):
                                       permissive-open (默认), permissive-closed,
                                       restrictive-open, restrictive-closed
---teleport <code>                     远程连接模式: 使用传送码连接到远程沙箱服务
-                                      示例: codebuddy --teleport 0020i0hbw80w2n6o4qm8fefm448681145
+--teleport <value>                    Teleport 模式: 连接到 BGA 后台创建的远程沙箱
+                                      格式: session_{cliSessionId}
+                                      示例: codebuddy --teleport session_abc123XYZ4567890
+                                      - 代码已由 BGA 后台准备,自动使用 root 用户
+                                      - 工作目录自动设置为 /workspace/{cliSessionId}
 ```
 
 #### 沙箱使用示例
@@ -129,8 +132,14 @@ codebuddy --sandbox https://api.e2b.dev --sandbox-id user-123 -p "任务"  # 自
 # 退出时清理沙箱
 codebuddy --sandbox --sandbox-kill "临时测试"
 
-# 远程连接模式 (Teleport)
-codebuddy --teleport 0020i0hbw80w2n6o4qm8fefm448681145 "连接到远程沙箱"
+# Teleport 模式 - 连接到 BGA 后台创建的远程沙箱
+codebuddy --teleport session_abc123XYZ4567890 "连接到远程沙箱"
+
+# Teleport 模式 + 自定义请求头
+codebuddy --teleport session_abc123XYZ4567890 \
+  -H "X-Domain: example.com" \
+  -H "X-Enterprise-Id: ent123" \
+  "执行任务"
 ```
 
 #### 沙箱环境变量
