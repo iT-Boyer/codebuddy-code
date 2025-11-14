@@ -30,7 +30,14 @@
 #### 2. 添加 Git 仓库市场
 
 ```bash
+# HTTPS 格式
 /plugin marketplace add https://gitlab.com/company/plugins.git
+
+# SSH 格式 (git@)
+/plugin marketplace add git@gitlab.com:company/plugins.git
+
+# .git 后缀格式
+/plugin marketplace add https://example.com/repo.git
 ```
 
 #### 3. 添加本地市场（用于开发）
