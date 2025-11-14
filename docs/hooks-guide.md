@@ -1,188 +1,314 @@
-# Hook 快速上手指南
+# Hooks 入门指南
 
-> 建议先阅读 [Hook 参考指南](./hooks.md)，了解所有事件、输入输出结构与安全要求。本指南聚焦于实际操作演练与常见示例，帮助你迅速在 CodeBuddy Code 项目中启用 Claude Code Hooks。
+学习如何通过注册 shell 命令来自定义和扩展 CodeBuddy Code 的行为
+
+## 目录
+
+- [Hook 事件概述](#hook-事件概述)
+- [快速开始](#快速开始)
+- [更多示例](#更多示例)
+- [最佳实践与建议](#最佳实践与建议)
+- [了解更多](#了解更多)
+
+> 建议先阅读 [Hook 参考指南](./hooks.md)，了解所有事件、输入输出结构与安全要求。本指南聚焦于实际操作演练与常见示例，帮助你迅速在 CodeBuddy Code 项目中启用 Hooks 功能。
 > **注意**：Hook 功能目前处于 **Beta** 阶段，仍在持续打磨，请留意后续版本更新。
 
 ---
 
-## 目录
+CodeBuddy Code hooks 是用户定义的 shell 命令，在 CodeBuddy Code 生命周期的不同阶段执行。Hooks 提供了对 CodeBuddy Code 行为的确定性控制，确保特定操作始终发生，而不是依赖 LLM 选择执行它们。
 
-1. [前置准备](#前置准备)
-2. [首次配置：日志记录示例](#首次配置日志记录示例)
-3. [验证与测试](#验证与测试)
-4. [更多示例](#更多示例)
-5. [最佳实践与建议](#最佳实践与建议)
+关于 hooks 的参考文档，请参阅 [Hook 参考指南](./hooks.md)。
 
----
+Hooks 的示例用例包括:
 
-## 前置准备
+* **通知**: 自定义 CodeBuddy Code 等待你的输入或权限时如何通知你。
+* **自动格式化**: 在每次文件编辑后对 `.ts` 文件运行 prettier，对 `.go` 文件运行 gofmt 等。
+* **日志记录**: 跟踪和统计所有执行的命令，用于合规或调试。
+* **反馈**: 当 CodeBuddy Code 生成的代码不符合你的代码库规范时提供自动反馈。
+* **自定义权限**: 阻止对生产文件或敏感目录的修改。
 
-1. **工具依赖**：推荐安装 `jq` 方便解析 JSON 输入。
-   ```bash
-   # macOS (Homebrew)
-   brew install jq
+通过将这些规则编码为 hooks 而不是提示指令，你可以将建议转变为应用级代码，每次都按预期执行。
 
-   # Debian/Ubuntu
-   sudo apt-get install jq
-   ```
+> ⚠️ **安全警告**: 在添加 hooks 时必须考虑其安全影响，因为 hooks 会在 agent 循环期间使用你当前环境的凭据自动运行。例如，恶意 hooks 代码可能会泄露你的数据。在注册 hooks 之前务必审查其实现。有关完整的安全最佳实践，请参阅 [Hook 参考指南](./hooks.md)中的安全注意事项。
 
-2. **启动 CLI 并进入 Hook 面板**：
-   ```bash
-   codebuddy
-   /hooks
-   ```
-   `/hooks` 面板将引导你选择事件、配置 matcher、录入命令并确定保存作用域。
+## Hook 事件概述
 
-3. **了解环境变量**：
-   - `CODEBUDDY_CODE_PROJECT_DIR` 或者 `$CLAUDE_PROJECT_DIR`：项目根目录绝对路径，新建脚本时请使用该变量以获得跨平台一致性。
+CodeBuddy Code 提供了在工作流程不同阶段运行的多个 hook 事件:
 
----
+| 事件名称 | 说明 |
+|---------|------|
+| PreToolUse | 在工具调用之前运行(可以阻止它们) |
+| PostToolUse | 在工具调用完成后运行 |
+| UserPromptSubmit | 在用户提交提示词后、CodeBuddy 处理之前运行 |
+| Notification | 在 CodeBuddy Code 发送通知时运行 |
+| Stop | 在 CodeBuddy Code 完成响应时运行 |
+| SubagentStop | 在子代理任务完成时运行 |
+| PreCompact | 在 CodeBuddy Code 即将运行压缩操作之前运行 |
+| SessionStart | 在 CodeBuddy Code 启动新会话或恢复现有会话时运行 |
+| SessionEnd | 在 CodeBuddy Code 会话结束时运行 |
 
-## 首次配置：日志记录示例
+每个事件接收不同的数据，可以以不同方式控制 CodeBuddy 的行为。
 
-下面以记录 Bash 命令为例，演示完整流程：
+## 快速开始
 
-1. 在 `/hooks` 面板中选择 **PreToolUse**，类型说明会告诉你此事件发生在工具真正执行前。
-2. 选择 “+ 添加 matcher”，输入 `Bash`（仅处理 Bash 工具）或 `*`（处理所有工具）。
-3. 添加命令：
-   ```bash
-   jq -r '\(.tool_input.command) - \(.tool_input.description // "No description")' \
-     >> "$CODEBUDDY_CODE_PROJECT_DIR"/.codebuddy/logs/bash-commands.log
-   ```
-   - `tool_input.command`：当前待执行的命令。
-   - `tool_input.description`：可能为空，使用默认文本兜底。
-   - 使用项目内 `.codebuddy/logs` 目录集中保存日志（若目录不存在可自行创建）。
-4. 保存配置：选择保存到 **用户设置** 或 **项目设置**。
-5. 返回主界面时，系统会在输出中提示 Hook 已成功注册。
+在本快速开始中，你将添加一个 hook 来记录 CodeBuddy Code 运行的 shell 命令。
 
-### 运行效果
+### 前置条件
 
-1. 让 CodeBuddy 执行一条命令，例如：
-   ```
-   > 帮我运行 ls 并解释输出
-   ```
-2. 查看日志：
-   ```bash
-   cat .codebuddy/logs/bash-commands.log
-   # 示例输出：
-   # ls - List files in current directory
-   ```
+安装 jq 用于在命令行中处理 JSON。
 
----
+### 步骤 1: 打开 hooks 配置
 
-## 验证与测试
+运行 `/hooks` 斜杠命令并选择 PreToolUse hook 事件。PreToolUse hooks 在工具调用之前运行，可以阻止它们并向 CodeBuddy 反馈应该如何做不同的操作。
 
-- 再次运行 `/hooks` 可查看当前配置的列表。
-- JSON 配置存储在对应作用域的 `settings.json` 中，面板会同步展示。
-- 若直接手动编辑配置文件，需要返回 `/hooks` 面板确认变更后方可生效。
-- 开启调试模式：
-  ```bash
-  codebuddy --debug
-  ```
-  Debug 日志会详细打印 hook 匹配、执行状态、超时等信息。
+### 步骤 2: 添加匹配器
 
----
+选择 **+ Add new matcher…** 以仅在 Bash 工具调用时运行你的 hook。为匹配器输入 `Bash`。
+
+你可以使用 `*` 来匹配所有工具。
+
+### 步骤 3: 添加 hook
+
+选择 **+ Add new hook…** 并输入此命令:
+
+```bash
+jq -r '"\(.tool_input.command) ~ \(.tool_input.description // "No description")"' >> ~/.codebuddy/bash-command.log
+```
+
+### 步骤 4: 保存配置
+
+对于存储位置，选择 **User settings**，因为你正在记录到主目录。这样 hook 将应用于所有项目，而不仅仅是当前项目。然后按 Esc 键直到返回 REPL。你的 hook 现在已注册!
+
+### 步骤 5: 验证 hook
+
+再次运行 `/hooks` 或检查 `~/.codebuddy/settings.json` 以查看你的配置:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '\"\\(.tool_input.command) ~ \\(.tool_input.description // \"No description\")\"' >> ~/.codebuddy/bash-command.log"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### 步骤 6: 测试 hook
+
+让 CodeBuddy 运行一个简单的命令，如 `ls`，然后检查你的日志文件:
+
+```bash
+cat ~/.codebuddy/bash-command.log
+```
+
+你应该看到类似以下的条目:
+
+```
+ls ~ Lists files and directories
+```
 
 ## 更多示例
 
-### 1. 代码格式化（Prettier）
+### 代码格式化 Hook
 
-在工具修改完代码后自动执行格式化：
-
-```json
-{
-  "matcher": "Edit|Write",
-  "hooks": [
-    {
-      "type": "command",
-      "command": "jq -r 'select(.tool_response.filePath|endswith(\".ts\")) | .tool_response.filePath' | xargs -I{} npx prettier --write {}"
-    }
-  ]
-}
-```
-
-- 事件：`PostToolUse`
-- 灵感：当工具写入 `.ts` 文件时立刻调用 Prettier。
-- 需确保项目内 `prettier` 依赖可用。
-
-### 2. Markdown 改写
+在编辑后自动格式化 TypeScript 文件:
 
 ```json
 {
-  "hooks": [
-    {
-      "type": "command",
-      "command": "chmod +x \"$CODEBUDDY_CODE_PROJECT_DIR\"/.codebuddy/hooks/markdown_formatter.py && \"$CODEBUDDY_CODE_PROJECT_DIR\"/.codebuddy/hooks/markdown_formatter.py"
-    }
-  ]
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path' | { read file_path; if echo \"$file_path\" | grep -q '\\.ts$'; then npx prettier --write \"$file_path\"; fi; }"
+          }
+        ]
+      }
+    ]
+  }
 }
 ```
 
-- 事件：`PostToolUse`，`matcher`: `Edit|Write`
-- 脚本功能：为 Markdown 自动补充代码块语言标签、清理多余空行。
-- 记得在项目根创建脚本并赋予执行权限。
+需确保项目内 `prettier` 依赖可用。
 
-### 3. 桌面通知
+### Markdown 格式化 Hook
+
+自动修复 markdown 文件中缺失的语言标签和格式问题:
 
 ```json
 {
-  "hooks": [
-    {
-      "type": "command",
-      "command": "notify-send 'CodeBuddy' '等待你的输入'"
-    }
-  ]
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CODEBUDDY_PROJECT_DIR\"/.codebuddy/hooks/markdown_formatter.py"
+          }
+        ]
+      }
+    ]
+  }
 }
 ```
 
-- 事件：`Notification`
-- 效果：当工具等待权限或会话闲置 60 秒会推送系统通知。
-- Windows/macOS 可以替换为 `osascript` 或 `powershell` 通知命令。
+创建 `.codebuddy/hooks/markdown_formatter.py` 文件，内容如下:
 
-### 4. 保护关键文件
-
-```json
-{
-  "matcher": "Edit|Write",
-  "hooks": [
-    {
-      "type": "command",
-      "command": "python3 \"$CODEBUDDY_PROJECT_DIR\"/.codebuddy/hooks/protect_files.py"
-    }
-  ]
-}
-```
-
-`protect_files.py` 脚本示例：
 ```python
 #!/usr/bin/env python3
+"""
+CodeBuddy Code 输出的 Markdown 格式化器。
+修复缺失的语言标签和间距问题，同时保留代码内容。
+"""
 import json
-import os
 import sys
+import re
+import os
 
-def main():
-    data = json.load(sys.stdin)
-    file_path = data.get("tool_input", {}).get("file_path", "")
-    if any(token in file_path for token in [".env", "package-lock.json", ".git/"]):
-        print(json.dumps({
-            "hookSpecificOutput": {
-                "hookEventName": "PreToolUse",
-                "permissionDecision": "deny",
-                "permissionDecisionReason": "禁止修改敏感文件"
-            }
-        }))
-        return
-    # 无需阻塞，直接退出
+def detect_language(code):
+    """从代码内容进行最佳努力的语言检测。"""
+    s = code.strip()
+    
+    # JSON 检测
+    if re.search(r'^\s*[{\[]', s):
+        try:
+            json.loads(s)
+            return 'json'
+        except:
+            pass
+    
+    # Python 检测
+    if re.search(r'^\s*def\s+\w+\s*\(', s, re.M) or \
+       re.search(r'^\s*(import|from)\s+\w+', s, re.M):
+        return 'python'
+    
+    # JavaScript 检测  
+    if re.search(r'\b(function\s+\w+\s*\(|const\s+\w+\s*=)', s) or \
+       re.search(r'=>|console\.(log|error)', s):
+        return 'javascript'
+    
+    # Bash 检测
+    if re.search(r'^#!.*\b(bash|sh)\b', s, re.M) or \
+       re.search(r'\b(if|then|fi|for|in|do|done)\b', s):
+        return 'bash'
+    
+    # SQL 检测
+    if re.search(r'\b(SELECT|INSERT|UPDATE|DELETE|CREATE)\s+', s, re.I):
+        return 'sql'
+        
+    return 'text'
 
-if __name__ == "__main__":
-    main()
+def format_markdown(content):
+    """使用语言检测格式化 markdown 内容。"""
+    # 修复未标记的代码块
+    def add_lang_to_fence(match):
+        indent, info, body, closing = match.groups()
+        if not info.strip():
+            lang = detect_language(body)
+            return f"{indent}```{lang}\n{body}{closing}\n"
+        return match.group(0)
+    
+    fence_pattern = r'(?ms)^([ \t]{0,3})```([^\n]*)\n(.*?)(\n\1```)\s*$'
+    content = re.sub(fence_pattern, add_lang_to_fence, content)
+    
+    # 修复过多的空行(仅在代码块外)
+    content = re.sub(r'\n{3,}', '\n\n', content)
+    
+    return content.rstrip() + '\n'
+
+# 主执行
+try:
+    input_data = json.load(sys.stdin)
+    file_path = input_data.get('tool_input', {}).get('file_path', '')
+    
+    if not file_path.endswith(('.md', '.mdx')):
+        sys.exit(0)  # 不是 markdown 文件
+    
+    if os.path.exists(file_path):
+        with open(file_path, 'r', encoding='utf-8') as f:
+            content = f.read()
+        
+        formatted = format_markdown(content)
+        
+        if formatted != content:
+            with open(file_path, 'w', encoding='utf-8') as f:
+                f.write(formatted)
+            print(f"✓ Fixed markdown formatting in {file_path}")
+    
+except Exception as e:
+    print(f"Error formatting markdown: {e}", file=sys.stderr)
+    sys.exit(1)
 ```
 
-- 事件：`PreToolUse`
-- 行为：检测即将修改的文件路径，若命中敏感列表则直接拒绝工具执行。
-- 可结合项目实际维护敏感文件清单。
+使脚本可执行:
 
----
+```bash
+chmod +x .codebuddy/hooks/markdown_formatter.py
+```
+
+此 hook 会自动:
+
+* 检测未标记代码块中的编程语言
+* 为语法高亮添加适当的语言标签
+* 修复过多的空行，同时保留代码内容
+* 仅处理 markdown 文件(.md，.mdx)
+
+### 自定义通知 Hook
+
+当 CodeBuddy 需要输入时获取桌面通知:
+
+```json
+{
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "notify-send 'CodeBuddy Code' 'Awaiting your input'"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Windows/macOS 需要替换为 `powershell` 或 `osascript` 的通知命令。
+
+### 文件保护 Hook
+
+阻止对敏感文件的编辑:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import json, sys; data=json.load(sys.stdin); path=data.get('tool_input',{}).get('file_path',''); sys.exit(2 if any(p in path for p in ['.env', 'package-lock.json', '.git/']) else 0)\""
+          }
+        ]
+      }
+    ]
+  }
+}
+```
 
 ## 最佳实践与建议
 
@@ -191,11 +317,17 @@ if __name__ == "__main__":
 3. **使用 matcher 过滤**：合理设置 `matcher` 可减少无关 hook 执行次数。
 4. **统一脚本目录**：建议在项目根创建 `.codebuddy/hooks/` 目录集中管理脚本并纳入版本控制。
 5. **重视安全**：
-   - 避免在 hook 中直接使用未验证的用户输入。
-   - 对外部命令使用绝对路径，防止 PATH 劫持。
-   - 结合 `/hooks` 面板的安全确认机制，确保所有 hook 均被审核运行。
+   * 避免在 hook 中直接使用未验证的用户输入。
+   * 对外部命令使用绝对路径，防止 PATH 劫持。
+   * 结合 `/hooks` 面板的安全确认机制，确保所有 hook 均被审核运行。
 6. **与 MCP 工具配合**：MCP 工具名称形如 `mcp__<server>__<tool>`，可在 `matcher` 中通过正则整批控制，如 `mcp__github__.*`。
 7. **面板是权威入口**：任何外部文件修改都需要在面板确认后生效，务必完成该步骤。
+
+## 了解更多
+
+* 关于 hooks 的参考文档，请参阅 [Hook 参考指南](./hooks.md)。
+* 有关全面的安全最佳实践和安全指南，请参阅 Hook 参考指南中的[安全注意事项](./hooks.md#安全注意事项)。
+* 有关故障排除步骤和调试技术，请参阅 Hook 参考指南中的[调试](./hooks.md#调试)部分。
 
 ---
 
