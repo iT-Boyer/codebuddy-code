@@ -56,6 +56,8 @@ CodeBuddy Code 默认启动交互式会话,使用 `-p/--print` 进行非交互�
                                       (如 'gpt-5' 或 'gpt-4')
 --fallback-model <model>              当默认模型过载时自动回退到指定模型
                                       (仅与 --print 配合使用)
+--max-turns <number>                  限制 Agent 执行轮次
+                                      (仅与 --print 配合使用，默认: 500)
 ```
 
 ### 安全和权限
@@ -231,6 +233,9 @@ codebuddy --model gpt-5 -p "复杂的代码分析任务"
 
 # 设置回退模型
 codebuddy --model gpt-5 --fallback-model gpt-4 -p "查询"
+
+# 限制 Agent 执行轮次 (非交互模式)
+codebuddy --max-turns 50 -p "快速任务" --dangerously-skip-permissions
 
 # 使用自定义请求头
 codebuddy -H "Authorization: Bearer token123" -H "X-Custom-Header: value" -p "查询"
@@ -462,6 +467,9 @@ codebuddy --model gpt-5 -p "复杂分析任务"
 
 # 设置回退模型防止过载
 codebuddy --model gpt-5 --fallback-model gpt-4 -p "查询"
+
+# 限制执行轮次以加快响应速度
+codebuddy --max-turns 30 -p "快速分析" --dangerously-skip-permissions
 ```
 
 ### 输出优化
