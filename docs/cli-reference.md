@@ -239,14 +239,18 @@ codebuddy -H "Authorization: Bearer token123" -H "X-Custom-Header: value" -p "�
 ### 配置命令 (config)
 
 ```bash
-# 列出配置（支持）
+# 列出配置(支持)
 codebuddy config list
 
-# 获取配置（支持）
+# 获取配置(支持)
 codebuddy config get model
 
-# 设置配置（支持，限 keys: permissions, model, env, apiKeyHelper）
+# 设置配置(支持,限 keys: permissions, model, env, apiKeyHelper)
 codebuddy config set model gpt-5
+
+# 设置全局配置 (-g 或 --global 参数)
+codebuddy config set -g alwaysThinkingEnabled true
+codebuddy config set --global model gpt-5
 ```
 
 ### MCP 命令 (mcp)
