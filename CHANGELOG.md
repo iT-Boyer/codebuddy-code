@@ -8,7 +8,11 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ### 🐛 Bug修复
 
+- **Native 版本 /release-notes 命令问题**：修复了该命令在 Native 环境中无法正常运行的情况
+
 ### 🔧 功能改进
+
+- **更新 Native 版本工具链**: 提升 Native 版本性能和兼容性
 
 ### 📝 文档更新
 
