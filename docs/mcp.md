@@ -411,9 +411,23 @@ codebuddy mcp remove my-server --scope user
 
 ### SDK 和库
 
-- **Python**: `@ModelContextProtocol/python-sdk`
-- **TypeScript/JavaScript**: `@ModelContextProtocol/typescript-sdk`
+- **Python**: `FastMCP`
+- **TypeScript/JavaScript**: `@modelcontextprotocol/sdk`
 - **其他语言**: 参考官方文档实现
+
+## 配置示例
+
+### TAPD
+
+```bash
+codebuddy mcp add --scope user --transport http --header "X-Tapd-Access-Token: TAPD_ACCESS_TOKEN" -- tapd_mcp_http https://mcp-oa.tapd.woa.com/mcp
+```
+
+### Chrome Devtools
+
+```bash
+cbc mcp add --scope user chrome-devtools npx -y chrome-devtools-mcp@latest
+```
 
 ## 相关链接
 
