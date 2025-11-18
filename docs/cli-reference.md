@@ -25,7 +25,7 @@ CodeBuddy Code 默认启动交互式会话,使用 `-p/--print` 进行非交互�
 -h, --help                            显示帮助信息
 -d, --debug [filter]                  启用调试模式，支持可选的类别过滤
                                       (如 "api,hooks" 或 "!statsig,!file") (默认: false)
-    --verbose                         覆盖配置中的详细模式设置 (默认: false)
+    --verbose                         启用详细日志输出，将日志级别设置为 debug (默认: false)
 -p, --print                           打印响应并退出 (适用于管道) (默认: false)
 ```
 
@@ -37,6 +37,8 @@ CodeBuddy Code 默认启动交互式会话,使用 `-p/--print` 进行非交互�
 --input-format <format>               输入格式 (仅与 --print 配合使用):
                                       "text" (默认), 或 "stream-json"
                                       (实时流式输入)
+--include-partial-messages            输出模型请求的原始 SSE 增量消息
+                                      (仅与 --output-format stream-json 配合使用) (默认: false)
 ```
 
 > 说明：
@@ -48,6 +50,25 @@ CodeBuddy Code 默认启动交互式会话,使用 `-p/--print` 进行非交互�
 -c, --continue                        继续最近的对话 (默认: false)
 -r, --resume [sessionId]              恢复对话 - 提供会话ID或交互式选择
     --session-id <uuid>               使用特定的会话ID (必须是有效的UUID)
+    --fork-session                    恢复会话时创建新的会话ID而非复用原ID
+                                      (需配合 --resume 或 --continue 使用)
+    --replay-user-messages            重新发送用户消息历史到stdout进行确认
+                                      (仅在 --input-format=stream-json 和
+                                      --output-format=stream-json 时生效)
+```
+
+### 配置和提示词
+```bash
+--system-prompt <prompt>              覆盖当前会话的系统提示词
+--system-prompt-file <path>           从文件加载系统提示词
+--append-system-prompt <prompt>       向系统提示词追加额外内容
+--agents <json>                       定义自定义代理的JSON对象
+                                      示例: '{"reviewer": {"description": "Reviews code", 
+                                      "prompt": "You are a code reviewer"}}'
+--settings <file-or-json>             设置JSON文件路径或JSON字符串,用于加载额外配置
+--setting-sources <sources>           要加载的配置源列表,逗号分隔
+                                      可选值: user, project, local
+                                      (默认: user,project,local)
 ```
 
 ### AI 模型选项
@@ -322,6 +343,10 @@ codebuddy -p "分析代码" --output-format json
 ```bash
 codebuddy -p "生成长代码" --output-format stream-json
 # 输出: 实时流式JSON响应
+
+# 包含原始 SSE 增量消息
+codebuddy -p "生成代码" --output-format stream-json --include-partial-messages
+# 输出: 包含模型请求的原始增量消息
 ```
 
 ## 📥 输入格式详解
@@ -441,6 +466,40 @@ codebuddy -c
 
 # 恢复特定会话 (交互式选择)
 codebuddy -r
+
+# 恢复并分叉会话 (创建新会话ID)
+codebuddy -r session-abc123 --fork-session
+
+# 流式模式下重放用户消息
+codebuddy -r --replay-user-messages --input-format stream-json --output-format stream-json
+```
+
+### 配置和提示词
+```bash
+# 使用自定义系统提示词
+codebuddy --system-prompt "你是一个专业的代码审查专家" -p "审查代码"
+
+# 从文件加载系统提示词
+codebuddy --system-prompt-file ./custom-prompt.txt -p "分析项目"
+
+# 追加提示词内容
+codebuddy --append-system-prompt "请使用中文回答" -p "解释这段代码"
+
+# 定义自定义代理
+codebuddy --agents '{"reviewer": {"description": "代码审查专家", "prompt": "你是一个代码审查专家,专注于发现潜在问题"}}' -p "审查代码"
+
+# 从JSON文件加载配置
+codebuddy --settings ./my-settings.json -p "执行任务"
+
+# 传入JSON字符串配置
+codebuddy --settings '{"theme": "dark", "verbose": true}' -p "执行任务"
+
+# 只加载用户级配置
+codebuddy --setting-sources user -p "执行任务"
+
+# 加载用户和项目级配置(忽略本地配置)
+codebuddy --setting-sources user,project -p "执行任务"
+```
 ```
 
 ### MCP 工作流
@@ -477,6 +536,9 @@ codebuddy --max-turns 30 -p "快速分析" --dangerously-skip-permissions
 # 流式输出获得即时反馈
 codebuddy -p "生成大量代码" --output-format stream-json
 
+# 获取原始 SSE 增量消息（用于调试或精细控制）
+codebuddy -p "生成代码" --output-format stream-json --include-partial-messages
+
 # JSON格式便于程序处理
 codebuddy -p "分析数据" --output-format json | jq '.response'
 ```
@@ -488,10 +550,10 @@ codebuddy -p "分析数据" --output-format json | jq '.response'
 # 启用调试模式
 codebuddy --debug -p "测试查询"
 
-# 详细输出
+# 启用详细日志输出（debug级别）
 codebuddy --verbose -p "需要详细信息的查询"
 
-# 组合调试选项
+# 组合调试选项（完整调试信息）
 codebuddy --debug --verbose -p "完整调试信息"
 ```
 
