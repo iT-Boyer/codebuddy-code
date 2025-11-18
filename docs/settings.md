@@ -90,7 +90,30 @@ CodeBuddy Code 使用分层配置系统,设置按以下优先级合并(后者覆
   "env": {
     "NODE_ENV": "development",
     "API_URL": "https://api.example.com",
-    "DEBUG": "codebuddy:*"
+    "DEBUG": "codebuddy:*",
+    "BASH_DEFAULT_TIMEOUT_MS": "120000",
+    "BASH_MAX_TIMEOUT_MS": "600000",
+    "BASH_MAX_OUTPUT_LENGTH": "50000"
+  }
+}
+```
+
+#### Bash 工具环境变量
+
+以下环境变量用于配置 Bash 工具的行为：
+
+| 环境变量 | 类型 | 默认值 | 描述 |
+|---------|------|--------|------|
+| `BASH_DEFAULT_TIMEOUT_MS` | number | 120000 | Bash 命令默认超时时间（毫秒） |
+| `BASH_MAX_TIMEOUT_MS` | number | 600000 | Bash 命令最大允许超时时间（毫秒） |
+| `BASH_MAX_OUTPUT_LENGTH` | number | 50000 | Bash 命令输出的最大长度（字符数） |
+
+**示例**：
+```json
+{
+  "env": {
+    "BASH_DEFAULT_TIMEOUT_MS": "180000",
+    "BASH_MAX_TIMEOUT_MS": "900000"
   }
 }
 ```
