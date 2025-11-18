@@ -381,7 +381,7 @@ CODEBUDDY_API_KEY="your-api-key" \
 codebuddy
 ```
 
-> **获取 API KEY**: 中国版用户可以访问 https://copilot.tencent.com/usercenter/ 获取 API KEY。
+> **获取 API KEY**: 中国版用户可以访问 https://copilot.tencent.com/profile/ 获取 API KEY。
 
 #### iOA 账号使用 API KEY
 
@@ -406,7 +406,7 @@ CODEBUDDY_API_KEY="your-api-key" \
 codebuddy
 ```
 
-> **获取 API KEY**: iOA 账号用户可以访问 https://tencent.sso.copilot.tencent.com/usercenter/access-keys 获取 API KEY。
+> **获取 API KEY**: iOA 账号用户可以访问 https://tencent.sso.copilot.tencent.com/profile/access-keys 获取 API KEY。
 > 
 > **注意**: 请妥善保管您的 API KEY,不要在代码仓库或公开场所泄露。
 
