@@ -526,6 +526,7 @@ local-plugins/
 
 ## 相关文档
 
+- **[插件参考文档](plugins-reference.md)** - 插件开发完整技术规范
 - **[Slash Commands](slash-commands.md)** - 了解命令系统
 - **[Skills](skills.md)** - 学习技能系统
 - **[Hooks](hooks.md)** - 掌握 Hooks 机制
