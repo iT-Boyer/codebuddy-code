@@ -38,6 +38,18 @@ MCP 服务器可以提供 Prompts(提示模板),这些 Prompts 会自动转换�
 
 项目作用域的 MCP 服务器在首次连接时需要用户审批，以确保安全性。系统会显示服务器详细信息，用户可以选择批准或拒绝连接。
 
+#### 非交互模式（-p/--print）下的审批
+
+在非交互模式（如使用 `-p/--print` 参数）下，由于无法通过 UI 进行审批，需要通过 `--settings` 参数预先配置允许的 MCP 服务器：
+
+```bash
+# 方式 1: 允许所有项目 MCP 服务器
+codebuddy --settings '{"enableAllProjectMcpServers": true}' -p "your prompt"
+
+# 方式 2: 允许特定的 MCP 服务器
+codebuddy --settings '{"enabledMcpjsonServers": ["server-name-1", "server-name-2"]}' -p "your prompt"
+```
+
 ### 工具权限管理
 
 MCP 工具支持完整的权限管理系统，可以精确控制哪些工具可以被使用：
