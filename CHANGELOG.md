@@ -8,7 +8,17 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ### 🎉 新功能
 
+- **会话分支功能**: 新增 `--fork-session` 参数,支持在恢复会话时创建新的会话ID而不是重用原会话ID,便于会话分支管理
+- **用户消息回放**: 新增 `--replay-user-messages` 参数,在流式JSON模式下将用户消息回显到stdout用于确认
+- **自定义代理支持**: 新增 `--agents` 参数,支持通过JSON对象定义自定义代理配置
+- **系统提示词管理**: 新增 `--system-prompt` 和 `--append-system-prompt` 参数,支持覆盖或追加系统提示词内容
+- **设置来源控制**: 新增 `--setting-sources` 参数,支持指定加载哪些来源的设置(user/project/local)
+- **自定义设置加载**: 新增 `--settings` 参数,支持从文件或JSON字符串加载额外的设置配置
+
 ### 🔧 功能改进
+
+- **详细输出模式**: 新增 `--verbose` 参数,支持覆盖配置文件中的verbose设置
+- **部分消息输出**: 新增 `--include-partial-messages` 参数,在流式JSON输出模式下支持输出模型请求的原始SSE增量消息
 
 ### 🐛 Bug修复
 
