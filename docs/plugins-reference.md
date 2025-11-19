@@ -12,10 +12,10 @@ CodeBuddy 插件系统允许通过标准化的插件机制扩展 AI 助手的功
 
 ### 1. Commands (命令)
 
-**位置**: 插件根目录的 `commands/` 目录  
+**位置**: 插件根目录的 `commands/` 目录
 **格式**: 带有 frontmatter 的 Markdown 文件
 
-**功能**: 
+**功能**:
 - 添加自定义斜杠命令
 - 与 CodeBuddy 命令系统无缝集成
 
@@ -38,7 +38,7 @@ model: 使用的模型ID或名称
 
 ### 2. Agents (代理)
 
-**位置**: 插件根目录的 `agents/` 目录  
+**位置**: 插件根目录的 `agents/` 目录
 **格式**: 带有 frontmatter 的 Markdown 文件
 
 **Frontmatter 配置**:
@@ -61,7 +61,7 @@ color: #FF5733(代理显示颜色，可选)
 
 ### 3. Skills (技能)
 
-**位置**: 插件根目录的 `skills/` 目录  
+**位置**: 插件根目录的 `skills/` 目录
 **格式**: 每个技能一个子目录，包含 `SKILL.md` 文件
 
 **目录结构**:
@@ -92,7 +92,7 @@ allowed-tools: Read,Write,Bash(允许使用的工具列表)
 
 ### 4. Hooks (钩子)
 
-**位置**: 插件根目录的 `hooks/hooks.json`，或在 `plugin.json` 中通过 PluginInfo 扩展字段配置  
+**位置**: 插件根目录的 `hooks/hooks.json`，或在 `plugin.json` 中通过 PluginInfo 扩展字段配置
 **格式**: JSON 配置，包含事件匹配器和操作
 
 **配置示例**:
@@ -133,7 +133,7 @@ allowed-tools: Read,Write,Bash(允许使用的工具列表)
 
 ### 5. MCP Servers (MCP 服务器)
 
-**位置**: 
+**位置**:
 - 插件根目录的 `.mcp.json` 配置文件
 - 或在 `plugin.json` 中通过 PluginInfo 扩展字段配置
 
@@ -215,22 +215,22 @@ allowed-tools: Read,Write,Bash(允许使用的工具列表)
 | 字段 | 类型 | 描述 | 示例 |
 |------|------|------|------|
 | version | string | 语义化版本 | "2.1.0" |
-| author | object | 作者信息 | {"name": "开发团队", "email": "[email protected]"} |
+| author | object | 作者信息 | `{"name": "开发团队", "email": "[email protected]"}` |
 | homepage | string | 文档 URL | "https://docs.example.com" |
 | repository | string | 源代码 URL | "https://github.com/user/plugin" |
 | license | string | 许可证标识符 | "MIT", "Apache-2.0" |
-| keywords | array | 发现标签 | ["deployment", "ci-cd"] |
+| keywords | array | 发现标签 | `["deployment", "ci-cd"]` |
 | category | string | 插件分类 | "开发工具" |
-| features | array | 功能列表 | ["自动部署", "日志分析"] |
+| features | array | 功能列表 | `["自动部署", "日志分析"]` |
 
 ### 组件路径字段（PluginManifest）
 
 | 字段 | 类型 | 描述 | 示例 |
 |------|------|------|------|
-| commands | string / string[] | 额外的命令文件路径数组 | ["./custom/cmd.md"] |
+| commands | string / string[] | 额外的命令文件路径数组 | `["./custom/cmd.md"]` |
 | agents | string / string[] | 额外 Agent 文件目录路径 | "./custom/agents/" |
 | hooks | string / object | 额外 Hook 文件或配置 | "./custom/hooks.json" |
-| mcpServers | string / Record<string,MCPServerConfig> | MCP服务器配置文件路径或配置对象 | 见下方 MCPServerConfig |
+| mcpServers | string / `Record<string,MCPServerConfig>` | MCP服务器配置文件路径或配置对象 | 见下方 MCPServerConfig |
 
 ### MCPServerConfig 结构
 
@@ -251,11 +251,11 @@ allowed-tools: Read,Write,Bash(允许使用的工具列表)
 
 | 字段 | 类型 | 描述 | 示例 |
 |------|------|------|------|
-| agents | string[] | Agent 文件或目录路径 | ["./custom/agents/"] |
-| commands | string[] | Command 文件或目录路径 | ["./custom/commands/"] |
-| skills | string[] | Skill 文件或目录路径 | ["./custom/skills/"] |
-| hooks | Record&lt;string, any&gt; \| string | Hook 配置对象或文件路径 | "./hooks/custom.json" |
-| mcpServers | Record&lt;string, McpConfig&gt; \| string | MCP 配置对象或文件路径 | "./mcp-config.json" |
+| agents | string[] | Agent 文件或目录路径 | `["./custom/agents/"]` |
+| commands | string[] | Command 文件或目录路径 | `["./custom/commands/"]` |
+| skills | string[] | Skill 文件或目录路径 | `["./custom/skills/"]` |
+| hooks | `Record<string, any>` \| string | Hook 配置对象或文件路径 | "./hooks/custom.json" |
+| mcpServers | `Record<string, McpConfig>` \| string | MCP 配置对象或文件路径 | "./mcp-config.json" |
 
 **说明**:
 - 这些扩展字段用于 marketplace.json 中配置插件的加载方式
@@ -332,7 +332,7 @@ enterprise-plugin/
 └── README.md               # 插件说明
 ```
 
-**重要**: 
+**重要**:
 - `.codebuddy-plugin/` 或 `.claude-plugin/` 目录包含 `plugin.json` 文件
 - 所有其他目录（`commands/`、`agents/`、`skills/`、`hooks/`）必须位于插件根目录
 - 系统优先识别 `.codebuddy-plugin/`，同时兼容 `.claude-plugin/`
@@ -405,7 +405,7 @@ enterprise-plugin/
 |------|------|------|------|
 | description | string | 市场描述 | "企业内部插件集合" |
 | version | string | 市场版本 | "1.0.0" |
-| owner | object | 所有者信息 | {"name": "团队", "email": "..."} |
+| owner | object | 所有者信息 | `{"name": "团队", "email": "..."}` |
 
 ### 插件条目 (MarketplacePluginEntry)
 
@@ -477,7 +477,7 @@ CodeBuddy 支持四种市场类型：
 
 ### 加载流程
 
-1. **市场安装**: 
+1. **市场安装**:
    - 从配置的源安装市场
    - 读取 `marketplace.json` 获取插件列表
 
@@ -505,7 +505,7 @@ CodeBuddy 支持四种市场类型：
 ```json
 {
   "commands": ["./custom/deploy.md"],
-  // 实际加载: 
+  // 实际加载:
   // - ./custom/deploy.md (配置路径)
   // - commands/ 目录中的所有 .md 文件 (默认扫描)
 }

@@ -19,10 +19,33 @@ npm --version
 
 ## ⚡ 极速安装
 
-### 全局安装（推荐）
+### npm 全局安装
+
 ```bash
 npm install -g @tencent-ai/codebuddy-code
 ```
+
+### 原生安装器（Beta）
+
+> ⚠️ **Beta 功能**：原生安装器目前处于 Beta 阶段。我们推荐您尝试使用，以获得更快速、独立的安装体验。
+
+原生安装器提供独立的 CodeBuddy 安装，无需 Node.js 环境。
+
+**下载并安装：**
+
+```bash
+# macOS/Linux
+curl -fsSL https://copilot.tencent.com/cli/install.sh | bash
+```
+
+```powershell
+# Windows
+irm https://copilot.tencent.com/cli/install.ps1 | iex
+```
+
+**优势：**
+- ✅ 无需 Node.js 依赖
+- ✅ 安装和启动速度更快
 
 ### 验证安装
 ```bash
@@ -47,7 +70,7 @@ codebuddy
 💡 输入 /help 查看可用命令
 📝 开始对话，让 AI 成为您的编程伙伴
 
-> 
+>
 ```
 
 ### 3. 尝试第一个对话
