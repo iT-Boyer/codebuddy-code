@@ -1,0 +1,371 @@
+# CodeBuddy Code 文档地图
+
+这是 CodeBuddy Code 所有文档页面及其标题的综合地图,便于 LLM 和用户快速导航。
+
+> **注意:** 本文件由自动化流程生成。请勿手动编辑。
+> 最后更新时间: 2025-11-20
+
+## 文档结构
+
+本地图采用层级结构:
+
+* **##** 标记文档组(例如 '快速开始')
+* **###** 标记独立的文档页面
+* **嵌套列表** 显示每个页面内的标题结构
+* 每个页面标题链接到完整文档
+
+## 快速开始
+
+### [概述](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/README.md)
+
+* 为什么选择 CodeBuddy Code
+  * 用自然语言驱动整个开发运维生命周期
+  * 终端原生,无缝集成
+  * 开箱即用的强大能力
+  * Unix 哲学的 AI 集成
+* 快速体验
+  * 环境要求
+  * 一键安装
+  * 开始使用
+* 下一步操作
+  * 深入了解
+  * 配置和扩展
+  * 高级用法
+  * 获取帮助
+* 反馈和支持
+
+### [快速入门](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/quickstart.md)
+
+* 开始之前
+  * 系统要求
+  * 验证环境
+* 极速安装
+  * npm 全局安装
+  * 原生安装器(Beta)
+  * 验证安装
+* 首次体验
+  * 1. 进入项目目录
+  * 2. 启动交互模式
+  * 3. 尝试第一个对话
+* 核心使用模式
+  * 交互式对话模式
+  * 单次命令模式
+  * 项目级操作
+  * 快捷键
+* 进阶学习
+* 获取帮助
+
+### [安装指南](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/installation.md)
+
+* 目录
+* 安装方式
+  * 使用包管理器安装
+    * npm
+    * pnpm
+    * yarn
+    * bun
+    * 验证安装
+  * 使用原生二进制安装(Beta)
+    * 特性说明
+    * 支持平台
+    * 从 npm 版本迁移
+    * 全新安装
+    * 验证安装
+* 更新
+  * 自动更新
+  * 手动更新
+* 故障排查
+  * 命令不可用
+  * 网络问题
+* 卸载
+  * npm 版本卸载
+  * 原生二进制版本卸载
+  * 清理配置文件(可选)
+
+### [常见工作流](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/common-workflows.md)
+
+* 图片分析功能
+  * 支持的图片类型
+  * 使用方式
+    * 1. 拖拽上传
+    * 2. 文件路径引用
+    * 3. 剪贴板粘贴
+  * 实用场景
+    * UI 实现
+    * 错误诊断
+    * 架构分析
+
+## 构建与扩展
+
+### [子代理](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/sub-agents.md)
+
+* 架构概述
+  * 核心组件
+  * 工具集成
+* 放置位置
+* 文件命名与识别
+* Frontmatter 元数据
+  * 字段说明
+  * 可用工具列表
+
+### [插件系统](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/plugins.md)
+
+* 核心概念
+  * 什么是插件?
+  * 什么是插件市场?
+* 快速开始
+  * 方式一: 团队配置自动安装(推荐)
+    * 配置示例
+    * 配置说明
+    * 自动安装流程
+    * 优势
+
+### [Skills 技能系统](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/skills.md)
+
+* 什么是 Skills
+* Skills vs Slash Commands
+* 创建 Skills
+  * 目录结构
+  * SKILL.md 格式
+  * Frontmatter 字段
+
+### [插件市场](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/plugin-marketplaces.md)
+
+* 核心功能
+* 使用插件市场
+  * 前置要求
+  * 添加插件市场
+    * 1. 添加 GitHub 市场
+    * 2. 添加 Git 仓库市场
+    * 3. 添加本地市场(用于开发)
+    * 4. 添加 HTTP 市场
+  * 从市场安装插件
+  * 验证市场安装
+* 团队配置
+  * 自动安装团队市场
+
+### [Hooks 钩子系统](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/hooks-guide.md)
+
+* 目录
+* Hook 事件概述
+* 快速开始
+  * 前置条件
+  * 步骤 1: 打开 hooks 配置
+  * 步骤 2: 添加匹配器
+  * 步骤 3: 添加 hook
+  * 步骤 4: 保存配置
+
+### [MCP 集成](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/mcp.md)
+
+* 概述
+* 核心概念
+  * MCP 服务器
+  * MCP Prompts 集成
+  * 传输类型
+  * 配置作用域
+  * 安全审批机制
+  * 工具权限管理
+
+### [Sandbox 沙箱](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/sandbox.md)
+
+* 什么是 Sandbox?
+* 快速开始
+  * Seatbelt Sandbox (macOS)
+  * Container Sandbox (容器)
+  * E2B Sandbox (云端)
+  * Teleport 模式 (远程连接)
+
+### [HTTP API](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/http-api.md)
+
+* 启动 HTTP 服务
+* API 基础信息
+* API 端点列表
+  * 1. Agent 接口
+
+### [故障排查](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/troubleshooting.md)
+
+* 安装与系统要求
+  * Node.js 版本要求
+  * Windows 平台特殊要求
+    * Git Bash 依赖
+    * 自动检测逻辑
+    * 自定义 Git Bash 路径
+  * 搜索工具问题
+    * Ripgrep (rg) 未找到
+    * 搜索性能优化
+  * Windows 安装常见问题
+
+## 配置
+
+### [设置配置](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/settings.md)
+
+* 配置层次结构
+  * 配置合并策略
+  * 配置文件位置
+  * 配置作用域说明
+* 配置选项参考
+  * 完整配置示例
+  * 配置选项详细说明
+  * 环境变量配置
+  * 权限系统
+    * 权限配置选项
+    * 权限规则语法
+    * 权限模式
+    * 动态权限模式管理
+  * 状态行配置
+  * MCP 服务器管理
+  * 插件系统配置
+* 环境变量
+  * 认证相关
+  * 运行环境
+  * 代理配置
+  * 使用示例
+* 配置管理命令
+  * 基本语法
+  * 可用命令
+  * 选项
+  * 使用示例
+  * 支持的配置键
+  * 完整示例
+* 常见配置场景
+  * 团队协作配置
+  * 安全配置
+  * 开发环境配置
+* 下一步
+
+### [模型配置](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/models.md)
+
+* 概述
+* 配置文件位置
+  * 用户级配置
+  * 项目级配置
+* 配置优先级
+* 配置结构
+* 配置字段说明
+  * models
+  * availableModels
+* 使用场景
+  * 1. 添加自定义模型
+  * 2. 覆盖内置模型配置
+  * 3. 限制可用模型列表
+  * 4. 项目特定配置
+* 热重载
+* 标签系统
+* 合并策略
+* 示例配置
+  * API 端点 URL 格式说明
+  * OpenRouter 平台配置示例
+  * DeepSeek 平台配置示例
+  * 完整示例
+* 故障排查
+  * 配置未生效
+  * 模型未在列表中显示
+  * 热重载未触发
+
+### [Memory 记忆系统](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/memory.md)
+
+* 记忆范围
+* @import 引用
+* 如何添加记忆
+  * 方法一: 使用 `/memory` 斜杠命令
+  * 方法二: 直接编辑记忆文件
+* 会话中的使用
+* 文件格式
+* 最佳实践
+
+### [IDE 集成](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/ide-integrations.md)
+
+## 参考
+
+### [CLI 参考](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/cli-reference.md)
+
+* 基本语法
+* 全局选项
+  * 基础选项
+  * 输入输出格式
+  * 会话管理
+  * 配置和提示词
+  * AI 模型选项
+  * 安全和权限
+  * 网络和请求
+
+### [斜杠命令](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/slash-commands.md)
+
+* 内置斜杠命令 (Built-in Slash Commands)
+* 自定义斜杠命令 (Custom Slash Commands)
+  * 创建自定义命令
+  * Frontmatter 与元数据
+
+### [Hook 参考](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/hooks.md)
+
+* 目录
+* 功能概览
+* 配置
+* 结构
+* 项目特定的 Hook 脚本
+* 插件 Hooks
+* 基于提示词的 Hooks
+* Hook 事件
+* Hook 输入
+* Hook 输出
+* 使用 MCP 工具
+* 安全注意事项
+* Hook 执行详情
+* 调试
+
+### [插件参考文档](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/plugins-reference.md)
+
+* 概述
+* 一、插件组件参考
+  * 1. Commands (命令)
+  * 2. Agents (代理)
+  * 3. Skills (技能)
+
+## 发布说明
+
+### [版本历史](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/release-notes/README.md)
+
+* 关于 Release Notes
+* 版本历史
+
+### [v2.6.1](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/release-notes/v2.6.1.md)
+
+* 改进优化
+* 问题修复
+
+### [v2.6.0](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/release-notes/v2.6.0.md)
+
+* 新功能
+
+### [v2.5.0](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/release-notes/v2.5.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.4.0](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/release-notes/v2.4.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.3.1](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/release-notes/v2.3.1.md)
+
+* 改进优化
+* 问题修复
+
+---
+
+## 文档统计
+
+* **总计文档页面**: 27
+* **文档分类**: 4 个主要类别
+  * 快速开始 (4 个页面)
+  * 构建与扩展 (9 个页面)
+  * 配置 (4 个页面)
+  * 参考 (4 个页面)
+  * 发布说明 (6 个页面)
+
+---
+
+*本文档地图帮助 AI 和开发者快速定位和访问 CodeBuddy Code 的所有文档资源。*
