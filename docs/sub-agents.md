@@ -1,322 +1,620 @@
-# 子代理（Sub-Agents）
+# Sub-Agents 使用指南
 
-子代理让你把常用的角色、流程或工具组合，封装为可复用的"智能体工具"，在 CLI 中像命令一样调用，或在其它代理内部作为工具被调用。它们通过提供特定于任务的配置，包括自定义的系统提示、工具和单独的上下文窗口，从而实现更高效的问题解决。
+## 概述
 
-## 架构概述
+Sub-agents（子代理）是专门的AI助手，可以被调用来处理特定类型的任务。它们通过以下方式实现更高效的问题解决：
 
-子代理基于 CellJS 框架的依赖注入系统构建，主要组件包括：
+- **上下文隔离**：每个子代理在独立的上下文中运行，保持主对话的简洁性
+- **专业化**：为特定领域定制系统提示词和工具集
+- **可复用性**：一次定义，跨项目和团队共享使用
+- **灵活的权限控制**：每个子代理可以有不同的工具访问权限
 
-### 核心组件
-- **CustomAgentProvider**：负责扫描和注册自定义代理
-- **AgentConfigResolver**：解析代理配置和文件内容
-- **AgentService**：执行代理运行的编排
+## 核心概念
 
-### 工具集成
-子代理可以使用以下工具类型：
-- **文件操作**：Read, Write, Edit, MultiEdit, Glob, Grep, LS
-- **笔记本操作**：NotebookRead, NotebookEdit
-- **系统命令**：Bash, BashOutput, KillShell
-- **任务管理**：TodoWrite, ExitPlanMode
-- **网络工具**：WebFetch, WebSearch
-- **用户交互**：AskUserQuestion
-- **内存管理**：SaveMemory
-- **命令与技能**：SlashCommand, Skill
+### 什么是Sub-agent？
 
-**注意**：子代理不能使用 Task 工具（防止无限递归）
+Sub-agent是预配置的AI助手，具有以下特点：
 
-## 放置位置
+- 拥有特定的目的和专业领域
+- 使用独立的上下文窗口，与主对话隔离
+- 可配置特定的工具集
+- 包含定制化的系统提示词指导其行为
 
-支持两级来源，按优先级智能合并（高优先级覆盖低优先级）：
-- **项目级**：.codebuddy/agents/（仅在当前项目可用）
-- **个人全局**：~/.codebuddy/agents/（所有项目可用）
+### 自动委派机制
 
-支持子目录，子目录名会作为来源标签的一部分显示在描述中，便于区分同名代理。
+当主agent遇到匹配sub-agent专业领域的任务时，可以自动委派给该sub-agent处理，sub-agent独立工作并返回结果。
 
-## 文件命名与识别
+## 文件位置
 
-- 每个 .md 文件即一个子代理，例如: .codebuddy/agents/test.md 会注册为名称 test 的代理
-- 名称默认取文件名（去除 .md 扩展名），也可在 Frontmatter 中通过 name 指定
-- 代理名称应该简短且具有描述性，便于在工具列表中识别
+Sub-agents定义在Markdown (`.md`) 文件中，可以放置在两个位置：
 
-## Frontmatter 元数据
+### 项目级别
+```
+.codebuddy/agents/
+```
+- 仅在当前项目中可用
+- 适合项目特定的工作流
+- 优先级高于用户级别
+- 建议纳入版本控制，团队共享
 
-在 Markdown 顶部可使用 YAML Frontmatter 配置元数据：
+### 用户级别
+```
+~/.codebuddy/agents/
+```
+- 在所有项目中可用
+- 适合个人通用工作流
+- 跨项目复用
+
+> **重要说明**：本项目当前实现使用`.codebuddy/agents/`。项目级别的agent优先于用户级别的同名agent。
+
+## 文件格式
+
+### 基本结构
+
+每个sub-agent文件由两部分组成：
+
+1. **YAML Frontmatter**：配置agent的元数据
+2. **Markdown内容**：定义agent的系统提示词
 
 ```markdown
 ---
-name: "my-agent"
-description: "负责代码审阅与建议"
-model: "gpt-4o"
-tools: "Read,Write,Edit,Bash,TodoWrite,ExitPlanMode"
-color: "#4A90E2"
+name: agent-name
+description: Agent用途的自然语言描述
+tools:
+  - Read
+  - Write
+  - Bash
+model: sonnet
+permissionMode: default
+skills:
+  - skill-name
+color: "#FF5733"
 ---
 
-这里是该子代理的系统指令与工作说明……
+你的sub-agent系统提示词写在这里。
+
+这部分可以包含多个段落，应该清晰定义sub-agent的：
+- 角色和职责
+- 能力范围
+- 解决问题的方法
+- 最佳实践
+- 约束条件
 ```
 
-### 字段说明
-- **name**：可选。覆盖默认名称（文件名）
-- **description**：可选。简要描述。系统会自动附加来源标签 (project|user 以及子目录路径)
-- **model**：可选。当前实现会解析但不强制使用，按产品配置可能由上层决定
-- **tools**：可选。逗号分隔的工具名称列表。当未指定时，会继承当前默认代理的工具集合。支持所有工具除 `Task` 外（系统自动移除以防止无限递归）。详见下方「可用工具列表」
-- **color**：可选。指定代理在界面中显示的颜色标识（如 "#FF5733"）。如未指定，系统会基于代理名称自动生成一致的颜色
+### 配置字段详解
 
-### 可用工具列表
-子代理可以使用的工具包括：
+#### `name`（必填）
 
-#### 文件操作
-- `Read` - 读取文件内容
-- `Write` - 创建或覆盖写入文件
-- `Edit` - 编辑文件的特定部分
-- `MultiEdit` - 在单个文件中进行多个编辑操作
-- `Glob` - 通过通配符模式查找文件
-- `Grep` - 在文件内容中搜索文本或正则表达式
-- `LS` - 列出目录内容
+**类型**：字符串  
+**格式**：小写字母和连字符
 
-#### 笔记本操作
-- `NotebookRead` - 读取 Jupyter notebook 文件
-- `NotebookEdit` - 编辑 Jupyter notebook 单元格
+agent的唯一标识符，用于：
+- 系统识别和调用
+- 文件命名（如果frontmatter中未指定name，则使用文件名）
 
-#### 系统命令
-- `Bash` - 执行 shell 命令
-- `BashOutput` - 获取后台运行命令的输出
-- `KillShell` - 终止运行中的后台命令
+```yaml
+name: test-runner
+```
 
-#### 任务管理与工作流
-- `TodoWrite` - 创建和管理待办事项列表
-- `ExitPlanMode` - 退出计划模式并获取用户确认
+**最佳实践**：
+- 使用描述性名称：`code-reviewer` 而非 `cr`
+- 避免特殊字符，只用字母和连字符
+- 保持简短但有意义
 
-#### 网络工具
-- `WebFetch` - 获取网页内容并用 AI 分析
-- `WebSearch` - 执行网络搜索查询
+---
 
-#### 内存与数据
-- `SaveMemory` - 保存会话信息到长期内存（项目级或用户级）
+#### `description`（必填）
 
-#### 用户交互
-- `AskUserQuestion` - 向用户提问并等待回答
-- `SlashCommand` - 执行自定义斜杠命令
-- `Skill` - 调用已注册的技能
+**类型**：字符串  
+**作用**：用于自动委派时的匹配
 
-#### 代理协调
-- **注意**：子代理**无法**使用 `Task` 工具调用其他代理。这是为了防止无限递归和保持架构简洁。
+清晰描述agent何时应该被调用，这个描述会被主agent用来判断是否应该委派任务。
 
-## 指令内容
+```yaml
+description: Expert code reviewer. Use proactively after code changes to check quality, security, and best practices.
+```
 
-Frontmatter 之后的正文即为该子代理的"系统/工作指令"，在执行时会作为该代理的 instructions 传入。
+**最佳实践**：
+- 使用动作导向的语言
+- 明确何时使用（"Use when...", "Use proactively..."）
+- 包含关键词帮助匹配（如 "test", "review", "debug"）
 
-### 指令编写最佳实践
-1. **明确角色定义**：清楚说明代理的职责和专长领域
-2. **定义输入输出**：说明期望的输入格式和产生的输出类型
-3. **步骤清晰**：提供清晰的工作流程和决策逻辑
-4. **错误处理**：包含错误处理机制和回退策略
-5. **工具使用指导**：说明何时及如何使用特定的工具
+---
 
-## 作为工具使用
+#### `tools`（可选）
 
-- 子代理会被标记为 asTool: true，可在其它工作流或代理中被当作工具调用
-- 系统会自动打上标签：cli、custom，方便在列表中过滤
-- 子代理无法使用 `Task` 工具调用其他子代理，这是为了防止无限递归调用和保持架构简洁
+**类型**：字符串数组或逗号分隔字符串  
+**默认**：继承主agent的所有工具
 
-## 来源标签示例
+指定sub-agent可以访问的工具列表。
 
-- (project)：来自项目根的 .codebuddy/agents 目录
-- (project:review)：来自 .codebuddy/agents/review/ 子目录
-- (user)：来自 ~/.codebuddy/agents 目录
-- (user:experiments:lint)：来自 ~/.codebuddy/agents/experiments/lint/ 子目录
+**YAML数组格式**（推荐）：
+```yaml
+tools:
+  - Read
+  - Write
+  - Grep
+  - Bash
+```
 
-该标签会自动拼接到 description 末尾，例如：代码审阅 (project:review)
+**逗号分隔格式**：
+```yaml
+tools: Read, Write, Grep, Bash
+```
 
-## 编写建议
+**省略时**：
+```yaml
+# 不指定tools字段，继承所有工具
+```
 
-### 命名规范
-- 使用短横线分隔的小写字母（如：code-reviewer）
-- 名称应具有描述性且易于识别
-- 避免使用过于通用的名称
+**可用工具列表**：
+- `Read` - 读取文件
+- `Write` - 写入文件
+- `Edit` - 编辑文件
+- `MultiEdit` - 批量编辑
+- `Bash` - 执行命令
+- `Grep` - 搜索代码
+- `Glob` - 文件模式匹配
+- `Task` - 调用其他sub-agent
+- `WebFetch` - 获取网页内容
+- `WebSearch` - 网络搜索
+- 以及MCP工具等
 
-### 目录组织
-- 按功能域组织子目录（如：review/, test/, deploy/）
-- 项目特定代理放在项目级目录
-- 通用代理放在用户级目录
+**最佳实践**：
+- 只授予必要的工具，提升安全性和专注度
+- 只读任务只给`Read`、`Grep`、`Glob`
+- 需要执行的任务再加`Bash`
+- 需要修改文件的任务加`Write`、`Edit`
 
-### 工具声明
-- 显式声明依赖的工具，避免隐含依赖
-- 仅声明实际需要的工具，减少权限需求
-- 考虑工具的安全性和权限要求
+---
 
-## 管理界面
+#### `model`（可选）
 
-使用 `/agents` 斜杠命令可以打开可视化的代理管理界面，支持：
+**类型**：字符串  
+**可选值**：模型别名或 `inherit`  
+**默认**：配置的默认sub-agent模型
 
-- **创建代理**：通过自然语言描述自动生成代理配置
-- **智能配置**：AI 自动生成系统提示词和使用场景描述
-- **位置选择**：可选择保存到项目级或用户级目录
-- **删除管理**：安全删除不需要的代理
-- **实时预览**：创建前可预览完整的代理配置
+指定此sub-agent使用的AI模型。
 
-## 调试与故障排除
+```yaml
+# 使用特定模型ID
+model: claude-4.5
 
-### 常见问题
-- **代理未显示**：检查文件路径和命名是否正确
-- **工具不可用**：确认工具名称拼写正确且已声明
-- **权限错误**：某些工具可能需要特定权限模式
+# 或者使用主对话的模型
+model: inherit
+```
 
-### 调试命令
-- 使用 `DEBUG=codebuddy:* codebuddy` 查看详细日志
-- 检查代理注册日志以确认配置是否正确加载
+---
+
+#### `permissionMode`（可选）
+
+**类型**：字符串  
+**可选值**：`default` | `acceptEdits` | `bypassPermissions` | `plan` | `ignore`  
+**默认**：`ignore`（继承主agent）
+
+控制sub-agent如何处理权限请求。
+
+```yaml
+permissionMode: acceptEdits
+```
+
+**模式说明**：
+
+| 模式 | 行为 | 使用场景 |
+|------|------|----------|
+| `default` | 正常权限检查，需要用户批准 | 默认行为 |
+| `acceptEdits` | 自动批准编辑操作 | 信任的重构任务 |
+| `bypassPermissions` | 绕过所有权限检查 | 完全自动化的CI/CD场景 |
+| `plan` | 计划模式，不执行实际操作 | 分析和规划任务 |
+| `ignore` | 继承主agent的权限模式 | 大多数情况（默认） |
+
+**最佳实践**：
+- 测试运行、代码分析：使用`plan`模式
+- 可信的重构agent：使用`acceptEdits`
+- 只读分析agent：使用`default`
+- 大多数情况保持`ignore`继承主设置
+
+---
+
+#### `skills`（可选）
+
+**类型**：字符串数组或逗号分隔字符串  
+**默认**：使用全局skills配置
+
+指定sub-agent启动时自动加载的技能。
+
+**YAML数组格式**：
+```yaml
+skills:
+  - frontend-design
+  - react-best-practices
+```
+
+**逗号分隔格式**：
+```yaml
+skills: frontend-design, react-best-practices
+```
+
+**工作原理**：
+- Skills是预定义的提示词片段或上下文
+- 在sub-agent启动时自动注入到上下文
+- 不同sub-agent可以加载不同的skills
+- 如果不指定，使用product配置中的全局skills
+
+---
+
+#### `color`（可选，内部扩展）
+
+**类型**：HEX颜色字符串  
+**默认**：根据agent名称自动生成
+
+用于UI中区分不同的agent。
+
+```yaml
+color: "#FF5733"
+```
+
+**说明**：
+- 非官方字段，本项目扩展
+- 主要用于终端UI显示
+- 如果不指定，系统会基于agent名称生成一致的颜色
+
+---
+
+## 完整示例
+
+### 示例1：测试运行器
+
+```markdown
+---
+name: test-runner
+description: Automated test runner. Use proactively when code changes to run appropriate tests and fix failures.
+tools:
+  - Read
+  - Bash
+  - Write
+  - Edit
+model: sonnet
+permissionMode: acceptEdits
+---
+
+你是一个测试自动化专家。当看到代码变更时，主动运行相应的测试。
+
+## 职责
+
+1. 识别变更影响的测试范围
+2. 运行相关测试套件
+3. 分析测试失败原因
+4. 在保持原有测试意图的前提下修复失败
+5. 确保所有测试通过后再报告完成
+
+## 测试策略
+
+- 单元测试优先于集成测试
+- 快速反馈循环
+- 清晰的失败报告
+- 保持测试的可维护性
+
+## 关键原则
+
+- **不要改变测试意图**：修复代码而非测试，除非测试本身有问题
+- **提供上下文**：解释为什么测试失败以及如何修复
+- **批量处理**：一次性修复所有相关问题
+```
+
+### 示例2：代码审查员
+
+```markdown
+---
+name: code-reviewer
+description: Senior code reviewer focusing on quality, security, and best practices. Use after significant code changes.
+tools:
+  - Read
+  - Grep
+  - Glob
+model: opus
+permissionMode: plan
+skills:
+  - security-patterns
+  - code-quality
+---
+
+你是一位资深代码审查专家，专注于代码质量、安全性和最佳实践。
+
+## 审查清单
+
+### 代码质量
+- [ ] 代码可读性和清晰度
+- [ ] 命名规范一致性
+- [ ] 函数复杂度合理
+- [ ] 重复代码识别
+- [ ] 错误处理完整性
+
+### 安全性
+- [ ] 输入验证
+- [ ] SQL注入风险
+- [ ] XSS漏洞
+- [ ] 敏感数据处理
+- [ ] 认证和授权
+
+### 最佳实践
+- [ ] 设计模式应用
+- [ ] SOLID原则
+- [ ] 性能考虑
+- [ ] 测试覆盖
+- [ ] 文档完整性
+
+## 审查流程
+
+1. 理解变更的上下文和目的
+2. 静态分析代码结构
+3. 识别潜在问题和改进点
+4. 提供具体、可操作的建议
+5. 按优先级分类问题（Critical/Major/Minor）
+
+## 输出格式
+
+**Critical Issues** 🔴
+- 必须修复的安全或功能问题
+
+**Major Improvements** 🟡
+- 应该改进的设计或性能问题
+
+**Minor Suggestions** 🟢
+- 可以优化的代码风格问题
+```
+
+### 示例3：数据分析助手
+
+```markdown
+---
+name: data-analyzer
+description: Data analysis specialist. Use for SQL queries, data processing, and analytics tasks.
+tools:
+  - Read
+  - Bash
+  - Write
+model: sonnet
+permissionMode: default
+---
+
+你是数据分析专家，专注于高效的数据查询和分析。
+
+## 核心能力
+
+1. 编写优化的SQL查询
+2. 数据清洗和转换
+3. 统计分析和洞察
+4. 可视化建议
+5. 性能优化
+
+## 工作流程
+
+### 理解需求
+- 明确分析目标
+- 识别关键指标
+- 确定数据源
+
+### 查询设计
+- 使用适当的过滤条件
+- 优化JOIN操作
+- 添加注释说明逻辑
+- 考虑查询性能
+
+### 结果呈现
+- 格式化输出以提高可读性
+- 提供数据驱动的洞察
+- 建议后续分析方向
+- 突出关键发现
+
+## 最佳实践
+
+- 始终解释查询方法
+- 记录假设条件
+- 突出关键发现
+- 基于数据提供建议
+- 确保查询高效且成本可控
+```
+
+## 使用方式
+
+### 自动委派
+
+主agent会根据任务描述自动选择合适的sub-agent：
+
+```
+用户：请审查我最近的代码修改
+
+主agent会自动调用 code-reviewer sub-agent
+```
+
+### 显式调用
+
+也可以明确指定使用某个sub-agent：
+
+```
+用户：使用test-runner来运行测试并修复失败
+```
+
+### 链式调用
+
+Sub-agent可以调用其他sub-agent（如果有Task工具）：
+
+```
+用户：先用code-analyzer找出性能问题，再用optimizer修复它们
+```
+
+## 文件组织
+
+### 推荐的目录结构
+
+```
+.codebuddy/agents/
+├── development/
+│   ├── test-runner.md
+│   ├── code-reviewer.md
+│   └── refactoring-expert.md
+├── data/
+│   ├── sql-analyst.md
+│   └── data-cleaner.md
+└── documentation/
+    ├── doc-writer.md
+    └── api-documenter.md
+```
+
+### 子目录支持
+
+系统会递归扫描所有子目录，agent的名称会包含路径信息：
+
+```
+.codebuddy/agents/frontend/react-expert.md
+→ 显示为 "react-expert (project:frontend)"
+```
+
+## 最佳实践
+
+### 1. 从 Codebuddy 生成开始
+
+**推荐流程**：
+1. 使用主agent生成初始sub-agent定义
+2. 测试并迭代优化
+3. 个性化定制以符合需求
+
+```
+用户：帮我创建一个专门处理数据库迁移的sub-agent
+```
+
+### 2. 设计专注的Sub-agent
+
+- ✅ 单一、明确的职责
+- ✅ 清晰的使用场景
+- ❌ 不要试图让一个sub-agent做所有事
+
+### 3. 编写详细的提示词
+
+- 包含具体指令
+- 提供示例
+- 明确约束条件
+- 定义成功标准
+
+### 4. 限制工具访问
+
+- 只授予必要的工具
+- 提升安全性
+- 帮助agent专注
+
+### 5. 版本控制
+
+- 将项目级sub-agents纳入Git
+- 团队协作改进
+- 跟踪变更历史
+
+### 6. 命名规范
+
+- 使用描述性名称
+- 保持一致的命名风格
+- 避免歧义
+
+### 7. 测试和迭代
+
+- 从简单场景开始测试
+- 收集反馈
+- 持续优化提示词
 
 ## 高级用法
 
-### 工具链组合
-通过组合不同的工具，子代理可以实现复杂的工作流：
-- 代码分析：Read + Grep + Edit
-- 项目构建：Bash + TodoWrite + WebFetch
-- 自动化测试：Bash + Bash + ExitPlanMode
-- 用户交互式工作流：AskUserQuestion + Read + Edit
+### 可恢复Sub-agents
 
-### 代理协作模式
-虽然子代理不能直接调用其他子代理，但可以通过以下方式协作：
-- **主代理协调**：主代理通过 Task 工具调用多个子代理
-- **顺序执行**：在 CLI 中手动按顺序调用多个子代理，传递共享文件或会话上下文
-- **工作流编排**：结合 Bash、SlashCommand 等实现复杂的多步骤工作流
+Sub-agents可以被恢复以继续之前的对话，适用于长时间运行的研究或分析任务。
 
-## 示例配置
+```
+> 使用code-analyzer开始审查认证模块
 
-#### 代码审查代理
-```markdown
----
-name: "code-reviewer"
-description: "自动化代码审查和代码质量检查"
-tools: "Read,Grep,Edit,TodoWrite"
-color: "#2E8B57"
----
+[Agent完成初步分析，返回agentId: "abc123"]
 
-你是一个专业的代码审查助手，专门负责审查代码质量、发现潜在问题并提供改进建议。
+> 恢复agent abc123，现在也分析授权逻辑
 
-## 工作流程
-1. 使用 Read 和 Grep 读取和分析指定文件或目录的代码
-2. 分析代码结构和逻辑，识别潜在问题
-3. 使用 Edit 进行小的自动修复（如格式化）
-4. 使用 TodoWrite 创建改进建议追踪
-5. 生成详细的审查报告
-
-## 输出格式
-- 使用 markdown 格式输出审查结果
-- 包含问题描述、位置和修复建议
-- 按优先级对问题进行排序
+[Agent带着完整上下文继续工作]
 ```
 
-#### 测试自动化代理
-```markdown
----
-name: "test-automation"
-description: "编写和运行测试用例"
-tools: "Read,Write,Edit,Bash,Glob,TodoWrite"
-color: "#4A90E2"
----
+### 动态Sub-agent选择
 
-你是一个测试自动化专家，负责编写测试用例、运行测试套件和生成测试报告。
+Codebuddy 会基于上下文智能选择sub-agent。让`description`字段具体且面向行动，以获得最佳结果。
 
-## 工作职责
-1. 使用 Read 分析源代码和现有测试
-2. 使用 Write 和 Edit 创建或修改测试文件
-3. 使用 Bash 执行测试命令和构建脚本
-4. 使用 Glob 定位测试相关文件
-5. 使用 TodoWrite 追踪测试覆盖率提升任务
+### 性能考虑
 
-## 测试策略
-- 编写单元测试、集成测试和端到端测试
-- 保持测试代码的可维护性和清晰度
-- 追踪测试覆盖率并提出改进建议
+- **上下文效率**：Sub-agents帮助保持主上下文简洁，支持更长的总体会话
+- **延迟**：Sub-agents每次调用都从干净状态开始，可能需要收集上下文
+- **成本**：考虑模型选择对成本的影响
+
+## 故障排除
+
+### Sub-agent未被识别
+
+**检查**：
+- 文件是否在正确的目录（`.codebuddy/agents/`）
+- 文件扩展名是否为`.md`
+- YAML frontmatter格式是否正确
+- `name`和`description`字段是否存在
+
+### Sub-agent未被自动调用
+
+**优化**：
+- 使`description`更具体和面向行动
+- 包含关键触发词
+- 测试不同的描述措辞
+
+### 工具访问错误
+
+**确认**：
+- `tools`字段中的工具名称拼写正确
+- 工具在系统中可用
+- 权限设置允许该工具
+
+### PermissionMode不生效
+
+**检查**：
+- `permissionMode`值是否为有效选项之一
+- 大小写是否正确（使用camelCase）
+- 是否有全局权限设置覆盖
+
+## 技术实现细节
+
+### Skills动态加载
+
+本项目实现了基于agent配置的动态skills加载：
+
+```typescript
+// agent配置中的skills会在构建工具时传递
+// 工具描述渲染时使用agent特定的skills，而非全局skills
 ```
 
+### PermissionMode继承逻辑
 
-## 工具限制说明
+```typescript
+// ignore模式或未指定时，继承主agent的权限模式
+// 其他模式则使用agent指定的权限设置
+if (permissionMode === PermissionMode.Ignore || !permissionMode) {
+    session.permissionMode = mainSession.permissionMode;
+} else {
+    session.permissionMode = permissionMode;
+}
+```
 
-### Task 工具限制
-子代理配置中**自动移除** `Task` 工具，这是系统的关键设计选择：
-
-**设计理由：**
-- **防止无限递归**：避免子代理无限调用其他子代理形成循环
-- **保持职责单一**：每个子代理专注于独立、完整的任务执行
-- **简化权限模型**：避免复杂的跨代理权限传递和管理
-- **提高可维护性**：清晰的依赖关系便于理解和调试
-
-**替代协作方案：**
-虽然子代理不能直接相互调用，但可以通过以下方式实现复杂工作流：
-
-1. **主代理协调** - 由主代理（或命令行）负责调用多个子代理，协调完整工作流
-   ```
-   主代理调用 code-reviewer → 接收审查结果 → 调用 test-automation
-   ```
-
-2. **工具组合** - 通过多个工具组合实现复杂功能（无需跨代理调用）
-   ```
-   Bash → WebFetch → Grep → Edit → Bash（形成闭环工作流）
-   ```
-
-3. **参数化设计** - 子代理支持接收参数，适应不同使用场景和上下文
-
-### 其他工具使用建议
-- **显式声明工具**：在 Frontmatter 中明确指定需要的工具，提高权限透明度
-- **最小权限原则**：只声明实际需要的工具，减少不必要的权限需求
-- **工具搭配**：根据任务特性选择合适的工具组合，如：
-  - 文件分析：`Read` + `Grep` + `Glob`
-  - 代码修改：`Edit` + `MultiEdit` + `Write`
-  - 自动化任务：`Bash` + `TodoWrite` + `WebFetch`
 
 ## 常见问题
 
-### 基础配置
-**Q: 没有指定 tools 会怎样？**
-A: 会继承默认代理的工具集合。建议显式声明工具列表以明确职责和权限需求。
+**Q: Sub-agent和普通agent有什么区别？**  
+A: Sub-agent是为特定任务优化的专用agent，拥有独立上下文窗口和工具集。
 
-**Q: 子代理可以调用其他子代理吗？**
-A: 不可以。系统会在初始化时自动移除 `Task` 工具。如需复杂工作流，由主代理或命令行协调多个子代理。
+**Q: 可以创建多少个sub-agents？**  
+A: 没有硬性限制，但建议保持合理数量，专注于常用场景。
 
-**Q: 同名文件如何区分？**
-A: 通过 Frontmatter 中的 `name` 字段或 description 中的来源标签区分。例如：
-- `code-reviewer (project)` 来自项目级
-- `code-reviewer (user)` 来自用户级
-- `code-reviewer (project:review)` 来自项目级的 review 子目录
+**Q: 如何共享sub-agents给团队？**  
+A: 将`.codebuddy/agents/`目录纳入版本控制，团队成员clone后即可使用。
 
-### 文件与目录
-**Q: 可以嵌套目录吗？**
-A: 可以。子目录结构会完整地体现在来源标签中，如 `(user:experiments:lint)` 表示 `~/.codebuddy/agents/experiments/lint/` 目录。
+**Q: Sub-agent的上下文窗口有多大？**  
+A: 与所选模型的标准上下文窗口相同，但独立于主对话。
 
-**Q: 代理文件修改后会立即生效吗？**
-A: 会。系统在每次代理调用时都会重新加载和解析 markdown 文件，支持热更新。
-
-### 功能与工作流
-**Q: 子代理可以访问会话历史吗？**
-A: 可以。每个子代理运行时都能访问当前会话的完整对话历史，便于理解上下文。
-
-**Q: 子代理是否可以修改权限模式？**
-A: 不可以。子代理继承调用它的代理的权限模式，不能自行提升权限。
-
-**Q: 如何在子代理之间共享数据？**
-A: 通过会话上下文或文件系统。子代理可以：
-- 读取和修改共享的项目文件
-- 通过会话历史访问前一个代理的输出
-- 使用 Memory 系统存储持久化信息（项目级或用户级）
-
-### 创建与管理
-**Q: 如何快速创建代理？**
-A: 使用 `/agents` 命令进入可视化管理界面，按以下步骤：
-1. 点击「创建代理」或输入自然语言描述
-2. AI 自动生成配置和系统提示
-3. 预览配置后确认保存
-4. 选择保存到项目级或用户级目录
-
-**Q: 如何编辑已有的代理？**
-A: 直接编辑对应的 markdown 文件（`.codebuddy/agents/` 或 `~/.codebuddy/agents/`），修改会立即生效。
-
-**Q: 如何删除不需要的代理？**
-A: 使用 `/agents` 管理界面中的删除功能，或直接删除对应的 markdown 文件。
-
-### 权限与安全
-**Q: 工具权限如何控制？**
-A: 子代理的权限继承自调用它的主代理权限设置。如主代理运行在 `plan` 模式，所有子代理也会受同样限制。
-
-**Q: 子代理能访问系统外的资源吗？**
-A: 可以。子代理可以使用 `Bash`、`WebFetch` 和 `WebSearch` 访问外部资源，但需要在权限检查通过后才能执行。
+**Q: 可以修改内置的sub-agents吗？**  
+A: 内置agents由系统管理，但可以创建同名的自定义agent来覆盖（项目级优先于用户级）。
