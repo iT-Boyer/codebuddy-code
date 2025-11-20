@@ -77,6 +77,7 @@ CodeBuddy Code 使用分层配置系统,设置按以下优先级合并(后者覆
 | `autoCompactEnabled` | boolean | - | 开启自动压缩功能 |
 | `autoUpdates` | boolean | - | 自动更新设置 |
 | `alwaysThinkingEnabled` | boolean | true | 始终启用思考模式 |
+| `showTokensCounter` | boolean | true | 是否在界面中显示 Tokens 计数器 |
 | `apiKeyHelper` | string | - | 获取认证密钥的脚本路径 |
 | `endpoint` | string | - | 自定义服务端点地址 |
 | `envRouteMode` | string | - | 环境路由模式配置 |
@@ -540,6 +541,7 @@ codebuddy config remove model
 | `autoCompactEnabled` | boolean | 自动压缩功能 |
 | `autoUpdates` | boolean | 自动更新设置 |
 | `alwaysThinkingEnabled` | boolean | 始终启用思考模式 |
+| `showTokensCounter` | boolean | 是否在界面中显示 Tokens 计数器 |
 | `apiKeyHelper` | string | API 密钥助手脚本路径 |
 | `endpoint` | string | 自定义服务端点地址 |
 | `envRouteMode` | string | 环境路由模式配置 |
@@ -552,6 +554,7 @@ codebuddy config remove model
 | `model` | string | AI 模型设置 |
 | `theme` | string | 界面主题设置 |
 | `env` | object | 环境变量 |
+| `showTokensCounter` | boolean | 是否在界面中显示 Tokens 计数器 |
 | `apiKeyHelper` | string | API 密钥助手脚本路径 |
 | `endpoint` | string | 自定义服务端点地址 |
 | `envRouteMode` | string | 环境路由模式配置 |
