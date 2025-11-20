@@ -123,6 +123,12 @@ mcp__服务器名__工具名
 - **project 作用域**: `<项目根目录>/.mcp.json`
 - **local 作用域**: `~/.codebuddy.json#/projects/<workspace_path>`
 
+**关于 local 作用域的说明**：
+
+local 作用域的配置实际上保存在 user 作用域的配置文件 `~/.codebuddy.json` 中，通过 `projects` 字段来区分不同项目的 local 配置。`#/projects/<workspace_path>` 使用的是 JSON Pointer 语法，用于指向 JSON 文档中的特定位置。关于 JSON Pointer 的详细说明，请参考：https://datatracker.ietf.org/doc/html/rfc6901
+
+示例见下方配置文件格式说明。
+
 ### 配置文件格式
 
 ```json
