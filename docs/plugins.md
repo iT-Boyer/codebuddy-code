@@ -310,7 +310,7 @@ my-plugin/
 ├── commands/              # 命令目录（可选）
 │   └── example.md
 ├── skills/                # 技能目录（可选）
-│   └── skill.md
+│   └── SKILL.md
 └── hooks/                 # Hooks 目录（可选）
     └── hooks.json
 ```
@@ -342,7 +342,7 @@ my-plugin/
       {
         "id": "skill",
         "name": "skill",
-        "path": "skills/skill.md"
+        "path": "skills/SKILL.md"
       }
     ],
     "hooks": {
@@ -377,7 +377,7 @@ argument-hint: "[参数]"
 
 技能是 AI 可以自动识别和调用的专业能力模板。
 
-**示例**: `skills/skill.md`
+**示例**: `skills/SKILL.md`
 
 ```markdown
 ---
