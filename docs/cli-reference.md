@@ -206,6 +206,9 @@ await Template.build(template, { alias: 'my-codebuddy-template' });
 ```bash
 --ide                                 如果有且仅有一个有效IDE可用，
                                       启动时自动连接 (默认: false)
+--acp                                 启动 ACP (Agent Client Protocol) 服务器模式
+                                      通过 stdin/stdout 与支持 ACP 的 IDE 通信
+                                      (默认: false)
 ```
 
 ## 🎯 主要命令
