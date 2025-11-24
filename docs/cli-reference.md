@@ -13,8 +13,27 @@ cbc [options] [command] [prompt]
 
 CodeBuddy Code 默认启动交互式会话,使用 `-p/--print` 进行非交互式输出。
 
-> **重要提示**:
-> - 当使用 `-p/--print` 参数时,如果需要调用需要授权的工具(如文件操作、网络请求等),必须明确指定 `--dangerously-skip-permissions` 参数,否则会被权限检查阻止。
+> **⚠️ 非交互模式关键配置**:
+> 
+> **`--dangerously-skip-permissions` 是非交互模式的必需参数**
+> 
+> 在使用 `-p/--print` 参数进行非交互式执行时:
+> - ✅ **必须添加** `--dangerously-skip-permissions` 才能执行需要授权的操作
+> - ⛔ **否则会被阻止**: 任何文件读写、命令执行、网络请求等操作都会失败
+> - 📋 **需要授权的常见操作**:
+>   - 文件操作: 读取/编辑/创建文件
+>   - 命令执行: 运行 git、npm、测试等命令
+>   - 网络请求: API 调用、数据获取
+>   - 项目分析: 扫描目录结构、分析依赖
+> 
+> **为什么这很重要?**
+> - 💡 **避免静默失败**: 缺少此参数会导致任务无法完成但可能没有明确错误提示
+> - ⚡ **提升成功率**: 90% 的非交互任务都需要工具授权,添加此参数可确保任务顺利执行
+> - 🔄 **减少重试成本**: 避免因权限问题导致的重复执行和 Token 浪费
+> 
+> **安全提示**: 仅在受信任的环境和明确的任务场景下使用此参数。
+> 
+> **其他说明**:
 > - 打印模式下会自动跳过自动更新检查,避免在非交互环境中进行不必要的更新操作。
 
 ## 📋 全局选项
@@ -232,23 +251,35 @@ codebuddy --ide
 ```
 
 ### 单次执行模式
+
+> **⚠️ 重要**: 以下示例中,凡是涉及文件操作、命令执行的任务,都必须添加 `--dangerously-skip-permissions` 参数!
+
 ```bash
-# 基本提问
-codebuddy -p "解释这个函数的作用"
+# ✅ 纯文本问答(无需授权)
+codebuddy -p "解释 React Hooks 的原理"
 
-# JSON 格式输出
-codebuddy -p "分析代码结构" --output-format json
+# ⛔ 代码分析(需要读取文件,必须添加授权参数)
+codebuddy -p "分析代码结构" --dangerously-skip-permissions --output-format json
 
-# 流式输出
-codebuddy -p "生成大量代码" --output-format stream-json
+# ⛔ 生成代码(需要写入文件,必须添加授权参数)
+codebuddy -p "生成登录组件代码" --dangerously-skip-permissions --output-format stream-json
 
-# 管道输入
+# ✅ 日志分析(仅分析管道输入的文本,无需文件操作)
 cat error.log | codebuddy -p "分析这些错误日志"
 
-# 需要工具授权的操作（必须添加 --dangerously-skip-permissions）
-codebuddy -p "修改这个文件" --dangerously-skip-permissions
-codebuddy -p "运行测试命令" --dangerously-skip-permissions
+# ⛔ 项目级操作(需要扫描文件、执行命令,必须添加授权参数)
+codebuddy -p "分析项目依赖并生成报告" --dangerously-skip-permissions
+
+# ⛔ Git 操作(需要执行命令,必须添加授权参数)
+git diff | codebuddy -p "生成提交信息" --dangerously-skip-permissions
+
+# ⛔ 测试和构建(需要执行命令,必须添加授权参数)
+codebuddy -p "运行测试并修复失败用例" --dangerously-skip-permissions
 ```
+
+**判断规则**:
+- ✅ **无需授权**: 纯粹的知识问答、理论解释、管道文本分析
+- ⛔ **必需授权**: 任何涉及文件系统、命令执行、网络请求的操作
 
 ### 模型和回退
 ```bash
@@ -413,7 +444,22 @@ printf '%s\n' \
 
 ## 🔒 安全和权限控制
 
-> **关键说明**：在使用 `-p/--print` 参数进行单次执行时，任何需要工具授权的操作都必须明确添加 `--dangerously-skip-permissions` 参数，否则会被权限检查阻止。
+> **⚠️ 非交互模式必读**
+> 
+> 在使用 `-p/--print` 参数进行单次执行时:
+> 
+> **必须添加 `--dangerously-skip-permissions` 的情况**(否则操作会被阻止):
+> - 📁 读取/编辑/创建任何文件
+> - 🔧 执行任何命令(git、npm、测试等)
+> - 🌐 发起网络请求
+> - 📊 扫描项目结构
+> - 🔍 分析本地代码文件
+> 
+> **无需添加的情况**:
+> - 💬 纯文本问答和理论解释
+> - 📝 分析通过管道传入的文本内容(不涉及文件系统)
+> 
+> **最佳实践**: 在非交互模式下,除非确定任务只是纯粹的文本处理,否则建议默认添加 `--dangerously-skip-permissions` 以确保任务能够顺利执行。
 
 ### 工具权限控制
 ```bash

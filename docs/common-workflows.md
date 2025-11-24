@@ -1,8 +1,123 @@
 # 常见工作流
 
-CodeBuddy Code 深度融入日常开发工作流，本指南展示如何在各种场景下发挥 AI 助手的最大价值。
+CodeBuddy Code 深度融入日常开发工作流,本指南展示如何在各种场景下发挥 AI 助手的最大价值。
 
-> **注意**: 本文档中的所有命令示例都基于当前版本的实际功能。如果某个功能暂未实现，会在相应章节中明确标注。
+> **注意**: 本文档中的所有命令示例都基于当前版本的实际功能。如果某个功能暂未实现,会在相应章节中明确标注。
+
+## ⚡ 非交互模式与工具权限
+
+### 什么是非交互模式?
+
+当使用 `-p` 参数直接提供提示词时,CodeBuddy Code 运行在**非交互模式**下:
+
+```bash
+# 非交互模式:直接提供提示词
+codebuddy -p "修复代码中的类型错误"
+
+# 交互模式:进入对话界面
+codebuddy
+> 修复代码中的类型错误
+```
+
+### `--dangerously-skip-permissions` 的重要性
+
+在非交互模式下,AI 需要使用各种工具(如读取文件、修改代码、运行命令)来完成任务。**默认情况下,每次工具调用都需要用户确认**,这在非交互模式下会导致:
+
+❌ **问题**:
+- 执行中断,等待用户手动确认每个工具操作
+- 无法自动化批处理任务
+- CI/CD 流程中无法使用
+- 脚本自动化受阻
+
+✅ **解决方案**:使用 `--dangerously-skip-permissions` 标志
+
+```bash
+# ❌ 不推荐:每次工具调用都需要确认
+codebuddy -p "分析并修复所有 TypeScript 错误"
+# AI: 我需要读取 tsconfig.json...
+# [等待用户确认]
+# AI: 我需要读取 src/index.ts...
+# [等待用户确认]
+# AI: 我需要修改 src/index.ts...
+# [等待用户确认]
+# ...
+
+# ✅ 推荐:自动批准所有工具调用
+codebuddy -p --dangerously-skip-permissions "分析并修复所有 TypeScript 错误"
+# AI 自动执行所有必要的读取、分析、修改操作
+```
+
+### 使用场景
+
+#### 1. 自动化脚本
+```bash
+#!/bin/bash
+# 自动化代码审查脚本
+git diff HEAD~1 | codebuddy -p --dangerously-skip-permissions \
+  "审查这次提交并生成报告" > review-report.md
+```
+
+#### 2. CI/CD 集成
+```yaml
+# GitHub Actions 示例
+- name: AI Code Review
+  run: |
+    codebuddy -p --dangerously-skip-permissions \
+      "审查 PR 中的代码变更" > $GITHUB_STEP_SUMMARY
+```
+
+#### 3. 批处理任务
+```bash
+# 批量为文件添加文档
+find src/ -name "*.ts" | xargs -I {} \
+  codebuddy -p --dangerously-skip-permissions \
+  "为文件 {} 添加详细的 JSDoc 注释"
+```
+
+#### 4. 一次性修复任务
+```bash
+# 快速修复所有 ESLint 错误
+codebuddy -p --dangerously-skip-permissions \
+  "修复 src/ 目录下所有 ESLint 错误"
+```
+
+### 安全注意事项
+
+> ⚠️ **警告**: `--dangerously-skip-permissions` 会自动批准所有工具操作,包括:
+> - 读取任何文件(可能包含敏感信息)
+> - 修改代码文件
+> - 执行 Shell 命令
+> - 删除文件(如果 AI 认为必要)
+
+**安全使用建议**:
+
+1. **在受信任的环境中使用**:仅在您完全信任的代码库中使用
+2. **使用版本控制**:确保代码已提交到 Git,可以轻松回滚
+3. **审查变更**:执行后使用 `git diff` 检查所有修改
+4. **限制范围**:在提示词中明确指定操作范围
+5. **测试环境优先**:先在测试分支或环境中尝试
+
+```bash
+# ✅ 好的做法:明确指定范围
+codebuddy -p --dangerously-skip-permissions \
+  "仅修复 src/components/Button.tsx 中的类型错误"
+
+# ⚠️ 需谨慎:范围过大
+codebuddy -p --dangerously-skip-permissions \
+  "重构整个项目的代码结构"
+```
+
+### 别名配置
+
+如果经常在安全环境中使用,可以配置别名:
+
+```bash
+# 添加到 ~/.bashrc 或 ~/.zshrc
+alias cbp="codebuddy -p --dangerously-skip-permissions"
+
+# 使用
+cbp "分析这个错误并提供修复方案"
+```
 
 ## 📸 图片分析功能
 
@@ -30,11 +145,14 @@ codebuddy
 
 #### 3. 剪贴板粘贴
 ```bash
-# macOS
-pbpaste | codebuddy -p "这个错误信息是什么意思？"
+# macOS - 分析错误信息
+pbpaste | codebuddy -p --dangerously-skip-permissions "这个错误信息是什么意思?"
 
-# Linux (需要 xclip)
-xclip -selection clipboard -o | codebuddy -p "分析这个架构图"
+# Linux (需要 xclip) - 分析架构图
+xclip -selection clipboard -o | codebuddy -p --dangerously-skip-permissions "分析这个架构图"
+
+# Windows (PowerShell)
+Get-Clipboard | codebuddy -p --dangerously-skip-permissions "分析并提供解决方案"
 ```
 
 ### 实用场景
@@ -180,32 +298,42 @@ codebuddy -p "总结当前的开发进度和下一步计划" --output-format jso
 #### 自动化代码审查
 ```bash
 # 审查单个文件
-codebuddy -p "审查这个文件的代码质量" src/components/UserForm.tsx
+codebuddy -p --dangerously-skip-permissions \
+  "审查这个文件的代码质量" src/components/UserForm.tsx
 
 # 审查整个提交
-git diff HEAD~1 | codebuddy -p "审查这次提交的代码变更"
+git diff HEAD~1 | codebuddy -p --dangerously-skip-permissions \
+  "审查这次提交的代码变更"
 
 # 审查 Pull Request
-gh pr diff 123 | codebuddy -p "分析这个 PR 的影响和风险"
+gh pr diff 123 | codebuddy -p --dangerously-skip-permissions \
+  "分析这个 PR 的影响和风险"
 ```
 
 #### 团队协作审查
 ```bash
-# 生成审查报告（JSON格式便于后续处理）
-codebuddy -p "生成详细的代码审查报告" --output-format json > report.json
+# 生成审查报告(JSON格式便于后续处理)
+codebuddy -p --dangerously-skip-permissions \
+  "生成详细的代码审查报告" --output-format json > report.json
 
 # 检查编码规范
-codebuddy -p "检查 src/ 目录是否遵循团队的编码规范"
+codebuddy -p --dangerously-skip-permissions \
+  "检查 src/ 目录是否遵循团队的编码规范"
 ```
 
 ### 2. 智能重构工作流
 
 #### 渐进式重构
 ```bash
-codebuddy -p "制定重构计划：将 Class 组件迁移到 Hooks"
+# 制定重构计划(可以使用交互模式)
+codebuddy -p "制定重构计划:将 Class 组件迁移到 Hooks"
+
+# 执行重构(建议使用自动批准)
+codebuddy -p --dangerously-skip-permissions \
+  "执行重构计划:将 src/components/UserProfile.tsx 改为 Hooks"
 ```
 
-AI 会提供：
+AI 会提供:
 - 📋 重构任务清单
 - ⚡ 优先级排序
 - 🔍 风险评估
@@ -214,26 +342,35 @@ AI 会提供：
 #### 批量重构
 ```bash
 # 重构整个目录
-codebuddy -p "将 src/components 下的所有 Class 组件改为函数组件"
+codebuddy -p --dangerously-skip-permissions \
+  "将 src/components 下的所有 Class 组件改为函数组件"
 
 # 更新 API 调用
-codebuddy -p "将所有的 axios 调用改为使用 fetch API"
+codebuddy -p --dangerously-skip-permissions \
+  "将所有的 axios 调用改为使用 fetch API"
 ```
 
 ### 3. 测试驱动开发 (TDD)
 
 #### 测试优先流程
 ```bash
-codebuddy -p "我要实现一个购物车功能，先帮我写测试用例"
+# 生成测试用例(交互模式)
+codebuddy -p "我要实现一个购物车功能,先帮我写测试用例"
+
+# 或者使用自动批准快速生成
+codebuddy -p --dangerously-skip-permissions \
+  "为购物车功能生成完整的单元测试"
 ```
 
 #### 测试覆盖率提升
 ```bash
 # 分析测试覆盖率
-npm run test:coverage | codebuddy -p "分析测试覆盖率报告，建议改进方案"
+npm run test:coverage | codebuddy -p --dangerously-skip-permissions \
+  "分析测试覆盖率报告,建议改进方案"
 
 # 为未覆盖代码添加测试
-codebuddy -p "为 src/utils/validation.js 添加单元测试"
+codebuddy -p --dangerously-skip-permissions \
+  "为 src/utils/validation.js 添加单元测试"
 ```
 
 ### 4. 性能优化工作流
@@ -241,16 +378,20 @@ codebuddy -p "为 src/utils/validation.js 添加单元测试"
 #### 性能分析
 ```bash
 # 分析 Bundle 大小
-npm run build:analyze | codebuddy -p "分析打包体积，提供优化建议"
+npm run build:analyze | codebuddy -p --dangerously-skip-permissions \
+  "分析打包体积,提供优化建议"
 
 # 分析运行时性能
-codebuddy -p "分析这个性能分析结果"
-# 注意：通过拖拽或粘贴方式提供性能分析图
+codebuddy -p --dangerously-skip-permissions \
+  "分析这个性能分析结果"
+# 注意:通过拖拽或粘贴方式提供性能分析图
 ```
 
 #### 优化实施
 ```bash
-codebuddy -p "制定 React 应用性能优化方案"
+# 制定优化方案
+codebuddy -p --dangerously-skip-permissions \
+  "制定 React 应用性能优化方案"
 ```
 
 ## 🎯 专业场景应用
@@ -258,37 +399,46 @@ codebuddy -p "制定 React 应用性能优化方案"
 ### 前端开发
 ```bash
 # 组件开发
-codebuddy -p "创建一个可复用的 Table 组件，支持排序和分页"
+codebuddy -p --dangerously-skip-permissions \
+  "创建一个可复用的 Table 组件,支持排序和分页"
 
 # 状态管理
-codebuddy -p "重构这个组件，使用 Zustand 替代 Redux"
+codebuddy -p --dangerously-skip-permissions \
+  "重构这个组件,使用 Zustand 替代 Redux"
 
 # 样式优化
-codebuddy -p "将这些 CSS 改为 Tailwind CSS"
+codebuddy -p --dangerously-skip-permissions \
+  "将这些 CSS 改为 Tailwind CSS"
 ```
 
 ### 后端开发
 ```bash
 # API 设计
-codebuddy -p "设计 RESTful API 接口，用于博客系统"
+codebuddy -p --dangerously-skip-permissions \
+  "设计 RESTful API 接口,用于博客系统"
 
 # 数据库优化
-cat slow-query.sql | codebuddy -p "优化这个 SQL 查询的性能"
+cat slow-query.sql | codebuddy -p --dangerously-skip-permissions \
+  "优化这个 SQL 查询的性能"
 
 # 微服务架构
-codebuddy -p "设计一个电商系统的微服务架构"
+codebuddy -p --dangerously-skip-permissions \
+  "设计一个电商系统的微服务架构"
 ```
 
 ### DevOps
 ```bash
 # CI/CD 配置
-codebuddy -p "创建 GitHub Actions 工作流，实现自动化部署"
+codebuddy -p --dangerously-skip-permissions \
+  "创建 GitHub Actions 工作流,实现自动化部署"
 
 # Docker 容器化
-codebuddy -p "为这个 Node.js 应用创建 Dockerfile"
+codebuddy -p --dangerously-skip-permissions \
+  "为这个 Node.js 应用创建 Dockerfile"
 
 # 监控告警
-codebuddy -p "设计应用监控和告警策略"
+codebuddy -p --dangerously-skip-permissions \
+  "设计应用监控和告警策略"
 ```
 
 ## 💡 效率提升技巧
@@ -297,14 +447,16 @@ codebuddy -p "设计应用监控和告警策略"
 ```bash
 # 添加到 ~/.bashrc 或 ~/.zshrc
 alias cb="codebuddy"
-alias cbp="codebuddy -p"
+alias cbp="codebuddy -p --dangerously-skip-permissions"
 alias cbr="codebuddy --resume"
 
 # 使用
-cb "快速分析这个错误"
-cbp "设计数据库架构"
-cbr  # 恢复上次会话
+cb "快速分析这个错误"  # 交互模式
+cbp "设计数据库架构"    # 非交互模式,自动批准工具
+cbr                       # 恢复上次会话
 ```
+
+> 💡 **提示**: `cbp` 别名特别适合快速执行任务,无需手动确认每个工具操作。
 
 ### 2. 配置管理
 ```bash
@@ -321,10 +473,21 @@ codebuddy config get model
 ### 3. 批处理操作
 ```bash
 # 批量文件处理
-find src/ -name "*.js" | xargs -I {} codebuddy -p "为 {} 添加 JSDoc 注释"
+find src/ -name "*.js" | xargs -I {} \
+  codebuddy -p --dangerously-skip-permissions \
+  "为 {} 添加 JSDoc 注释"
 
 # 批量代码检查
-git diff --name-only | xargs codebuddy -p "检查这些文件的代码质量"
+git diff --name-only | xargs \
+  codebuddy -p --dangerously-skip-permissions \
+  "检查这些文件的代码质量"
+
+# 更复杂的批处理:带错误处理
+for file in src/**/*.ts; do
+  codebuddy -p --dangerously-skip-permissions \
+    "检查并修复 $file 中的 TypeScript 错误" || \
+    echo "处理 $file 时出错" >> error.log
+done
 ```
 
 ## 🚀 下一步
