@@ -72,7 +72,7 @@ cbc "帮我优化这个函数的性能"
 - [设置配置](settings.md) - 配置文件、环境变量、工具设置
 
 ### 🚀 高级用法
-- [GitHub Actions](github-actions.md) - CI/CD 集成
+- [GitLab CI/CD 集成](gitlab-ci-cd.md) - 在 GitLab CI/CD 流水线中使用 CodeBuddy
 - [SDK 开发](sdk.md) - 扩展和自定义
 - [企业部署](devcontainer.md) - 容器化部署
 
