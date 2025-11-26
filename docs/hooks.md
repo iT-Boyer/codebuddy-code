@@ -253,7 +253,7 @@ LLM 必须使用包含以下内容的 JSON 响应:
 
 - `permission_prompt` - 来自 CodeBuddy Code 的权限请求
 - `idle_prompt` - 当 CodeBuddy 等待用户输入时(空闲时间超过 60 秒后)
-- `auth_success` - 身份验证成功通知（暂未支持）
+- `auth_success` - 身份验证成功通知
 - `elicitation_dialog` - 当 CodeBuddy Code 需要 MCP 工具引导的输入时（暂未支持）
 
 示例:
