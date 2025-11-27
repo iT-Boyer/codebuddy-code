@@ -45,8 +45,29 @@ CodeBuddy Code 支持强大的 CI/CD 工作流,改变您与代码的协作方式
 最快的入门方式是在 .gitlab-ci.yml 中添加一个最小化的作业,并将 API 密钥设置为受保护的变量。
 
 **步骤 1: 添加受保护的 CI/CD 变量**
-- 进入 设置 → CI/CD → 变量
-- 添加必要的配置变量(建议勾选"受保护"和"已屏蔽")
+
+进入 GitLab 项目的 **设置 → CI/CD → 变量**，添加以下环境变量：
+
+**认证配置:**
+
+- **CODEBUDDY_API_KEY** (必需)
+  - 用于模型接口调用，适合 CI/CD 非交互环境
+  - 可配置 CodeBuddy 平台 API Key 或第三方模型提供商的 API Key
+  - 配置时勾选: ✅ 受保护 (Protect variable)、✅ 已屏蔽 (Mask variable)
+
+**可选配置:**
+
+- **CODEBUDDY_BASE_URL**
+  - 自定义模型服务的基础 URL（需兼容 OpenAI 接口协议）
+  - 常与 CODEBUDDY_API_KEY 配合使用，用于私有部署或第三方模型服务
+
+- **GITLAB_ACCESS_TOKEN**
+  - GitLab 项目访问令牌（需具有 api 范围）
+  - 用于 CodeBuddy 创建/更新 MR 和评论
+  - 如不配置，默认使用 CI_JOB_TOKEN
+  - 配置时勾选: ✅ 受保护、✅ 已屏蔽
+
+> 📖 **详细说明**: 关于各环境变量的详细用法和配置示例，请参考 [设置配置文档](settings.md#环境变量)
 
 **步骤 2: 在 .gitlab-ci.yml 中添加 CodeBuddy 作业**
 
@@ -66,10 +87,18 @@ codebuddy:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   variables:
     GIT_STRATEGY: fetch
+    # CODEBUDDY_API_KEY 从 CI/CD 变量中自动注入
+    # 可选变量: CODEBUDDY_BASE_URL, GITLAB_ACCESS_TOKEN
   before_script:
     - apk update
     - apk add --no-cache git curl bash
     - npm install -g @tencent-ai/codebuddy-code
+    # 验证 CODEBUDDY_API_KEY 已设置
+    - |
+      if [ -z "$CODEBUDDY_API_KEY" ]; then
+        echo "错误: CODEBUDDY_API_KEY 未设置。请在 GitLab CI/CD 变量中配置"
+        exit 1
+      fi
   script:
     # 可选: 启动 GitLab MCP 服务器(如果您的环境提供)
     - /bin/gitlab-mcp-server || true
@@ -216,8 +245,31 @@ CodeBuddy 定位 Bug,实现修复,并更新分支或创建新的 MR。
 
 ### 身份验证错误
 
+**认证变量未设置:**
+- 确认已在 GitLab 项目的 **设置 → CI/CD → 变量** 中添加 `CODEBUDDY_API_KEY`
+- 检查变量名称拼写是否正确（区分大小写）
+- 如果设置了"受保护"选项，确保作业在受保护的分支上运行
+
+**API 认证失败（401 Unauthorized）:**
+- 验证 API 密钥是否有效且未过期
+- 确认复制 API 密钥时没有包含额外的空格或换行符
+- 检查 API 密钥的权限范围是否足够
+- 查看 [设置配置文档](settings.md#认证配置) 了解详细配置方法
+
+**API 连接失败:**
+- 检查 `CODEBUDDY_BASE_URL` 是否配置正确（如使用自定义端点）
+- 验证 GitLab Runner 能否访问 CodeBuddy API 服务器
+- 确认 URL 格式正确，包含协议（如 `https://api.example.com`）
+
+**密钥在日志中可见:**
+- 确保在 CI/CD 变量配置时勾选了 ✅ 已屏蔽 (Mask variable)
+- 避免在脚本中直接 echo 或打印 API 密钥
+
+**GitLab Access Token 相关问题:**
+
 - 检查配置的 CI/CD 变量是否正确设置
 - 验证相关的访问权限配置
+- 确保 CI_JOB_TOKEN 或 GITLAB_ACCESS_TOKEN 具有足够的权限(api 范围)
 
 ### 作业超时
 
@@ -231,10 +283,34 @@ CodeBuddy 定位 Bug,实现修复,并更新分支或创建新的 MR。
 
 ### 常用参数和变量
 
+**环境变量:**
+
+CodeBuddy Code 在 CI/CD 环境中使用以下环境变量:
+
+**认证配置:**
+- `CODEBUDDY_API_KEY`: 用于模型接口调用，适合 CI/CD 非交互环境
+
+**可选配置:**
+- `CODEBUDDY_BASE_URL`: 自定义模型服务的基础 URL
+- `GITLAB_ACCESS_TOKEN`: GitLab API 访问令牌（用于 MR 操作）
+- `CI_JOB_TOKEN`: GitLab CI 自动提供的作业令牌
+
+**流程控制变量:**
+- `AI_FLOW_INPUT`: 通过 Web/API 触发器传递的用户输入
+- `AI_FLOW_CONTEXT`: 上下文信息（如 Issue ID、MR ID 等）
+- `AI_FLOW_EVENT`: 触发事件类型（如 note、issue、merge_request）
+
+> 📖 关于各环境变量的详细说明和配置示例，请参考 [设置配置文档](settings.md#环境变量)
+
+**命令行参数:**
+
 CodeBuddy Code 支持这些常用输入:
 
-- **prompt**: 内联提供指令(-p)
+- **prompt** (-p): 内联提供指令
 - **max-turns**: 限制来回迭代的次数
+- **permission-mode**: 权限模式(如 acceptEdits)
+- **allowedTools**: 允许使用的工具列表
+- **debug**: 启用调试输出
 
 **注意:** 确切的标志和参数可能因 @tencent-ai/codebuddy-code 版本而异。在作业中运行 `codebuddy --help` 查看支持的选项。
 
