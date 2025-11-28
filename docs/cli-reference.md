@@ -123,12 +123,11 @@ CodeBuddy Code 默认启动交互式会话,使用 `-p/--print` 进行非交互�
 ### 沙箱模式 (Beta)
 
 > ⚠️ **Beta 功能**: Sandbox 功能目前处于 Beta 阶段。
-> 📘 **详细文档**: 查看 [Sandbox 沙箱使用指南](./sandbox.md) 获取完整的沙箱使用说明、最佳实践和故障排查。
+> 📘 **详细文档**: 查看 [Bash 沙箱使用指南](./bash-sandboxing.md) 获取完整的沙箱使用说明、最佳实践和故障排查。
 
 ```bash
 --sandbox [url]                       在沙箱中运行 CodeBuddy:
                                       - 不带参数或 "container": 使用容器 (Docker/Podman)
-                                      - "seatbelt": 使用 macOS Seatbelt (仅 macOS)
                                       - 提供完整的 E2B API URL: 使用云端沙箱 (如 https://api.e2b.dev)
 --sandbox-upload-dir                  上传当前工作目录到沙箱 (仅 E2B) (默认: false)
 --sandbox-new                         强制创建新沙箱 (忽略缓存的沙箱) (默认: false)
@@ -137,9 +136,6 @@ CodeBuddy Code 默认启动交互式会话,使用 `-p/--print` 进行非交互�
                                       - E2B 真实 ID: 直接连接
                                       - 新名称: 创建新沙箱并保存为别名
 --sandbox-kill                        退出时终止沙箱 (默认: 保持运行以便复用) (默认: false)
---sandbox-profile <profile>           Seatbelt 配置文件 (仅 Seatbelt):
-                                      permissive-open (默认), permissive-closed,
-                                      restrictive-open, restrictive-closed
 --teleport <value>                    Teleport 模式: 连接到 BGA 后台创建的远程沙箱
                                       格式: session_{cliSessionId}
                                       示例: codebuddy --teleport session_abc123XYZ4567890
@@ -149,10 +145,6 @@ CodeBuddy Code 默认启动交互式会话,使用 `-p/--print` 进行非交互�
 
 #### 沙箱使用示例
 ```bash
-# macOS Seatbelt 沙箱 (轻量快速, 仅 macOS)
-codebuddy --sandbox seatbelt "分析这个项目"
-codebuddy --sandbox seatbelt --sandbox-profile restrictive-closed "高安全任务"
-
 # 容器沙箱 (Docker/Podman, 自动挂载当前目录)
 codebuddy --sandbox "分析这个项目"              # 等价于 --sandbox container
 codebuddy --sandbox container "分析这个项目"
