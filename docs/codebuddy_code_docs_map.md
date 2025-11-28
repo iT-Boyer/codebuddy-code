@@ -3,7 +3,7 @@
 这是 CodeBuddy Code 所有文档页面及其标题的综合地图,便于 LLM 和用户快速导航。
 
 > **注意:** 本文件由自动化流程生成。请勿手动编辑。
-> 最后更新时间: 2025-11-20
+> 最后更新时间: 2025-11-27
 
 ## 文档结构
 
@@ -174,6 +174,26 @@
   * Container Sandbox (容器)
   * E2B Sandbox (云端)
   * Teleport 模式 (远程连接)
+
+### [开发容器](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/devcontainer.md)
+
+* 核心特性
+* 四步快速开始
+* 配置详解
+  * 目录结构
+  * devcontainer.json
+  * Dockerfile
+  * init-firewall.sh
+* 安全特性
+  * 多层安全防护
+  * 重要安全提示
+  * 无人值守操作
+* 自定义选项
+* 使用场景
+  * 安全的客户项目开发
+  * 团队快速入职
+  * 一致的 CI/CD 环境
+* 相关资源
 
 ### [HTTP API](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/http-api.md)
 
@@ -358,10 +378,10 @@
 
 ## 文档统计
 
-* **总计文档页面**: 27
+* **总计文档页面**: 28
 * **文档分类**: 4 个主要类别
   * 快速开始 (4 个页面)
-  * 构建与扩展 (9 个页面)
+  * 构建与扩展 (10 个页面)
   * 配置 (4 个页面)
   * 参考 (4 个页面)
   * 发布说明 (6 个页面)
