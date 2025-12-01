@@ -444,7 +444,13 @@ codebuddy mcp add --scope user --transport http --header "X-Tapd-Access-Token: T
 ### Chrome Devtools
 
 ```bash
-cbc mcp add --scope user chrome-devtools npx -y chrome-devtools-mcp@latest
+codebuddy mcp add --scope user chrome-devtools -- npx -y chrome-devtools-mcp@latest
+```
+
+### iWiki
+
+```bash
+codebuddy mcp add --scope user iwiki -- npx -y mcp-remote@latest https://prod.mcp.it.woa.com/app_iwiki_mcp/mcp3
 ```
 
 ## 相关链接
