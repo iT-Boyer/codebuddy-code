@@ -16,7 +16,7 @@
 
 ## 快速开始
 
-### [概述](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/README.md)
+### [概述](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/README.md)
 
 * 为什么选择 CodeBuddy Code
   * 用自然语言驱动整个开发运维生命周期
@@ -34,7 +34,7 @@
   * 获取帮助
 * 反馈和支持
 
-### [快速入门](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/quickstart.md)
+### [快速入门](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/quickstart.md)
 
 * 开始之前
   * 系统要求
@@ -55,7 +55,7 @@
 * 进阶学习
 * 获取帮助
 
-### [安装指南](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/installation.md)
+### [安装指南](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/installation.md)
 
 * 目录
 * 安装方式
@@ -82,7 +82,7 @@
   * 原生二进制版本卸载
   * 清理配置文件(可选)
 
-### [常见工作流](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/common-workflows.md)
+### [常见工作流](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/common-workflows.md)
 
 * 图片分析功能
   * 支持的图片类型
@@ -97,7 +97,7 @@
 
 ## 构建与扩展
 
-### [子代理](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/sub-agents.md)
+### [子代理](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/sub-agents.md)
 
 * 架构概述
   * 核心组件
@@ -108,7 +108,7 @@
   * 字段说明
   * 可用工具列表
 
-### [插件系统](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/plugins.md)
+### [插件系统](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/plugins.md)
 
 * 核心概念
   * 什么是插件?
@@ -120,7 +120,7 @@
     * 自动安装流程
     * 优势
 
-### [Skills 技能系统](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/skills.md)
+### [Skills 技能系统](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/skills.md)
 
 * 什么是 Skills
 * Skills vs Slash Commands
@@ -129,7 +129,7 @@
   * SKILL.md 格式
   * Frontmatter 字段
 
-### [插件市场](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/plugin-marketplaces.md)
+### [插件市场](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/plugin-marketplaces.md)
 
 * 核心功能
 * 使用插件市场
@@ -144,7 +144,7 @@
 * 团队配置
   * 自动安装团队市场
 
-### [Hooks 钩子系统](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/hooks-guide.md)
+### [Hooks 钩子系统](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/hooks-guide.md)
 
 * 目录
 * Hook 事件概述
@@ -155,7 +155,7 @@
   * 步骤 3: 添加 hook
   * 步骤 4: 保存配置
 
-### [MCP 集成](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/mcp.md)
+### [MCP 集成](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/mcp.md)
 
 * 概述
 * 核心概念
@@ -166,7 +166,7 @@
   * 安全审批机制
   * 工具权限管理
 
-### [Bash Sandboxing 沙箱功能](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/bash-sandboxing.md)
+### [Bash Sandboxing 沙箱功能](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/bash-sandboxing.md)
 
 * 概述
 * 为什么沙箱很重要
@@ -193,7 +193,7 @@
 * 限制
 * 参考资源
 
-### [开发容器](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/devcontainer.md)
+### [开发容器](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/devcontainer.md)
 
 * 核心特性
 * 四步快速开始
@@ -213,14 +213,14 @@
   * 一致的 CI/CD 环境
 * 相关资源
 
-### [HTTP API](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/http-api.md)
+### [HTTP API](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/http-api.md)
 
 * 启动 HTTP 服务
 * API 基础信息
 * API 端点列表
   * 1. Agent 接口
 
-### [故障排查](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/troubleshooting.md)
+### [故障排查](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/troubleshooting.md)
 
 * 安装与系统要求
   * Node.js 版本要求
@@ -235,7 +235,7 @@
 
 ## 配置
 
-### [设置配置](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/settings.md)
+### [设置配置](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/settings.md)
 
 * 配置层次结构
   * 配置合并策略
@@ -271,7 +271,7 @@
   * 开发环境配置
 * 下一步
 
-### [模型配置](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/models.md)
+### [模型配置](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/models.md)
 
 * 概述
 * 配置文件位置
@@ -300,7 +300,7 @@
   * 模型未在列表中显示
   * 热重载未触发
 
-### [Memory 记忆系统](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/memory.md)
+### [Memory 记忆系统](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/memory.md)
 
 * 确定记忆类型
 * CODEBUDDY.md 导入
@@ -336,7 +336,7 @@
   * 可以为不同项目设置不同语言吗?
   * 记忆文件的大小限制是什么?
 
-### [身份和访问管理](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/iam.md)
+### [身份和访问管理](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/iam.md)
 
 * 认证方法
   * CodeBuddy 平台认证
@@ -364,7 +364,7 @@
   * 如何为特定项目设置不同的权限?
   * 如何查看当前权限配置?
 
-### [安全](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/security.md)
+### [安全](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/security.md)
 
 * 安全方法
   * 安全基础
@@ -391,7 +391,7 @@
 * 报告安全问题
 * 安全检查清单
 
-### [状态行配置](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/statusline.md)
+### [状态行配置](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/statusline.md)
 
 * 创建自定义状态行
 * 工作原理
@@ -421,11 +421,11 @@
   * 项目级配置
 * 实用工具推荐
 
-### [IDE 集成](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/ide-integrations.md)
+### [IDE 集成](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/ide-integrations.md)
 
 ## 参考
 
-### [CLI 参考](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/cli-reference.md)
+### [CLI 参考](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/cli-reference.md)
 
 * 基本语法
 * 全局选项
@@ -437,14 +437,14 @@
   * 安全和权限
   * 网络和请求
 
-### [斜杠命令](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/slash-commands.md)
+### [斜杠命令](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/slash-commands.md)
 
 * 内置斜杠命令 (Built-in Slash Commands)
 * 自定义斜杠命令 (Custom Slash Commands)
   * 创建自定义命令
   * Frontmatter 与元数据
 
-### [Hook 参考](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/hooks.md)
+### [Hook 参考](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/hooks.md)
 
 * 目录
 * 功能概览
@@ -461,7 +461,7 @@
 * Hook 执行详情
 * 调试
 
-### [插件参考文档](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/plugins-reference.md)
+### [插件参考文档](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/plugins-reference.md)
 
 * 概述
 * 一、插件组件参考
@@ -471,33 +471,33 @@
 
 ## 发布说明
 
-### [版本历史](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/release-notes/README.md)
+### [版本历史](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/README.md)
 
 * 关于 Release Notes
 * 版本历史
 
-### [v2.6.1](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/release-notes/v2.6.1.md)
+### [v2.6.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.6.1.md)
 
 * 改进优化
 * 问题修复
 
-### [v2.6.0](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/release-notes/v2.6.0.md)
+### [v2.6.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.6.0.md)
 
 * 新功能
 
-### [v2.5.0](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/release-notes/v2.5.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.4.0](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/release-notes/v2.4.0.md)
+### [v2.5.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.5.0.md)
 
 * 新功能
 * 改进优化
 * 问题修复
 
-### [v2.3.1](https://cnb.cool/codebuddy/codebuddy-code/-/blob/main/docs/release-notes/v2.3.1.md)
+### [v2.4.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.4.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.3.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.3.1.md)
 
 * 改进优化
 * 问题修复
