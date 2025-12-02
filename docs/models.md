@@ -62,7 +62,7 @@
 |------|------|------|------|
 | `id` | string | ✓ | 模型唯一标识符 |
 | `name` | string | - | 模型显示名称 |
-| `vendor` | string | - | 模型供应商 (如 OpenAI, Anthropic, Google) |
+| `vendor` | string | - | 模型供应商 (如 OpenAI, Google) |
 | `apiKey` | string | - | API 密钥(实际密钥值,非环境变量名) |
 | `maxInputTokens` | number | - | 最大输入 token 数 |
 | `maxOutputTokens` | number | - | 最大输出 token 数 |
