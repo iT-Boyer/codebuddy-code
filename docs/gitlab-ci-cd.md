@@ -50,24 +50,32 @@ CodeBuddy Code 支持强大的 CI/CD 工作流,改变您与代码的协作方式
 
 **认证配置:**
 
+在 GitLab 项目的 **设置 → CI/CD → 变量** 中添加以下环境变量：
+
 - **CODEBUDDY_API_KEY** (必需)
-  - 用于模型接口调用，适合 CI/CD 非交互环境
-  - 可配置 CodeBuddy 平台 API Key 或第三方模型提供商的 API Key
+  - 用于模型接口调用的 API 密钥
   - 配置时勾选: ✅ 受保护 (Protect variable)、✅ 已屏蔽 (Mask variable)
 
 **可选配置:**
 
+- **CODEBUDDY_INTERNET_ENVIRONMENT**
+  - 网络环境配置(中国版用户需要设置为 `internal`,iOA 用户设置为 `iOA`)
+  
 - **CODEBUDDY_BASE_URL**
-  - 自定义模型服务的基础 URL（需兼容 OpenAI 接口协议）
-  - 常与 CODEBUDDY_API_KEY 配合使用，用于私有部署或第三方模型服务
+  - 自定义模型服务的基础 URL(需兼容 OpenAI 接口协议)
 
 - **GITLAB_ACCESS_TOKEN**
-  - GitLab 项目访问令牌（需具有 api 范围）
+  - GitLab 项目访问令牌(需具有 api 范围)
   - 用于 CodeBuddy 创建/更新 MR 和评论
-  - 如不配置，默认使用 CI_JOB_TOKEN
+  - 如不配置,默认使用 `CI_JOB_TOKEN`
   - 配置时勾选: ✅ 受保护、✅ 已屏蔽
 
-> 📖 **详细说明**: 关于各环境变量的详细用法和配置示例，请参考 [设置配置文档](settings.md#环境变量)
+> 📖 **完整配置指南**: 根据您的账号类型,查看对应的配置方法和 API KEY 获取地址:
+> - **iOA 账号用户**(公司内部): 参考 [iOA 账号使用 API KEY](settings.md#ioa-账号使用-api-key)
+> - **中国版用户**: 参考 [中国版使用 API KEY](settings.md#中国版使用-api-key)
+> - **海外版用户**: 参考 [海外版使用 API KEY](settings.md#海外版使用-api-key)
+> 
+> 每个章节包含完整的环境变量配置方法和 API KEY 获取地址。
 
 **步骤 2: 在 .gitlab-ci.yml 中添加 CodeBuddy 作业**
 
