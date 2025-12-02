@@ -36,7 +36,7 @@ CODEBUDDY.md 文件可以使用 `@path/to/import` 语法导入额外的文件。
 为避免潜在的冲突,导入在 markdown 代码范围和代码块内不被评估。
 
 ```
-此代码范围不会被视为导入: `@anthropic-ai/claude-code`
+此代码范围不会被视为导入: `@tencent-ai/codebuddy-code`
 ```
 
 导入的文件可以递归导入额外的文件,最大深度为 5 跳。您可以通过运行 `/memory` 命令查看加载了哪些记忆文件。
@@ -68,7 +68,7 @@ CodeBuddy 还会发现当前工作目录下子树中嵌套的 CODEBUDDY.md。它
 使用以下命令为您的代码库引导 CODEBUDDY.md:
 
 ```
-> /init 
+> /init
 ```
 
 <Tip>
@@ -243,7 +243,7 @@ $ codebuddy
 > Please help me refactor this code (请用中文回答)
 
 # 设置后 - 自动使用中文
-$ codebuddy  
+$ codebuddy
 > 请帮我重构这段代码
 CodeBuddy: 好的,我来帮您重构这段代码...
 ```
