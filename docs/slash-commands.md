@@ -29,6 +29,7 @@ CodeBuddy Code 支持斜杠命令,允许您在聊天中执行特殊操作、管�
 | `/terminal-setup` | | ✅ 支持 | 配置 Shift+Enter 快捷键绑定,用于在输入框中插入换行符。 |
 | `/todos` | | ✅ 支持 | 显示当前会话中的待办事项列表。 |
 | `/statusline` | | ✅ 支持 | 配置终端状态行显示,可以显示会话信息、模型状态等。 |
+| `/theme` | | ✅ 支持 | 打开主题选择面板,可选择和预览不同的终端主题(dark、light、colorblind-friendly、ANSI 等)。 |
 | `/export` | | ✅ 支持 | 导出当前对话到文件或剪贴板。 |
 | `/resume` | | ✅ 支持 | 恢复之前的会话。 |
 | `/sandbox` | | ✅ 支持 | 管理 Bash 命令沙箱模式,控制命令执行的安全策略。详见 [沙箱文档](bash-sandboxing.md)。 |
