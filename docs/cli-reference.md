@@ -42,6 +42,7 @@
 | `--resume`                       | 通过 ID 恢复特定会话,或在交互模式下选择                                                                                           | `codebuddy --resume abc123 "查询"`                                                                 |
 | `--continue`                     | 加载当前目录中最近的对话                                                                                                          | `codebuddy --continue`                                                                             |
 | `--dangerously-skip-permissions` | 跳过权限提示(谨慎使用)                                                                                                            | `codebuddy --dangerously-skip-permissions`                                                         |
+| `--ide`                          | 启动时自动连接到 IDE(如果恰好有一个有效的 IDE 可用且打开了当前工作目录)                                                          | `codebuddy --ide`                                                                                  |
 | `--sandbox`                      | 在沙箱中运行 CodeBuddy(详见下方[沙箱模式](#沙箱模式-beta))                                                                        | `codebuddy --sandbox "分析项目"`                                                                   |
 | `--debug`                        | 启用调试模式,支持可选的类别过滤                                                                                                   | `codebuddy --debug`                                                                                |
 
