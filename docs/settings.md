@@ -331,7 +331,7 @@ CodeBuddy Code 支持以下环境变量来控制其行为:
 | `CODEBUDDY_CODE_API_KEY_HELPER_TTL_MS` | 刷新凭据的间隔(毫秒)(使用 `apiKeyHelper` 时) ⚠️ *暂未支持* |
 | `CODEBUDDY_CODE_DISABLE_TERMINAL_TITLE` | 设置为 `1` 以禁用基于对话上下文的自动终端标题更新 ⚠️ *暂未支持* |
 | `CODEBUDDY_CODE_IDE_SKIP_AUTO_INSTALL` | 跳过 IDE 扩展的自动安装 ⚠️ *暂未支持* |
-| `CODEBUDDY_CODE_MAX_OUTPUT_TOKENS` | 设置大多数请求的最大输出 token 数 ⚠️ *暂未支持* |
+| `CODEBUDDY_CODE_MAX_OUTPUT_TOKENS` | 设置大多数请求的最大输出 token 数 |
 | `DISABLE_AUTOUPDATER` | 设置为 `1` 以禁用自动更新 ⚠️ *暂未支持* |
 | `DISABLE_COST_WARNINGS` | 设置为 `1` 以禁用成本警告消息 ⚠️ *暂未支持* |
 | `DISABLE_NON_ESSENTIAL_MODEL_CALLS` | 设置为 `1` 以禁用非关键路径的模型调用,如风味文本 ⚠️ *暂未支持* |
