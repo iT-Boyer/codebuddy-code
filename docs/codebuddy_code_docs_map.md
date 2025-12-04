@@ -3,7 +3,7 @@
 这是 CodeBuddy Code 所有文档页面及其标题的综合地图,便于 LLM 和用户快速导航。
 
 > **注意:** 本文件由自动化流程生成。请勿手动编辑。
-> 最后更新时间: 2025-11-28
+> 最后更新时间: 2025-12-04
 
 ## 文档结构
 
@@ -219,6 +219,64 @@
 * API 基础信息
 * API 端点列表
   * 1. Agent 接口
+
+### [ACP 协议集成](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/acp.md)
+
+* 快速开始
+  * 启动 ACP 模式
+* Zed 编辑器集成
+  * 配置步骤
+  * 配置说明
+* ACP 协议特性
+  * 工具代理机制
+  * 命令列表推送
+* 其他编辑器支持
+* 故障排除
+  * 连接失败
+  * 工具调用失败
+* 相关链接
+
+### [GitLab CI/CD 集成](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/gitlab-ci-cd.md)
+
+* 概述
+* 为什么在 GitLab CI/CD 中使用 CodeBuddy Code?
+* 工作原理
+* CodeBuddy 能做什么?
+* 配置指南
+  * 快速配置
+  * 手动配置(推荐用于生产环境)
+* 使用示例
+  * 将 Issue 转化为 MR
+  * 获取实现帮助
+  * 快速修复 Bug
+* 最佳实践
+  * CODEBUDDY.md 配置
+  * 安全考虑
+
+### [无头模式](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/headless.md)
+
+* 概述
+* 基本用法
+* 配置选项
+* 多轮对话
+* 输出格式
+  * 文本输出 (默认)
+  * JSON 输出
+  * 流式 JSON 输出
+* 输入格式
+  * 文本输入 (默认)
+  * 流式 JSON 输入
+
+### [沙箱使用指南](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/sandboxing.md)
+
+* 沙箱类型
+* 快速开始
+  * Container Sandbox (容器)
+  * E2B Sandbox (云端)
+  * Teleport 模式 (远程连接)
+* 沙箱复用机制
+  * 别名系统
+  * 默认行为
 
 ### [故障排查](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/troubleshooting.md)
 
@@ -437,6 +495,28 @@
   * 安全和权限
   * 网络和请求
 
+### [交互模式](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/interactive-mode.md)
+
+* 键盘快捷键
+  * 通用控制
+  * 多行输入
+  * 快速命令
+  * 编辑快捷键
+* Vim 编辑器模式
+  * 模式切换
+  * 导航 (NORMAL 模式)
+  * 编辑 (NORMAL 模式)
+* 命令历史
+  * 使用 Ctrl+R 反向搜索
+* 后台 Bash 命令
+  * 后台运行的工作原理
+  * 使用 `!` 前缀的 Bash 模式
+* 权限模式
+  * 可用模式
+  * 切换权限模式
+  * 权限规则
+* 相关文档
+
 ### [斜杠命令](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/slash-commands.md)
 
 * 内置斜杠命令 (Built-in Slash Commands)
@@ -476,6 +556,72 @@
 * 关于 Release Notes
 * 版本历史
 
+### [v2.12.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.12.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.11.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.11.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.10.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.10.1.md)
+
+* 问题修复
+
+### [v2.10.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.10.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.9.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.9.0.md)
+
+* 新功能
+
+### [v2.8.6](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.8.6.md)
+
+* 改进优化
+* 问题修复
+
+### [v2.8.5](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.8.5.md)
+
+* 文档增强
+
+### [v2.8.4](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.8.4.md)
+
+* 改进优化
+* 问题修复
+
+### [v2.8.3](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.8.3.md)
+
+* 改进优化
+* 问题修复
+
+### [v2.8.2](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.8.2.md)
+
+* 改进优化
+
+### [v2.8.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.8.1.md)
+
+* 改进优化
+* 问题修复
+
+### [v2.8.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.8.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.7.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.7.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
 ### [v2.6.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.6.1.md)
 
 * 改进优化
@@ -506,13 +652,13 @@
 
 ## 文档统计
 
-* **总计文档页面**: 30
+* **总计文档页面**: 50
 * **文档分类**: 4 个主要类别
   * 快速开始 (4 个页面)
-  * 构建与扩展 (10 个页面)
-  * 配置 (7 个页面)
+  * 构建与扩展 (14 个页面)
+  * 配置 (8 个页面)
   * 参考 (4 个页面)
-  * 发布说明 (5 个页面)
+  * 发布说明 (20 个页面)
 
 ---
 
