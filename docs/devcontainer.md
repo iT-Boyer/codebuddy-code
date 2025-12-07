@@ -352,10 +352,10 @@ fi
 - **隔离**：创建与主系统分离的安全开发环境
 
 ### 重要安全提示
-> 虽然开发容器提供了实质性的保护，但没有系统能够完全免疫所有攻击。当使用 `--dangerously-skip-permissions` 执行时，开发容器无法阻止恶意项目窃取容器内可访问的任何内容，包括 CodeBuddy Code 凭证。**我们建议仅在处理可信仓库时使用开发容器。** 始终保持良好的安全实践并监控 CodeBuddy 的活动。
+> 虽然开发容器提供了实质性的保护，但没有系统能够完全免疫所有攻击。当使用 `-y` (或 `--dangerously-skip-permissions`) 执行时，开发容器无法阻止恶意项目窃取容器内可访问的任何内容，包括 CodeBuddy Code 凭证。**我们建议仅在处理可信仓库时使用开发容器。** 始终保持良好的安全实践并监控 CodeBuddy 的活动。
 
 ### 无人值守操作
-容器增强的安全措施（隔离和防火墙规则）允许您运行 `codebuddy --dangerously-skip-permissions` 来绕过权限提示，实现无人值守操作。
+容器增强的安全措施（隔离和防火墙规则）允许您运行 `codebuddy -y` (或 `codebuddy --dangerously-skip-permissions`) 来绕过权限提示，实现无人值守操作。
 
 ---
 

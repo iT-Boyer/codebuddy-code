@@ -6,7 +6,7 @@
 
 无头模式允许您通过命令行脚本和自动化工具以编程方式运行 CodeBuddy Code,无需任何交互式 UI。
 
- > **⚠️ 重要提示:** `--dangerously-skip-permissions` 是非交互模式的必需参数。在使用 `-p/--print` 参数进行非交互式执行时,必须添加此参数才能执行需要授权的操作(文件读写、命令执行、网络请求等),否则这些操作会被阻止。仅在受信任的环境和明确的任务场景下使用此参数。详见 [CLI 参考](cli-reference.md)。
+ > **⚠️ 重要提示:** `-y` (或 `--dangerously-skip-permissions`) 是非交互模式的必需参数。在使用 `-p/--print` 参数进行非交互式执行时,必须添加此参数才能执行需要授权的操作(文件读写、命令执行、网络请求等),否则这些操作会被阻止。仅在受信任的环境和明确的任务场景下使用此参数。详见 [CLI 参考](cli-reference.md)。
 
 ## 基本用法
 
@@ -205,17 +205,17 @@ codebuddy -p --resume "$session_id" "生成风险执行摘要"
 
 * **遵守速率限制** 在进行多个请求时,通过在调用之间添加延迟
 
-* **使用 `--dangerously-skip-permissions`** 在非交互模式下执行需要授权的操作:
+* **使用 `-y`** 在非交互模式下执行需要授权的操作:
 
   ```bash
   # 非交互模式下的完整示例
   codebuddy -p "分析代码并运行测试" \
     --output-format json \
-    --dangerously-skip-permissions \
+    -y \
     --allowedTools "Bash,Read,Grep"
   ```
 
-  > **⚠️ 重要提示:** `--dangerously-skip-permissions` 是非交互模式的必需参数。在使用 `-p/--print` 参数进行非交互式执行时,必须添加此参数才能执行需要授权的操作(文件读写、命令执行、网络请求等),否则这些操作会被阻止。仅在受信任的环境和明确的任务场景下使用此参数。详见 [CLI 参考](cli-reference.md)。
+  > **⚠️ 重要提示:** `-y` (或 `--dangerously-skip-permissions`) 是非交互模式的必需参数。在使用 `-p/--print` 参数进行非交互式执行时,必须添加此参数才能执行需要授权的操作(文件读写、命令执行、网络请求等),否则这些操作会被阻止。仅在受信任的环境和明确的任务场景下使用此参数。详见 [CLI 参考](cli-reference.md)。
 
 ## 相关资源
 

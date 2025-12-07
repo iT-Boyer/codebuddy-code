@@ -41,12 +41,12 @@
 | `--permission-prompt-tool`       | 指定在非交互模式下处理权限提示的 MCP 工具                                                                                         | `codebuddy -p --permission-prompt-tool mcp_auth_tool "查询"`                                       |
 | `--resume`                       | 通过 ID 恢复特定会话,或在交互模式下选择                                                                                           | `codebuddy --resume abc123 "查询"`                                                                 |
 | `--continue`                     | 加载当前目录中最近的对话                                                                                                          | `codebuddy --continue`                                                                             |
-| `--dangerously-skip-permissions` | 跳过权限提示(谨慎使用)                                                                                                            | `codebuddy --dangerously-skip-permissions`                                                         |
+| `-y` / `--dangerously-skip-permissions` | 跳过权限提示(谨慎使用)                                                                                                            | `codebuddy -y` 或 `codebuddy --dangerously-skip-permissions`                                       |
 | `--ide`                          | 启动时自动连接到 IDE(如果恰好有一个有效的 IDE 可用且打开了当前工作目录)                                                          | `codebuddy --ide`                                                                                  |
 | `--sandbox`                      | 在沙箱中运行 CodeBuddy(详见下方[沙箱模式](#沙箱模式-beta))                                                                        | `codebuddy --sandbox "分析项目"`                                                                   |
 | `--debug`                        | 启用调试模式,支持可选的类别过滤                                                                                                   | `codebuddy --debug`                                                                                |
 
-> **重要提示**: 在使用 `-p/--print` 参数进行非交互式执行时,涉及文件读写、命令执行、网络请求等操作通常需要添加 `--dangerously-skip-permissions` 参数才能执行,否则操作会被阻止。
+> **重要提示**: 在使用 `-p/--print` 参数进行非交互式执行时,涉及文件读写、命令执行、网络请求等操作通常需要添加 `-y` (或 `--dangerously-skip-permissions`)参数才能执行,否则操作会被阻止。
 
 <Tip>
   `--output-format json` 参数特别适用于脚本和自动化,允许您以编程方式解析 CodeBuddy 的响应。
