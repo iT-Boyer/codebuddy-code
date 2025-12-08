@@ -339,7 +339,7 @@ CodeBuddy Code 支持以下环境变量来控制其行为:
 | `MAX_MCP_OUTPUT_TOKENS` | MCP 工具响应中允许的最大 token 数。当输出超过 10,000 个 token 时,CodeBuddy Code 会显示警告(默认: 25000) |
 | `MCP_TIMEOUT` | MCP 服务器启动的超时(毫秒) |
 | `MCP_TOOL_TIMEOUT` | MCP 工具执行的超时(毫秒) |
-| `NO_PROXY` | 将直接发出请求的域和 IP 列表,绕过代理 ⚠️ *暂未支持* |
+| `NO_PROXY` / `no_proxy` | 将直接发出请求的域和 IP 列表,绕过代理(支持逗号分隔,如: `localhost,.example.com`) |
 | `SLASH_COMMAND_TOOL_CHAR_BUDGET` | 显示给 [SlashCommand 工具](slash-commands.md#slashcommand-工具)的斜杠命令元数据的最大字符数(默认: 15000) ⚠️ *暂未支持* |
 | `USE_BUILTIN_RIPGREP` | 设置为 `0` 以使用系统安装的 `rg` 而不是 CodeBuddy Code 附带的 `rg` |
 
@@ -357,6 +357,9 @@ export CODEBUDDY_API_KEY="your-api-key"
 # 设置代理服务器(支持大小写格式)
 export HTTP_PROXY="http://proxy.example.com:8080"
 export HTTPS_PROXY="https://proxy.example.com:8080"
+
+# 设置代理绕过列表(可选)
+export NO_PROXY="localhost,127.0.0.1,.internal.example.com"
 
 # 设置自定义请求头 (多个 header 使用 \n 分隔)
 export CODEBUDDY_CUSTOM_HEADERS="X-Custom-Header: value1\nX-Another-Header: value2"
