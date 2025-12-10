@@ -12,12 +12,18 @@ CodeBuddy Code 无法控制您终端的主题,这由您的终端应用程序处�
 
 在 CodeBuddy Code 中输入换行符有以下几种方式:
 
+* **Ctrl+J**:跨平台快捷键,在多行输入时按 Ctrl+J 即可插入换行
 * **快速转义**:输入 `\` 后按 Enter 即可创建换行
-* **快捷键**:设置快捷键绑定来插入换行符
+* **Shift+Enter**:通过 `/terminal-setup` 命令自动配置(推荐)
 
-### 配置 Shift+Enter(VS Code 或 iTerm2):
+### 配置 Shift+Enter(推荐):
 
 在 CodeBuddy Code 中运行 `/terminal-setup` 命令,自动配置 Shift+Enter 快捷键。
+
+支持的终端:
+* **Windows**: Windows Terminal, VS Code, Cursor, Windsurf
+* **macOS**: iTerm2, Terminal.app, VS Code, Cursor, Windsurf
+* **跨平台**: Ghostty, WezTerm, Kitty, Alacritty, Warp, Hyper, Tabby
 
 ### 配置 Option+Enter(VS Code、iTerm2 或 macOS Terminal.app):
 
