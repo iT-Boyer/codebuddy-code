@@ -328,7 +328,7 @@ CodeBuddy Code 支持以下环境变量来控制其行为:
 
 | 环境变量 | 描述 |
 |----------|------|
-| `CODEBUDDY_CODE_API_KEY_HELPER_TTL_MS` | 刷新凭据的间隔(毫秒)(使用 `apiKeyHelper` 时) ⚠️ *暂未支持* |
+| `CODEBUDDY_CODE_API_KEY_HELPER_TTL_MS` | 刷新凭据的间隔(毫秒)(使用 `apiKeyHelper` 时)(默认: 300000) |
 | `CODEBUDDY_CODE_DISABLE_TERMINAL_TITLE` | 设置为 `1` 以禁用基于对话上下文的自动终端标题更新 |
 | `CODEBUDDY_CODE_IDE_SKIP_AUTO_INSTALL` | 跳过 IDE 扩展的自动安装 ⚠️ *暂未支持* |
 | `CODEBUDDY_CODE_MAX_OUTPUT_TOKENS` | 设置大多数请求的最大输出 token 数 |
