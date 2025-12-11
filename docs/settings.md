@@ -340,7 +340,7 @@ CodeBuddy Code 支持以下环境变量来控制其行为:
 | `MCP_TIMEOUT` | MCP 服务器启动的超时(毫秒) |
 | `MCP_TOOL_TIMEOUT` | MCP 工具执行的超时(毫秒) |
 | `NO_PROXY` / `no_proxy` | 将直接发出请求的域和 IP 列表,绕过代理(支持逗号分隔,如: `localhost,.example.com`) |
-| `SLASH_COMMAND_TOOL_CHAR_BUDGET` | 显示给 [SlashCommand 工具](slash-commands.md#slashcommand-工具)的斜杠命令元数据的最大字符数(默认: 15000) ⚠️ *暂未支持* |
+| `SLASH_COMMAND_TOOL_CHAR_BUDGET` | 显示给 [SlashCommand 工具](slash-commands.md#slashcommand-工具)的斜杠命令元数据的最大字符数(默认: 15000) |
 | `USE_BUILTIN_RIPGREP` | 设置为 `0` 以使用系统安装的 `rg` 而不是 CodeBuddy Code 附带的 `rg` |
 
 ### 使用示例
