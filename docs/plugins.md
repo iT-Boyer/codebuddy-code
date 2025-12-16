@@ -59,9 +59,9 @@ CodeBuddy Code 支持强大的插件系统，允许您扩展和定制 CLI 的功
 
 - **`extraKnownMarketplaces`**: 定义额外的插件市场
   - 键名为市场名称（如 `team-marketplace`）
-  - `source.source`: 市场类型，支持 `github` 和 `git`
-  - `source.repo`: GitHub 仓库路径（格式：`owner/repo`）
-  - `source.url`: Git 仓库 URL
+  - `source.source`: 市场类型，支持 `github`、`git` 和 `url`
+  - `source.repo`: GitHub 仓库路径（格式：`owner/repo`，仅当 source 为 `github` 时）
+  - `source.url`: Git 仓库 URL 或 HTTP(S) marketplace.json URL（仅当 source 为 `git` 或 `url` 时）
 
 - **`enabledPlugins`**: 指定要启用的插件
   - 键名格式：`插件名@市场名`
@@ -298,7 +298,7 @@ codebuddy plugin validate /path/to/marketplace
 codebuddy plugin validate https://github.com/username/plugin-repo
 ```
 
-验证命令会检查 `manifest.json` 或 `marketplace.json` 的格式和完整性。
+验证命令会检查 `plugin.json` 或 `marketplace.json` 的格式和完整性。
 
 ## 插件结构
 
@@ -306,18 +306,23 @@ codebuddy plugin validate https://github.com/username/plugin-repo
 
 ```
 my-plugin/
-├── manifest.json          # 插件清单文件（必需）
+├── .codebuddy-plugin/     # 元数据目录（必需）
+│   └── plugin.json        # 插件清单文件
 ├── commands/              # 命令目录（可选）
 │   └── example.md
+├── agents/                # 代理目录（可选）
+│   └── example.md
 ├── skills/                # 技能目录（可选）
-│   └── SKILL.md
-└── hooks/                 # Hooks 目录（可选）
-    └── hooks.json
+│   └── example/
+│       └── SKILL.md
+├── hooks/                 # Hooks 目录（可选）
+│   └── hooks.json
+└── .mcp.json              # MCP 配置文件（可选）
 ```
 
-### manifest.json 格式
+### plugin.json 格式
 
-插件清单文件定义插件的元数据和包含的组件：
+插件清单文件定义插件的元数据和包含的组件，位于 `.codebuddy-plugin/plugin.json`：
 
 ```json
 {
@@ -330,25 +335,12 @@ my-plugin/
   },
   "homepage": "https://github.com/username/my-plugin",
   "repository": "https://github.com/username/my-plugin",
-  "components": {
-    "commands": [
-      {
-        "id": "example",
-        "name": "example",
-        "path": "commands/example.md"
-      }
-    ],
-    "skills": [
-      {
-        "id": "skill",
-        "name": "skill",
-        "path": "skills/SKILL.md"
-      }
-    ],
-    "hooks": {
-      "path": "hooks/hooks.json"
-    }
-  }
+  "keywords": ["example"],
+  "category": "开发工具",
+  "commands": [],
+  "agents": [],
+  "skills": [],
+  "hooks": "./hooks/hooks.json"
 }
 ```
 
@@ -425,13 +417,16 @@ Hooks 允许在特定事件发生时自动执行操作。
 
 ```
 plugin-repo/
-├── marketplace.json       # 市场清单
+├── .codebuddy-plugin/
+│   └── marketplace.json       # 市场清单
 └── plugins/
     ├── plugin1/
-    │   ├── manifest.json
+    │   ├── .codebuddy-plugin/
+    │   │   └── plugin.json
     │   └── ...
     └── plugin2/
-        ├── manifest.json
+        ├── .codebuddy-plugin/
+        │   └── plugin.json
         └── ...
 ```
 
@@ -471,10 +466,12 @@ plugin-repo/
 
 ```
 local-plugins/
-├── marketplace.json
+├── .codebuddy-plugin/
+│   └── marketplace.json
 └── plugins/
     └── my-plugin/
-        ├── manifest.json
+        ├── .codebuddy-plugin/
+        │   └── plugin.json
         └── ...
 ```
 
