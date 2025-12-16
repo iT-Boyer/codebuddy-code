@@ -66,7 +66,7 @@ CodeBuddy Code 使用分层配置系统,让您能够在不同级别进行个性�
 | `autoCompactEnabled` | 开启自动压缩功能 | `true` |
 | `autoUpdates` | 自动更新设置 | `false` |
 | `alwaysThinkingEnabled` | 始终启用思考模式 | `true` |
-| `showTokensCounter` | 是否在界面中显示 Tokens 计数器 | `true` |
+| `showTokensCounter` | 是否在界面中显示 Tokens 计数器 | `false` |
 | `endpoint` | 自定义服务端点地址 | `"https://api.example.com"` |
 | `envRouteMode` | 环境路由模式配置 | `"production"` |
 | `sandbox` | Bash 沙箱配置,见[Bash沙箱设置](#bash沙箱设置) | `{"enabled": true}` |
