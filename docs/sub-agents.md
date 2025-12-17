@@ -509,7 +509,7 @@ Sub-agent可以调用其他sub-agent（如果有Task工具）：
 
 ## 最佳实践
 
-### 1. 从 Codebuddy 生成开始
+### 1. 从 CodeBuddy 生成开始
 
 **推荐流程**：
 1. 使用主agent生成初始sub-agent定义
@@ -634,7 +634,7 @@ Sub-agent 支持会话恢复，可以在之前的执行基础上继续工作。
 
 ### 动态Sub-agent选择
 
-Codebuddy 会基于上下文智能选择sub-agent。让`description`字段具体且面向行动，以获得最佳结果。
+CodeBuddy 会基于上下文智能选择sub-agent。让`description`字段具体且面向行动，以获得最佳结果。
 
 ### 性能考虑
 
