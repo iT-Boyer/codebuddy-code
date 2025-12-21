@@ -186,7 +186,20 @@ RUN sh -c "$(wget -O- https://github.com/deluan/zsh-in-docker/releases/download/
   -x
 
 # Install CodeBuddy Code
+# 手动安装方式：
 RUN npm install -g @tencent-ai/codebuddy-code@${CODEBUDDY_CODE_VERSION}
+
+# 也可以使用 Dev Containers Feature 替代（推荐）：
+# 在 devcontainer.json 中配置
+# "features": {
+#   "ghcr.io/devcontainers-contrib/features/codebuddy-code:1": {}  // 默认最新版本
+# }
+# 或指定版本：
+# "features": {
+#   "ghcr.io/devcontainers-contrib/features/codebuddy-code:1": {
+#     "version": "latest"  // 或具体版本如 "2.16.0"
+#   }
+# }
 
 
 # Copy and set up firewall script
@@ -389,3 +402,5 @@ fi
 - [Bash 沙箱](./bash-sandboxing.md)
 - [设置配置](./settings.md)
 - [GitLab CI/CD 集成](./gitlab-ci-cd.md)
+- 📖 [Official Dev Containers Docs](https://containers.dev/)
+- 🔗 [devcontainers-contrib/features](https://github.com/devcontainers-contrib/features)
