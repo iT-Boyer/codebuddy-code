@@ -16,9 +16,9 @@
 
 1. 使用现有的 CodeBuddy 账户或创建新账户
 2. 获取 API Key:
-   * **海外版**: 访问 https://www.codebuddy.ai/profile/access-keys
-   * **中国版**: 访问 https://copilot.tencent.com/profile/
-   * **iOA 版**: 访问 https://tencent.sso.copilot.tencent.com/profile/access-keys
+   * **海外版**: 访问 <https://www.codebuddy.ai/profile/keys>
+   * **中国版**: 访问 <https://copilot.tencent.com/profile/>
+   * **iOA 版**: 访问 <https://tencent.sso.copilot.tencent.com/profile/keys>
 3. 配置环境变量(详见下文)
 4. 每个用户需要完成以下步骤:
    * [检查系统要求](quickstart.md#系统要求)
