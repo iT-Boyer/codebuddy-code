@@ -1,0 +1,638 @@
+# TypeScript SDK 参考
+
+> **版本要求**：本文档针对 CodeBuddy Agent SDK v0.1.0 及以上版本。
+
+本文档提供 TypeScript SDK 的完整 API 参考。有关快速入门和使用示例，请参阅 [SDK 概览](sdk.md)。
+
+## 目录
+
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Functions](#functions)
+- [Unstable V2 API](#unstable-v2-api)
+- [Types](#types)
+- [Message Types](#message-types)
+- [Input Types](#input-types)
+
+## Requirements
+
+| 依赖 | 版本要求 |
+|------|---------|
+| Node.js | >= 18.0.0 |
+| TypeScript | >= 5.0.0（推荐） |
+
+**运行时支持**：
+- Node.js（推荐）
+- Bun
+- Deno
+
+## Installation
+
+```bash
+npm install @tencent-ai/agent-sdk
+```
+
+或使用其他包管理器：
+
+```bash
+yarn add @tencent-ai/agent-sdk
+pnpm add @tencent-ai/agent-sdk
+```
+
+### 环境变量
+
+| 变量名 | 说明 | 必需 |
+|--------|------|------|
+| `CODEBUDDY_CODE_PATH` | CodeBuddy CLI 可执行文件路径 | 可选 |
+
+## Functions
+
+### query()
+
+主要 API 入口，创建一个查询并返回消息流。
+
+```typescript
+function query(params: {
+  prompt: string | AsyncIterable<UserMessage>;
+  options?: Options;
+}): Query;
+```
+
+**参数**：
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `prompt` | `string \| AsyncIterable<UserMessage>` | 查询提示词或用户消息流 |
+| `options` | `Options` | 配置选项（可选） |
+
+**返回值**：`Query` - 扩展了 `AsyncGenerator<Message, void>` 的接口
+
+### Query 接口
+
+```typescript
+interface Query extends AsyncGenerator<Message, void> {
+  // 中断当前执行
+  interrupt(): Promise<void>;
+
+  // 动态修改权限模式
+  setPermissionMode(mode: PermissionMode): Promise<void>;
+
+  // 动态修改模型
+  setModel(model?: string): Promise<void>;
+
+  // 设置最大思考 token 数
+  setMaxThinkingTokens(tokens: number | null): Promise<void>;
+
+  // 获取支持的斜杠命令
+  supportedCommands(): Promise<SlashCommand[]>;
+
+  // 获取支持的模型列表
+  supportedModels(): Promise<ModelInfo[]>;
+
+  // 获取 MCP 服务器状态
+  mcpServerStatus(): Promise<McpServerStatus[]>;
+
+  // 获取账户信息
+  accountInfo(): Promise<AccountInfo>;
+
+  // 流式输入用户消息
+  streamInput(stream: AsyncIterable<UserMessage>): Promise<void>;
+}
+```
+
+### Constants
+
+```typescript
+// 所有支持的 Hook 事件
+const HOOK_EVENTS: readonly [
+  'PreToolUse',
+  'PostToolUse',
+  'PostToolUseFailure',
+  'Notification',
+  'UserPromptSubmit',
+  'SessionStart',
+  'SessionEnd',
+  'Stop',
+  'SubagentStart',
+  'SubagentStop',
+  'PreCompact',
+  'PermissionRequest'
+];
+
+// 所有退出原因
+const EXIT_REASONS: readonly [
+  'user_cancelled',
+  'tool_error',
+  'max_turns',
+  'max_budget_usd',
+  'completed',
+  'interrupted',
+  'hook_blocked'
+];
+```
+
+### Errors
+
+```typescript
+class AbortError extends Error {
+  // 当操作被中止时抛出
+}
+```
+
+## Unstable V2 API
+
+> **警告**：以下 API 处于实验阶段，接口可能在未来版本中变更。
+
+### unstable_v2_createSession()
+
+创建新的交互式会话。
+
+```typescript
+function unstable_v2_createSession(options: SessionOptions): Session;
+```
+
+### unstable_v2_resumeSession()
+
+恢复现有会话。
+
+```typescript
+function unstable_v2_resumeSession(
+  sessionId: string,
+  options: SessionOptions
+): Session;
+```
+
+### unstable_v2_prompt()
+
+单次查询便捷函数。
+
+```typescript
+function unstable_v2_prompt(
+  message: string,
+  options: SessionOptions
+): Promise<Message[]>;
+```
+
+### Session 接口
+
+```typescript
+interface Session {
+  // 会话 ID（初始化后可用）
+  readonly sessionId: string;
+
+  // 发送消息
+  send(message: string | UserMessage): Promise<void>;
+
+  // 获取响应流
+  stream(): AsyncGenerator<Message, void>;
+
+  // 关闭会话
+  close(): void;
+
+  // 异步释放
+  [Symbol.asyncDispose](): Promise<void>;
+}
+```
+
+### SessionOptions
+
+```typescript
+type SessionOptions = {
+  model: string;
+  pathToCodebuddyCode?: string;
+  executable?: 'node' | 'bun';
+  executableArgs?: string[];
+  env?: Record<string, string | undefined>;
+  canUseTool?: CanUseTool;
+};
+```
+
+## Types
+
+### Options
+
+完整配置选项：
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `abortController` | `AbortController` | 用于取消请求 |
+| `executable` | `'bun' \| 'deno' \| 'node'` | 运行时 |
+| `executableArgs` | `string[]` | 运行时参数 |
+| `pathToCodebuddyCode` | `string` | CLI 路径 |
+| `cwd` | `string` | 工作目录 |
+| `additionalDirectories` | `string[]` | 额外的目录 |
+| `env` | `Record<string, string \| undefined>` | 环境变量 |
+| `model` | `string` | 指定模型 |
+| `fallbackModel` | `string` | 备用模型 |
+| `maxThinkingTokens` | `number` | 最大思考 token 数 |
+| `allowedTools` | `string[]` | 允许的工具白名单 |
+| `disallowedTools` | `string[]` | 禁止的工具黑名单 |
+| `canUseTool` | `CanUseTool` | 权限回调函数 |
+| `permissionMode` | `PermissionMode` | 权限模式 |
+| `allowDangerouslySkipPermissions` | `boolean` | 允许跳过权限 |
+| `permissionPromptToolName` | `string` | 权限提示工具名 |
+| `continue` | `boolean` | 继续最近的会话 |
+| `resume` | `string` | 要恢复的会话 ID |
+| `resumeSessionAt` | `string` | 恢复到特定消息位置 |
+| `persistSession` | `boolean` | 持久化会话 |
+| `forkSession` | `boolean` | 分叉会话 |
+| `agents` | `Record<string, AgentDefinition>` | 自定义 Agent |
+| `hooks` | `Partial<Record<HookEvent, HookCallbackMatcher[]>>` | Hook 配置 |
+| `outputFormat` | `OutputFormat` | 输出格式 |
+| `systemPrompt` | `string \| { append: string }` | 系统提示词 |
+| `includePartialMessages` | `boolean` | 包含部分消息 |
+| `maxTurns` | `number` | 最大对话轮数 |
+| `mcpServers` | `Record<string, McpServerConfig>` | MCP 服务器配置 |
+| `strictMcpConfig` | `boolean` | 严格 MCP 配置 |
+| `sandbox` | `SandboxSettings` | 沙箱设置 |
+| `settingSources` | `SettingSource[]` | 配置源，控制加载哪些文件系统配置。默认不加载任何配置 |
+
+### SettingSource
+
+控制 SDK 从哪些文件系统位置加载配置。
+
+```typescript
+type SettingSource = 'user' | 'project' | 'local';
+```
+
+| 值 | 说明 | 位置 |
+|-----|------|------|
+| `'user'` | 全局用户设置 | `~/.codebuddy/settings.json` |
+| `'project'` | 项目共享设置 | `.codebuddy/settings.json` |
+| `'local'` | 项目本地设置 | `.codebuddy/settings.local.json` |
+
+**默认行为**：当 `settingSources` 未指定时，SDK **不加载任何文件系统配置**。这提供了完全干净的运行环境。
+
+```typescript
+// 默认：不加载任何配置（干净环境）
+const q = query({ prompt: '...' });
+
+// 加载项目配置
+const q = query({
+  prompt: '...',
+  options: { settingSources: ['project'] }
+});
+
+// 加载所有配置（类似 CLI 行为）
+const q = query({
+  prompt: '...',
+  options: { settingSources: ['user', 'project', 'local'] }
+});
+```
+
+### PermissionMode
+
+```typescript
+type PermissionMode =
+  | 'default'           // 默认模式，所有操作需确认
+  | 'acceptEdits'       // 自动批准文件编辑
+  | 'bypassPermissions' // 跳过所有权限检查
+  | 'plan'              // 规划模式，仅允许读取
+```
+
+### PermissionResult
+
+```typescript
+type PermissionResult =
+  | {
+      behavior: 'allow';
+      updatedInput: Record<string, unknown>;
+      updatedPermissions?: PermissionUpdate[];
+      toolUseID?: string;
+    }
+  | {
+      behavior: 'deny';
+      message: string;
+      interrupt?: boolean;
+      toolUseID?: string;
+    };
+```
+
+### CanUseTool
+
+```typescript
+type CanUseTool = (
+  toolName: string,
+  input: Record<string, unknown>,
+  options: CanUseToolOptions
+) => Promise<PermissionResult>;
+
+type CanUseToolOptions = {
+  signal: AbortSignal;
+  suggestions?: PermissionUpdate[];
+  blockedPath?: string;
+  decisionReason?: string;
+  toolUseID: string;
+  agentID?: string;
+};
+```
+
+### AgentDefinition
+
+```typescript
+type AgentDefinition = {
+  description: string;          // Agent 描述
+  prompt: string;               // 系统提示词
+  tools?: string[];             // 允许的工具
+  disallowedTools?: string[];   // 禁止的工具
+  model?: string;               // 使用的模型
+};
+```
+
+### McpServerConfig
+
+```typescript
+// Stdio 类型
+type McpStdioServerConfig = {
+  type?: 'stdio';
+  command: string;
+  args?: string[];
+  env?: Record<string, string>;
+};
+
+// SSE 类型
+type McpSSEServerConfig = {
+  type: 'sse';
+  url: string;
+  headers?: Record<string, string>;
+};
+
+// HTTP 类型
+type McpHttpServerConfig = {
+  type: 'http';
+  url: string;
+  headers?: Record<string, string>;
+};
+
+type McpServerConfig =
+  | McpStdioServerConfig
+  | McpSSEServerConfig
+  | McpHttpServerConfig;
+```
+
+### HookEvent
+
+```typescript
+type HookEvent =
+  | 'PreToolUse'
+  | 'PostToolUse'
+  | 'PostToolUseFailure'
+  | 'Notification'
+  | 'UserPromptSubmit'
+  | 'SessionStart'
+  | 'SessionEnd'
+  | 'Stop'
+  | 'SubagentStart'
+  | 'SubagentStop'
+  | 'PreCompact'
+  | 'PermissionRequest';
+```
+
+### HookCallback
+
+```typescript
+type HookCallback = (
+  input: HookInput,
+  toolUseID: string | undefined,
+  options: { signal: AbortSignal }
+) => Promise<HookJSONOutput>;
+
+interface HookCallbackMatcher {
+  matcher?: string;        // 匹配模式（支持正则）
+  hooks: HookCallback[];   // 回调函数列表
+  timeout?: number;        // 超时时间（毫秒）
+}
+```
+
+### HookJSONOutput
+
+```typescript
+// 同步输出
+type SyncHookJSONOutput = {
+  continue?: boolean;
+  suppressOutput?: boolean;
+  stopReason?: string;
+  decision?: 'approve' | 'block';
+  systemMessage?: string;
+  reason?: string;
+  hookSpecificOutput?: Record<string, unknown>;
+};
+
+// 异步输出
+type AsyncHookJSONOutput = {
+  async: true;
+  asyncTimeout?: number;
+};
+
+type HookJSONOutput = SyncHookJSONOutput | AsyncHookJSONOutput;
+```
+
+## Message Types
+
+### Message
+
+所有消息类型的联合：
+
+```typescript
+type Message =
+  | SystemMessage
+  | UserMessage
+  | AssistantMessage
+  | PartialAssistantMessage
+  | ResultMessage
+  | CompactBoundaryMessage
+  | StatusMessage
+  | ToolProgressMessage;
+```
+
+### SystemMessage
+
+```typescript
+type SystemMessage = {
+  type: 'system';
+  subtype: 'init';
+  uuid: string;
+  session_id: string;
+  apiKeySource?: string;
+  cwd?: string;
+  tools: string[];
+  mcp_servers?: Array<{ name: string; status: string }>;
+  model: string;
+  permissionMode: PermissionMode;
+  slash_commands?: string[];
+  codebuddy_code_version?: string;
+  skills?: string[];
+  plugins?: Array<{ name: string; path: string }>;
+};
+```
+
+### UserMessage
+
+```typescript
+type UserMessage = {
+  type: 'user';
+  uuid?: string;
+  session_id: string;
+  message: {
+    role: 'user';
+    content: string | ContentBlock[];
+  };
+  parent_tool_use_id: string | null;
+  isSynthetic?: boolean;
+  tool_use_result?: unknown;
+};
+```
+
+### AssistantMessage
+
+```typescript
+type AssistantMessage = {
+  type: 'assistant';
+  uuid: string;
+  session_id: string;
+  message: {
+    id: string;
+    type: 'message';
+    role: 'assistant';
+    model: string;
+    content: ContentBlock[];
+    stop_reason: StopReason | null;
+    stop_sequence: string | null;
+    usage: Usage;
+  };
+  parent_tool_use_id: string | null;
+  error?: string;
+};
+```
+
+### ResultMessage
+
+```typescript
+type ResultMessage =
+  | {
+      type: 'result';
+      subtype: 'success';
+      uuid: string;
+      session_id: string;
+      duration_ms: number;
+      duration_api_ms: number;
+      is_error: boolean;
+      num_turns: number;
+      result: string;
+      total_cost_usd: number;
+      usage: Usage;
+      permission_denials: PermissionDenial[];
+      structured_output?: unknown;
+    }
+  | {
+      type: 'result';
+      subtype: 'error_during_execution' | 'error_max_turns' | 'error_max_budget_usd';
+      uuid: string;
+      session_id: string;
+      duration_ms: number;
+      duration_api_ms: number;
+      is_error: boolean;
+      num_turns: number;
+      total_cost_usd: number;
+      usage: Usage;
+      permission_denials: PermissionDenial[];
+      errors?: string[];
+    };
+```
+
+### ContentBlock
+
+```typescript
+// 文本内容块
+interface TextContentBlock {
+  type: 'text';
+  text: string;
+}
+
+// 工具调用块
+interface ToolUseContentBlock {
+  type: 'tool_use';
+  id: string;
+  name: string;
+  input: Record<string, unknown>;
+}
+
+// 工具结果块
+interface ToolResultContentBlock {
+  type: 'tool_result';
+  tool_use_id: string;
+  content?: string | ContentBlock[];
+  is_error?: boolean;
+}
+
+type ContentBlock =
+  | TextContentBlock
+  | ToolUseContentBlock
+  | ToolResultContentBlock;
+```
+
+### Usage
+
+```typescript
+interface Usage {
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_input_tokens?: number | null;
+  cache_creation_input_tokens?: number | null;
+}
+```
+
+## Input Types
+
+### AskUserQuestionInput
+
+```typescript
+interface AskUserQuestionInput {
+  // 要询问的问题列表（1-4 个问题）
+  questions: AskUserQuestionQuestion[];
+  // 用户答案（由权限组件收集）
+  answers?: Record<string, string>;
+}
+```
+
+### AskUserQuestionQuestion
+
+```typescript
+interface AskUserQuestionQuestion {
+  // 完整问题文本（应以 ? 结尾）
+  question: string;
+  // 简短标签（最多 12 个字符）
+  header: string;
+  // 可用选项（2-4 个选项）
+  options: AskUserQuestionOption[];
+  // 是否允许多选
+  multiSelect: boolean;
+}
+```
+
+### AskUserQuestionOption
+
+```typescript
+interface AskUserQuestionOption {
+  // 显示文本（1-5 个单词）
+  label: string;
+  // 选项说明
+  description: string;
+}
+```
+
+### ToolInputMap
+
+```typescript
+interface ToolInputMap {
+  AskUserQuestion: AskUserQuestionInput;
+}
+
+type KnownToolName = keyof ToolInputMap;
+```
+
+## 相关文档
+
+- [SDK 概览](sdk.md) - 快速入门和使用示例
+- [Hook 参考指南](hooks.md) - 详细的 Hook 配置说明
+- [MCP 集成](mcp.md) - MCP 服务器配置指南
