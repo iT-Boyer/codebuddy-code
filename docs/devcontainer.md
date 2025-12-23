@@ -39,8 +39,68 @@ your-project/
 
 开发容器设置由**三个主要组件**构成：
 
+---
+
+### 🚀 安装 CodeBuddy Code（推荐方案）
+
+#### 方案 1：使用 Dev Containers Feature（推荐）
+
+**Dev Containers Feature** 是在 Dev Container 中安装 CodeBuddy Code 的**推荐方式**。它提供自动版本管理、与其他特性配置一致、简化维护等优势。
+
+**优势：**
+- ✅ **自动版本管理** - 轻松升级到最新版本或固定特定版本
+- ✅ **配置一致性** - 与其他 Dev Containers 特性采用相同配置方式
+- ✅ **简化维护** - 无需在 Dockerfile 中管理复杂的安装逻辑
+- ✅ **团队共享** - 易于在团队中统一配置
+
+**配置方法：**
+
+在 `devcontainer.json` 中的 `features` 字段添加配置：
+
+```json
+{
+    "name": "CodeBuddy Code Sandbox",
+    "features": {
+        "ghcr.io/devcontainers-contrib/features/codebuddy-code:1": {
+            "version": "latest"
+        }
+    },
+    // ... 其他配置
+}
+```
+
+**固定特定版本：**
+
+```json
+{
+    "features": {
+        "ghcr.io/devcontainers-contrib/features/codebuddy-code:1": {
+            "version": "2.16.0"
+        }
+    }
+}
+```
+
+**使用默认最新版本：**
+
+```json
+{
+    "features": {
+        "ghcr.io/devcontainers-contrib/features/codebuddy-code:1": {}
+    }
+}
+```
+
+#### 方案 2：在 Dockerfile 中手动安装
+
+如果需要更多控制或特殊场景，可在 Dockerfile 中手动安装。详见下方 **Dockerfile** 部分。
+
+---
+
 ### 1. devcontainer.json
 控制容器设置、管理扩展、配置卷挂载。
+
+**包含 Dev Containers Feature 的完整示例：**
 
 ```json
 {
@@ -49,9 +109,13 @@ your-project/
         "dockerfile": "Dockerfile",
         "args": {
             "TZ": "${localEnv:TZ:America/Los_Angeles}",
-            "CODEBUDDY_CODE_VERSION": "latest",
             "GIT_DELTA_VERSION": "0.18.2",
             "ZSH_IN_DOCKER_VERSION": "1.2.0"
+        }
+    },
+    "features": {
+        "ghcr.io/devcontainers-contrib/features/codebuddy-code:1": {
+            "version": "latest"
         }
     },
     "runArgs": [
@@ -101,8 +165,115 @@ your-project/
 }
 ```
 
+**关键配置说明：**
+- `features` - 声明使用 CodeBuddy Code Dev Containers Feature，支持版本管理
+- `version: "latest"` - 使用最新版本（可替换为具体版本号如 "2.16.0"）
+- 注意：使用 Feature 方式时，Dockerfile 中无需 `CODEBUDDY_CODE_VERSION` 参数
+
 ### 2. Dockerfile
 定义容器镜像、指定安装的工具。
+
+#### 使用 Feature 时的简化 Dockerfile
+
+如使用上方 Dev Containers Feature 安装 CodeBuddy Code，Dockerfile 可以更简洁（无需 `CODEBUDDY_CODE_VERSION` 参数和手动安装命令）：
+
+> 如果你选择使用 Dev Containers Feature 方式（推荐），可以参考下方"简化版 Dockerfile"。如需在 Dockerfile 中手动安装，可参考"完整版 Dockerfile"。
+
+**简化版 Dockerfile（推荐配合 Feature 使用）：**
+
+```dockerfile
+FROM node:20
+
+ARG TZ
+ENV TZ="$TZ"
+
+# Install basic development tools and iptables/ipset
+RUN apt-get update && apt-get install -y --no-install-recommends \
+  less \
+  git \
+  procps \
+  sudo \
+  fzf \
+  zsh \
+  man-db \
+  unzip \
+  gnupg2 \
+  gh \
+  iptables \
+  ipset \
+  iproute2 \
+  dnsutils \
+  aggregate \
+  jq \
+  nano \
+  vim \
+  && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Ensure default node user has access to /usr/local/share
+RUN mkdir -p /usr/local/share/npm-global && \
+  chown -R node:node /usr/local/share
+
+ARG USERNAME=node
+
+# Persist bash history.
+RUN SNIPPET="export PROMPT_COMMAND='history -a' && export HISTFILE=/commandhistory/.bash_history" \
+  && mkdir /commandhistory \
+  && touch /commandhistory/.bash_history \
+  && chown -R $USERNAME /commandhistory
+
+# Set `DEVCONTAINER` environment variable to help with orientation
+ENV DEVCONTAINER=true
+
+# Create workspace and config directories and set permissions
+RUN mkdir -p /workspace /home/node/.codebuddy && \
+  chown -R node:node /workspace /home/node/.codebuddy
+
+WORKDIR /workspace
+
+ARG GIT_DELTA_VERSION=0.18.2
+RUN ARCH=$(dpkg --print-architecture) && \
+  wget "https://github.com/dandavison/delta/releases/download/${GIT_DELTA_VERSION}/git-delta_${GIT_DELTA_VERSION}_${ARCH}.deb" && \
+  sudo dpkg -i "git-delta_${GIT_DELTA_VERSION}_${ARCH}.deb" && \
+  rm "git-delta_${GIT_DELTA_VERSION}_${ARCH}.deb"
+
+# Set up non-root user
+USER node
+
+# Install global packages
+ENV NPM_CONFIG_PREFIX=/usr/local/share/npm-global
+ENV PATH=$PATH:/usr/local/share/npm-global/bin
+
+# Set the default shell to zsh rather than sh
+ENV SHELL=/bin/zsh
+
+# Set the default editor and visual
+ENV EDITOR=nano
+ENV VISUAL=nano
+
+# Default powerline10k theme
+ARG ZSH_IN_DOCKER_VERSION=1.2.0
+RUN sh -c "$(wget -O- https://github.com/deluan/zsh-in-docker/releases/download/v${ZSH_IN_DOCKER_VERSION}/zsh-in-docker.sh)" -- \
+  -p git \
+  -p fzf \
+  -a "source /usr/share/doc/fzf/examples/key-bindings.zsh" \
+  -a "source /usr/share/doc/fzf/examples/completion.zsh" \
+  -a "export PROMPT_COMMAND='history -a' && export HISTFILE=/commandhistory/.bash_history" \
+  -x
+
+# CodeBuddy Code will be installed via Dev Containers Feature
+
+# Copy and set up firewall script
+COPY init-firewall.sh /usr/local/bin/
+USER root
+RUN chmod +x /usr/local/bin/init-firewall.sh && \
+  echo "node ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh" > /etc/sudoers.d/node-firewall && \
+  chmod 0440 /etc/sudoers.d/node-firewall
+USER node
+```
+
+#### 手动安装方式的完整 Dockerfile
+
+如需完全控制安装过程，可在 Dockerfile 中手动安装 CodeBuddy Code（此方案不使用 Dev Containers Feature）：
 
 ```dockerfile
 FROM node:20
@@ -185,22 +356,8 @@ RUN sh -c "$(wget -O- https://github.com/deluan/zsh-in-docker/releases/download/
   -a "export PROMPT_COMMAND='history -a' && export HISTFILE=/commandhistory/.bash_history" \
   -x
 
-# Install CodeBuddy Code
-# 手动安装方式：
+# Install CodeBuddy Code (manual installation method - only if not using Dev Containers Feature)
 RUN npm install -g @tencent-ai/codebuddy-code@${CODEBUDDY_CODE_VERSION}
-
-# 也可以使用 Dev Containers Feature 替代（推荐）：
-# 在 devcontainer.json 中配置
-# "features": {
-#   "ghcr.io/devcontainers-contrib/features/codebuddy-code:1": {}  // 默认最新版本
-# }
-# 或指定版本：
-# "features": {
-#   "ghcr.io/devcontainers-contrib/features/codebuddy-code:1": {
-#     "version": "latest"  // 或具体版本如 "2.16.0"
-#   }
-# }
-
 
 # Copy and set up firewall script
 COPY init-firewall.sh /usr/local/bin/
@@ -210,6 +367,8 @@ RUN chmod +x /usr/local/bin/init-firewall.sh && \
   chmod 0440 /etc/sudoers.d/node-firewall
 USER node
 ```
+
+> **注意：** 若使用此方式，devcontainer.json 中的 `build.args` 需包含 `"CODEBUDDY_CODE_VERSION"` 参数，且 `features` 字段中不应包含 CodeBuddy Code Feature。
 
 ### 3. init-firewall.sh
 建立网络安全规则。
