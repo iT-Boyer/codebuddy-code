@@ -180,21 +180,20 @@ Read 和 Edit 规则都遵循 [gitignore](https://git-scm.com/docs/gitignore) �
 **MCP**
 
 * `mcp__puppeteer` 匹配 `puppeteer` 服务器提供的任何工具(在 CodeBuddy Code 中配置的名称)
+* `mcp__puppeteer__*` 通配符语法,也匹配 `puppeteer` 服务器的所有工具
 * `mcp__puppeteer__puppeteer_navigate` 匹配 `puppeteer` 服务器提供的 `puppeteer_navigate` 工具
 
-<Warning>
-  与其他权限类型不同,MCP 权限不支持通配符(`*`)。
-
-  要批准 MCP 服务器的所有工具:
+<Tip>
+  要批准 MCP 服务器的所有工具,可以使用以下任一格式:
 
   * ✅ 使用: `mcp__github` (批准所有 GitHub 工具)
-  * ❌ 不要使用: `mcp__github__*` (不支持通配符)
+  * ✅ 使用: `mcp__github__*` (批准所有 GitHub 工具,与上一条等价)
 
   要仅批准特定工具,列出每一个:
 
   * ✅ 使用: `mcp__github__get_issue`
   * ✅ 使用: `mcp__github__list_issues`
-</Warning>
+</Tip>
 
 ### 权限配置示例
 
