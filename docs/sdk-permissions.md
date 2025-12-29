@@ -6,13 +6,13 @@
 
 ## 目录
 
-- [概述](#概述)
-- [权限模式](#权限模式)
-- [canUseTool 回调](#canusetool-回调)
+- [概述](#概述）
+- [权限模式](#权限模式）
+- [canUseTool 回调](#canusetool-回调）
 - [处理 AskUserQuestion](#处理-askuserquestion)
-- [工具白名单/黑名单](#工具白名单黑名单)
-- [最佳实践](#最佳实践)
-- [相关文档](#相关文档)
+- [工具白名单/黑名单](#工具白名单黑名单）
+- [最佳实践](#最佳实践）
+- [相关文档](#相关文档）
 
 ## 概述
 
@@ -181,7 +181,7 @@ const q = query({
     model: 'deepseek-v3.1',
     canUseTool: async (toolName, input, options) => {
       console.log(`\n🔧 工具请求: ${toolName}`);
-      console.log(`   参数:`, JSON.stringify(input, null, 2));
+      console.log(`   参数:`, JSON.stringify(input, null，2));
 
       // 只读工具自动允许
       const readOnlyTools = ['Read', 'Glob', 'Grep'];
@@ -229,8 +229,8 @@ async def can_use_tool(
     input_data: dict,
     options: CanUseToolOptions
 ):
-    print(f"\n🔧 工具请求: {tool_name}")
-    print(f"   参数: {input_data}")
+    print(f"\n🔧 工具请求： {tool_name}")
+    print(f"   参数： {input_data}")
 
     # 只读工具自动允许
     read_only_tools = ["Read", "Glob", "Grep"]
@@ -313,7 +313,7 @@ async def can_use_tool(tool_name, input_data, options):
 {
   questions: [
     {
-      question: "使用哪个数据库?",
+      question: "使用哪个数据库？",
       header: "数据库",
       options: [
         { label: "PostgreSQL", description: "关系型数据库" },
@@ -363,12 +363,12 @@ async def can_use_tool(tool_name, input_data, options):
         answers = {}
 
         for q in questions:
-            print(f"问题: {q['question']}")
+            print(f"问题： {q['question']}")
             for i, opt in enumerate(q["options"]):
                 print(f"  {i + 1}. {opt['label']}")
 
             # 获取用户输入
-            choice = int(input("选择 (1/2/...): ")) - 1
+            choice = int(input("选择 （1/2/...): ")) - 1
             answers[q["question"]] = q["options"][choice]["label"]
 
         return PermissionResultAllow(

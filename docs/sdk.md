@@ -8,18 +8,18 @@ CodeBuddy Agent SDK 允许你在应用程序中以编程方式控制 CodeBuddy A
 ## 目录
 
 - [为什么使用 SDK](#为什么使用-sdk)
-- [你可以构建什么](#你可以构建什么)
-- [功能概览](#功能概览)
-- [安装](#安装)
-- [基础用法](#基础用法)
-- [配置选项](#配置选项)
+- [你可以构建什么](#你可以构建什么）
+- [功能概览](#功能概览）
+- [安装](#安装）
+- [基础用法](#基础用法）
+- [配置选项](#配置选项）
 - [环境隔离（settingSources）](#环境隔离settingsources)
-- [权限控制](#权限控制)
-- [多轮对话](#多轮对话)
-- [Hook 系统](#hook-系统)
-- [扩展能力](#扩展能力)
-- [错误处理](#错误处理)
-- [相关文档](#相关文档)
+- [权限控制](#权限控制）
+- [多轮对话](#多轮对话）
+- [Hook 系统](#hook-系统）
+- [扩展能力](#扩展能力）
+- [错误处理](#错误处理）
+- [相关文档](#相关文档）
 
 ## 为什么使用 SDK
 
@@ -137,7 +137,7 @@ options = CodeBuddyAgentOptions(
 
 :::
 
-详细的认证配置说明（包括 `CODEBUDDY_AUTH_TOKEN`、`CODEBUDDY_BASE_URL` 等）请参阅 [环境变量](settings.md#环境变量)。
+详细的认证配置说明（包括 `CODEBUDDY_AUTH_TOKEN`、`CODEBUDDY_BASE_URL` 等）请参阅 [环境变量](settings.md#环境变量）。
 
 ### 其他环境变量
 
@@ -211,8 +211,8 @@ asyncio.run(main())
 for await (const message of q) {
   if (message.type === 'result') {
     if (message.subtype === 'success') {
-      console.log('完成！耗时:', message.duration_ms, 'ms');
-      console.log('费用:', message.total_cost_usd, 'USD');
+      console.log('完成！耗时：', message.duration_ms, 'ms');
+      console.log('费用：', message.total_cost_usd, 'USD');
     } else {
       console.log('执行出错');
     }
@@ -226,8 +226,8 @@ from codebuddy_agent_sdk import ResultMessage
 async for message in query(prompt="...", options=options):
     if isinstance(message, ResultMessage):
         if message.subtype == "success":
-            print(f"完成！耗时: {message.duration_ms} ms")
-            print(f"费用: {message.total_cost_usd} USD")
+            print(f"完成！耗时： {message.duration_ms} ms")
+            print(f"费用： {message.total_cost_usd} USD")
         else:
             print("执行出错")
 ```
@@ -246,7 +246,7 @@ for await (const message of q) {
     case 'system':
       // 会话初始化消息
       console.log('会话 ID:', message.session_id);
-      console.log('可用工具:', message.tools);
+      console.log('可用工具：', message.tools);
       break;
 
     case 'assistant':
@@ -264,7 +264,7 @@ for await (const message of q) {
 
     case 'result':
       // 查询完成
-      console.log('执行完成，耗时:', message.duration_ms, 'ms');
+      console.log('执行完成，耗时：', message.duration_ms, 'ms');
       break;
   }
 }
@@ -280,7 +280,7 @@ async for message in query(prompt="...", options=options):
     if isinstance(message, SystemMessage):
         # 会话初始化消息
         print(f"会话 ID: {message.data.get('session_id')}")
-        print(f"可用工具: {message.data.get('tools')}")
+        print(f"可用工具： {message.data.get('tools')}")
 
     elif isinstance(message, AssistantMessage):
         # AI 助手响应
@@ -294,7 +294,7 @@ async for message in query(prompt="...", options=options):
 
     elif isinstance(message, ResultMessage):
         # 查询完成
-        print(f"执行完成，耗时: {message.duration_ms} ms")
+        print(f"执行完成，耗时： {message.duration_ms} ms")
 ```
 
 :::
@@ -391,7 +391,7 @@ options = CodeBuddyAgentOptions(
 const q = query({
   prompt: '...',
   options: {
-    maxTurns: 20         // 最大对话轮数
+    maxTurns：20         // 最大对话轮数
   }
 });
 ```
@@ -621,7 +621,7 @@ async def can_use_tool(tool_name, input_data, options):
         for dangerous in dangerous_commands:
             if dangerous in command:
                 return PermissionResultDeny(
-                    message=f"危险命令被拦截: {dangerous}",
+                    message=f"危险命令被拦截： {dangerous}",
                     interrupt=True  # 中断整个会话
                 )
     return PermissionResultAllow(updated_input=input_data)
@@ -744,7 +744,7 @@ const q = query({
         matcher: 'Bash',  // 只匹配 Bash 工具
         hooks: [
           async (input, toolUseId) => {
-            console.log('即将执行命令:', input.command);
+            console.log('即将执行命令：', input.command);
 
             // 可以阻止执行
             if (input.command.includes('rm')) {
@@ -767,7 +767,7 @@ const q = query({
 from codebuddy_agent_sdk import HookMatcher, HookContext
 
 async def pre_tool_hook(input_data, tool_use_id, context: HookContext):
-    print(f"即将执行命令: {input_data.get('command')}")
+    print(f"即将执行命令： {input_data.get('command')}")
 
     # 可以阻止执行
     if "rm" in input_data.get("command", ""):
@@ -930,7 +930,7 @@ async def can_use_tool(tool_name, input_data, options):
         answers = {}
 
         for q in questions:
-            print(f"问题: {q['question']}")
+            print(f"问题： {q['question']}")
             # 这里可以接入实际的用户交互
             answers[q["question"]] = q["options"][0]["label"]
 
@@ -959,7 +959,7 @@ try {
   if (error instanceof AbortError) {
     console.log('操作被中止');
   } else {
-    console.error('发生错误:', error);
+    console.error('发生错误：', error);
   }
 }
 ```
@@ -974,18 +974,18 @@ try:
     async for message in query(prompt="..."):
         pass
 except CLINotFoundError as e:
-    print(f"CLI 未找到: {e}")
+    print(f"CLI 未找到： {e}")
 except CLIConnectionError as e:
-    print(f"连接失败: {e}")
+    print(f"连接失败： {e}")
 except CodeBuddySDKError as e:
-    print(f"SDK 错误: {e}")
+    print(f"SDK 错误： {e}")
 ```
 
 :::
 
 ## 最佳实践
 
-1. **权限控制**：在生产环境中使用 `canUseTool` 实现细粒度权限，避免使用 `bypassPermissions`
+1. **权限控制**：在生产环境中使用 `canUseTool` 实现细粒度权限,避免使用 `bypassPermissions`
 2. **资源限制**：使用 `maxTurns` 限制执行范围，防止意外的资源消耗
 3. **错误处理**：始终处理 `result` 消息中的错误状态
 4. **Hook 超时**：为 Hook 设置合理的超时时间

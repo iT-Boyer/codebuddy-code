@@ -2,22 +2,22 @@
 
 > 为 CodeBuddy Code 创建自定义状态行以显示上下文信息
 
-通过自定义状态行让 CodeBuddy Code 更具个性化,状态行显示在 CodeBuddy Code 界面的底部,类似于 Oh-my-zsh 等 shell 中的终端提示符(PS1)的工作方式。
+通过自定义状态行让 CodeBuddy Code 更具个性化，状态行显示在 CodeBuddy Code 界面的底部，类似于 Oh-my-zsh 等 shell 中的终端提示符(PS1)的工作方式。
 
 ## 创建自定义状态行
 
-您可以选择以下方式之一:
+您可以选择以下方式之一：
 
 * 运行 `/statusline` 让 CodeBuddy Code 帮助您设置自定义状态行。默认情况下,它会尝试复制您终端的提示符,但您可以向 CodeBuddy Code 提供有关所需行为的额外说明,例如 `/statusline 用橙色显示模型名称`
 
-* 直接在您的 `.codebuddy/settings.json` 中添加 `statusLine` 命令:
+* 直接在您的 `.codebuddy/settings.json` 中添加 `statusLine` 命令：
 
 ```json
 {
   "statusLine": {
     "type": "command",
     "command": "~/.codebuddy/statusline.sh",
-    "padding": 0 // 可选: 设置为 0 让状态行延伸到边缘
+    "padding"：0 // 可选： 设置为 0 让状态行延伸到边缘
   }
 }
 ```
@@ -28,11 +28,11 @@
 * 更新最多每 300ms 运行一次
 * 命令输出的第一行 stdout 成为状态行文本
 * 支持 ANSI 颜色代码来设置状态行样式
-* CodeBuddy Code 通过 stdin 以 JSON 格式向您的脚本传递有关当前会话的上下文信息(模型、目录等)
+* CodeBuddy Code 通过 stdin 以 JSON 格式向您的脚本传递有关当前会话的上下文信息（模型、目录等）
 
 ## JSON 输入结构
 
-您的状态行命令通过 stdin 接收 JSON 格式的结构化数据:
+您的状态行命令通过 stdin 接收 JSON 格式的结构化数据：
 
 ```json
 {
@@ -53,11 +53,11 @@
     "name": "default"
   },
   "cost": {
-    "total_cost_usd": 0.01234,
-    "total_duration_ms": 45000,
-    "total_api_duration_ms": 2300,
-    "total_lines_added": 156,
-    "total_lines_removed": 23
+    "total_cost_usd"：0.01234,
+    "total_duration_ms"：45000,
+    "total_api_duration_ms"：2300,
+    "total_lines_added"：156,
+    "total_lines_removed"：23
   }
 }
 ```
@@ -240,7 +240,7 @@ process.stdin.on('end', () => {
 
 ### 助手函数方法
 
-对于更复杂的 bash 脚本,您可以创建助手函数:
+对于更复杂的 bash 脚本，您可以创建助手函数：
 
 ```bash
 #!/bin/bash
@@ -386,13 +386,13 @@ echo -e "[$MODEL] 📁 ${DIR##*/} | 💰 $COST_DISPLAY"
 ## 提示
 
 * 保持状态行简洁 - 它应该适合一行
-* 使用 emoji(如果您的终端支持)和颜色使信息易于浏览
-* 在 Bash 中使用 `jq` 进行 JSON 解析(参见上面的示例)
-* 通过使用模拟 JSON 输入手动运行脚本来测试您的脚本:
+* 使用 emoji（如果您的终端支持）和颜色使信息易于浏览
+* 在 Bash 中使用 `jq` 进行 JSON 解析（参见上面的示例）
+* 通过使用模拟 JSON 输入手动运行脚本来测试您的脚本：
   ```bash
   echo '{"model":{"display_name":"测试"},"workspace":{"current_dir":"/test"}}' | ./statusline.sh
   ```
-* 如果需要,考虑缓存昂贵的操作(如 git status)
+* 如果需要，考虑缓存昂贵的操作（如 git status)
 * 确保脚本输出是有效的 UTF-8,以正确显示中文和 emoji
 
 ## 常用 ANSI 颜色代码
@@ -436,15 +436,15 @@ NC='\033[0m' # No Color
 
 ### 状态行不显示
 
-* 检查脚本是否可执行: `chmod +x ~/.codebuddy/statusline.sh`
-* 确保脚本输出到 stdout(不是 stderr)
-* 验证 JSON 路径正确: `echo '{}' | ~/.codebuddy/statusline.sh`
+* 检查脚本是否可执行： `chmod +x ~/.codebuddy/statusline.sh`
+* 确保脚本输出到 stdout（不是 stderr)
+* 验证 JSON 路径正确： `echo '{}' | ~/.codebuddy/statusline.sh`
 
 ### 中文或 emoji 显示乱码
 
 * 确保终端支持 UTF-8 编码
 * 检查脚本文件保存为 UTF-8 格式
-* 在脚本开头添加: `export LANG=zh_CN.UTF-8`
+* 在脚本开头添加： `export LANG=zh_CN.UTF-8`
 
 ### 颜色不显示
 
@@ -460,7 +460,7 @@ NC='\033[0m' # No Color
 
 ### 脚本执行缓慢
 
-* 缓存昂贵的操作(如 git status)
+* 缓存昂贵的操作（如 git status)
 * 避免在状态行脚本中进行网络请求
 * 使用后台进程更新缓存的信息
 
@@ -468,21 +468,21 @@ NC='\033[0m' # No Color
 
 ### 用户级配置
 
-在 `~/.codebuddy/settings.json` 中:
+在 `~/.codebuddy/settings.json` 中：
 
 ```json
 {
   "statusLine": {
     "type": "command",
     "command": "~/.codebuddy/statusline.sh",
-    "padding": 0
+    "padding"：0
   }
 }
 ```
 
 ### 项目级配置
 
-在 `.codebuddy/settings.json` 中:
+在 `.codebuddy/settings.json` 中：
 
 ```json
 {
@@ -497,12 +497,12 @@ NC='\033[0m' # No Color
 
 ## 实用工具推荐
 
-* **jq**: JSON 解析工具,必备
-* **bc**: 用于浮点数计算(成本比较)
-* **git**: 显示分支和状态信息
-* **date**: 显示时间信息
+* **jq**: JSON 解析工具，必备
+* **bc**：用于浮点数计算（成本比较）
+* **git**：显示分支和状态信息
+* **date**：显示时间信息
 
-安装:
+安装：
 ```bash
 # macOS
 brew install jq bc
@@ -522,4 +522,4 @@ sudo yum install jq bc
 
 ---
 
-*通过自定义状态行,让 CodeBuddy Code 更符合您的工作风格*
+*通过自定义状态行，让 CodeBuddy Code 更符合您的工作风格*

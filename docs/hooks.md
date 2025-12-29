@@ -9,19 +9,19 @@ Hook（钩子）允许你在 CodeBuddy Code 的会话生命周期内插入自定
 
 ## 目录
 
-- [功能概览](#功能概览)
-- [配置](#配置)
-- [结构](#结构)
-- [项目特定的 Hook 脚本](#项目特定的-hook-脚本)
+- [功能概览](#功能概览）
+- [配置](#配置）
+- [结构](#结构）
+- [项目特定的 Hook 脚本](#项目特定的-hook-脚本）
 - [插件 Hooks](#插件-hooks)
 - [基于提示词的 Hooks](#基于提示词的-hooks)
-- [Hook 事件](#hook-事件)
-- [Hook 输入](#hook-输入)
-- [Hook 输出](#hook-输出)
-- [使用 MCP 工具](#使用-mcp-工具)
-- [安全注意事项](#安全注意事项)
-- [Hook 执行详情](#hook-执行详情)
-- [调试](#调试)
+- [Hook 事件](#hook-事件）
+- [Hook 输入](#hook-输入）
+- [Hook 输出](#hook-输出）
+- [使用 MCP 工具](#使用-mcp-工具）
+- [安全注意事项](#安全注意事项）
+- [Hook 执行详情](#hook-执行详情）
+- [调试](#调试）
 
 ---
 
@@ -38,7 +38,7 @@ Hook（钩子）允许你在 CodeBuddy Code 的会话生命周期内插入自定
 
 ## 配置
 
-CodeBuddy Code hooks 存储在你的设置文件中:
+CodeBuddy Code hooks 存储在你的设置文件中：
 
 | 作用域 | 文件路径 | 说明 |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ CodeBuddy Code hooks 存储在你的设置文件中:
 
 ## 结构
 
-Hooks 按匹配器组织,每个匹配器可以有多个 hooks:
+Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
 
 ```json
 {
@@ -69,19 +69,19 @@ Hooks 按匹配器组织,每个匹配器可以有多个 hooks:
 }
 ```
 
-**关键字段:**
+**关键字段：**
 
-- **matcher**: 用于匹配工具名称的模式，区分大小写(仅适用于 PreToolUse 和 PostToolUse)
-  - 简单字符串精确匹配: `Write` 仅匹配 Write 工具
-  - 支持正则表达式: `Edit|Write` 或 `Web.*`
+- **matcher**：用于匹配工具名称的模式，区分大小写（仅适用于 PreToolUse 和 PostToolUse)
+  - 简单字符串精确匹配： `Write` 仅匹配 Write 工具
+  - 支持正则表达式： `Edit|Write` 或 `Web.*`
   - 使用 `*` 匹配所有工具。也可以使用空字符串(`""`)或留空匹配器。
-- **hooks**: 当模式匹配时执行的 hooks 数组
-  - **type**: Hook 执行类型 - `"command"` 用于 bash 命令，或 `"prompt"` 用于基于 LLM 的评估（暂未支持）
-  - **command**: (对于 type: `"command"`) 要执行的 bash 命令(可以使用 `$CODEBUDDY_PROJECT_DIR` 环境变量)
-  - **prompt**: (对于 type: `"prompt"`) 发送给 LLM 进行评估的提示词（暂未支持）
-  - **timeout**: (可选) hook 运行多长时间（以秒为单位）后取消该特定 hook
+- **hooks**：当模式匹配时执行的 hooks 数组
+  - **type**: Hook 执行类型 - `"command"` 用于 bash 命令,或 `"prompt"` 用于基于 LLM 的评估（暂未支持）
+  - **command**: （对于 type: `"command"`) 要执行的 bash 命令（可以使用 `$CODEBUDDY_PROJECT_DIR` 环境变量）
+  - **prompt**: （对于 type: `"prompt"`) 发送给 LLM 进行评估的提示词（暂未支持）
+  - **timeout**: （可选） hook 运行多长时间（以秒为单位）后取消该特定 hook
 
-对于不使用匹配器的事件(如 UserPromptSubmit、Stop 和 SubagentStop)，你可以省略 matcher 字段:
+对于不使用匹配器的事件（如 UserPromptSubmit、Stop 和 SubagentStop)，你可以省略 matcher 字段：
 
 ```json
 {
@@ -102,7 +102,7 @@ Hooks 按匹配器组织,每个匹配器可以有多个 hooks:
 
 ## 项目特定的 Hook 脚本
 
-你可以使用环境变量 `CODEBUDDY_PROJECT_DIR`(仅在 CodeBuddy Code 生成 hook 命令时可用)来引用存储在项目中的脚本:
+你可以使用环境变量 `CODEBUDDY_PROJECT_DIR`（仅在 CodeBuddy Code 生成 hook 命令时可用）来引用存储在项目中的脚本：
 
 ```json
 {
@@ -126,14 +126,14 @@ Hooks 按匹配器组织,每个匹配器可以有多个 hooks:
 
 插件可以提供与用户和项目 hooks 无缝集成的 hooks。启用插件时，插件 hooks 会自动与你的配置合并。
 
-**插件 hooks 的工作方式:**
+**插件 hooks 的工作方式：**
 
 - 插件 hooks 在插件的 `hooks/hooks.json` 文件中定义，或在 hooks 字段提供的自定义路径的文件中定义
 - 当插件启用时，其 hooks 会与用户和项目 hooks 合并
 - 来自不同来源的多个 hooks 可以响应同一事件
 - 插件 hooks 使用 `${CODEBUDDY_PLUGIN_ROOT}` 环境变量来引用插件文件
 
-插件 hook 配置示例:
+插件 hook 配置示例：
 
 ```json
 {
@@ -146,7 +146,7 @@ Hooks 按匹配器组织,每个匹配器可以有多个 hooks:
           {
             "type": "command",
             "command": "${CODEBUDDY_PLUGIN_ROOT}/scripts/format.sh",
-            "timeout": 30
+            "timeout"：30
           }
         ]
       }
@@ -159,11 +159,11 @@ Hooks 按匹配器组织,每个匹配器可以有多个 hooks:
 
 **注：该功能暂未支持。**
 
-除了 bash 命令 hooks(`type: "command"`)，CodeBuddy Code 还支持基于提示词的 hooks(`type: "prompt"`)，使用 LLM 来评估是否允许或阻止某个操作。
+除了 bash 命令 hooks(`type: "command"`),CodeBuddy Code 还支持基于提示词的 hooks(`type: "prompt"`)，使用 LLM 来评估是否允许或阻止某个操作。
 
 ### 基于提示词的 hooks 如何工作
 
-基于提示词的 hooks 不是执行 bash 命令，而是:
+基于提示词的 hooks 不是执行 bash 命令，而是：
 
 1. 将 hook 输入和你的提示词发送给快速 LLM
 2. LLM 使用包含决策的结构化 JSON 响应
@@ -188,25 +188,25 @@ Hooks 按匹配器组织,每个匹配器可以有多个 hooks:
 }
 ```
 
-**字段:**
+**字段：**
 
-- **type**: 必须为 `"prompt"`
-- **prompt**: 发送给 LLM 的提示词文本
+- **type**：必须为 `"prompt"`
+- **prompt**：发送给 LLM 的提示词文本
   - 使用 `$ARGUMENTS` 作为 hook 输入 JSON 的占位符
   - 如果不存在 `$ARGUMENTS`，输入 JSON 会附加到提示词后
-- **timeout**: (可选) 超时时间(秒)(默认: 30 秒)
+- **timeout**: （可选） 超时时间（秒）（默认： 30 秒）
 
 ### 响应模式
 
-LLM 必须使用包含以下内容的 JSON 响应:
+LLM 必须使用包含以下内容的 JSON 响应：
 
 ```jsonc
 {
   "decision": "approve" | "block",
   "reason": "Explanation for the decision",
-  "continue": false,  // 可选: 完全停止 CodeBuddy
-  "stopReason": "Message shown to user",  // 可选: 自定义停止消息
-  "systemMessage": "Warning or context"  // 可选: 显示给用户
+  "continue": false,  // 可选： 完全停止 CodeBuddy
+  "stopReason": "Message shown to user",  // 可选： 自定义停止消息
+  "systemMessage": "Warning or context"  // 可选： 显示给用户
 }
 ```
 
@@ -230,7 +230,7 @@ LLM 必须使用包含以下内容的 JSON 响应:
 
 在 CodeBuddy 创建工具参数之后、处理工具调用之前运行。
 
-**常见匹配器:**
+**常见匹配器：**
 
 - `Task` - 子代理任务
 - `Bash` - Shell 命令
@@ -252,11 +252,11 @@ LLM 必须使用包含以下内容的 JSON 响应:
 **常见匹配器（部分支持）:**
 
 - `permission_prompt` - 来自 CodeBuddy Code 的权限请求
-- `idle_prompt` - 当 CodeBuddy 等待用户输入时(空闲时间超过 60 秒后)
+- `idle_prompt` - 当 CodeBuddy 等待用户输入时（空闲时间超过 60 秒后）
 - `auth_success` - 身份验证成功通知
 - `elicitation_dialog` - 当 CodeBuddy Code 需要 MCP 工具引导的输入时（暂未支持）
 
-示例:
+示例：
 
 ```json
 {
@@ -295,22 +295,22 @@ LLM 必须使用包含以下内容的 JSON 响应:
 
 ### SubagentStop
 
-在 CodeBuddy Code 子代理(Task 工具调用)完成响应时运行。
+在 CodeBuddy Code 子代理(Task 工具调用）完成响应时运行。
 
 ### PreCompact
 
 在 CodeBuddy Code 即将运行压缩操作之前运行。
 
-**匹配器:**
+**匹配器：**
 
 - `manual` - 从 `/compact` 调用
-- `auto` - 从自动压缩调用(由于上下文窗口已满)
+- `auto` - 从自动压缩调用（由于上下文窗口已满）
 
 ### SessionStart
 
 在 CodeBuddy Code 启动新会话或恢复现有会话时运行。
 
-**匹配器:**
+**匹配器：**
 
 - `startup` - 从启动调用
 - `resume` - 从 `--resume`、`--continue` 或 `/resume` 调用
@@ -321,7 +321,7 @@ LLM 必须使用包含以下内容的 JSON 响应:
 
 在 CodeBuddy Code 会话结束时运行。用于清理任务、记录会话统计信息或保存会话状态。
 
-**reason 字段将是以下之一:**
+**reason 字段将是以下之一：**
 
 - `clear` - 使用 `/clear` 命令清除会话
 - `logout` - 用户注销
@@ -330,7 +330,7 @@ LLM 必须使用包含以下内容的 JSON 响应:
 
 ## Hook 输入
 
-Hooks 通过 stdin 接收包含会话信息和事件特定数据的 JSON 数据:
+Hooks 通过 stdin 接收包含会话信息和事件特定数据的 JSON 数据：
 
 ```jsonc
 {
@@ -338,7 +338,7 @@ Hooks 通过 stdin 接收包含会话信息和事件特定数据的 JSON 数据:
   "session_id": "string",
   "transcript_path": "string",  // 对话 JSON 的路径
   "cwd": "string",              // 调用 hook 时的当前工作目录
-  "permission_mode": "string",  // 当前权限模式: "default"、"plan"、"acceptEdits" 或 "bypassPermissions"
+  "permission_mode": "string",  // 当前权限模式： "default"、"plan"、"acceptEdits" 或 "bypassPermissions"
 
   // 事件特定字段
   "hook_event_name": "string"
@@ -427,7 +427,7 @@ Hooks 通过 stdin 接收包含会话信息和事件特定数据的 JSON 数据:
 
 ### PreCompact 输入
 
-对于手动触发，`custom_instructions` 来自用户传入 `/compact` 的内容。对于自动触发，`custom_instructions` 为空。
+对于手动触发，`custom_instructions` 来自用户传入 `/compact` 的内容。对于自动触发,`custom_instructions` 为空。
 
 ```json
 {
@@ -469,20 +469,20 @@ Hooks 通过 stdin 接收包含会话信息和事件特定数据的 JSON 数据:
 
 Hooks 有两种方式将输出返回给 CodeBuddy Code。
 
-### 简单方式: 退出代码
+### 简单方式： 退出代码
 
-Hooks 通过退出代码、stdout 和 stderr 传达状态:
+Hooks 通过退出代码、stdout 和 stderr 传达状态：
 
-- **退出代码 0**: 成功。stdout 在 transcript 模式(CTRL-R)中显示给用户，但 UserPromptSubmit 和 SessionStart 除外，其中 stdout 会添加到上下文中。
-- **退出代码 2**: 阻塞错误。stderr 自动反馈给 CodeBuddy 处理。
-- **其他退出代码**: 非阻塞错误。stderr 显示给用户，执行继续。
+- **退出代码 0**：成功。stdout 在 transcript 模式(CTRL-R)中显示给用户，但 UserPromptSubmit 和 SessionStart 除外，其中 stdout 会添加到上下文中。
+- **退出代码 2**：阻塞错误。stderr 自动反馈给 CodeBuddy 处理。
+- **其他退出代码**：非阻塞错误。stderr 显示给用户，执行继续。
 
 #### 退出代码 2 的行为
 
 | Hook 事件 | 行为 |
 |------------|----------|
 | PreToolUse | 阻止工具调用，向 CodeBuddy 显示 stderr |
-| PostToolUse | 向 CodeBuddy 显示 stderr(工具已运行) |
+| PostToolUse | 向 CodeBuddy 显示 stderr（工具已运行） |
 | Notification | N/A，仅向用户显示 stderr |
 | UserPromptSubmit | 阻止提示词处理，清除提示词，仅向用户显示 stderr |
 | Stop | 阻止停止，向 CodeBuddy 显示 stderr |
@@ -491,20 +491,20 @@ Hooks 通过退出代码、stdout 和 stderr 传达状态:
 | SessionStart | N/A，仅向用户显示 stderr |
 | SessionEnd | N/A，仅向用户显示 stderr |
 
-### 高级方式: JSON 输出
+### 高级方式： JSON 输出
 
 Hooks 可以在 stdout 中返回结构化 JSON 以实现更复杂的控制。
 
 #### 公共 JSON 字段
 
-所有 hook 类型都可以包含这些可选字段:
+所有 hook 类型都可以包含这些可选字段：
 
 ```jsonc
 {
-  "continue": true, // CodeBuddy 在 hook 执行后是否继续(默认: true)
+  "continue": true, // CodeBuddy 在 hook 执行后是否继续（默认： true)
   "stopReason": "string", // 当 continue 为 false 时显示的消息
 
-  "suppressOutput": true, // 在 transcript 模式中隐藏 stdout(默认: false)
+  "suppressOutput": true, // 在 transcript 模式中隐藏 stdout（默认： false)
   "systemMessage": "string" // 显示给用户的可选警告消息
 }
 ```
@@ -583,7 +583,7 @@ CodeBuddy Code hooks 与模型上下文协议(MCP)工具无缝配合。
 
 ### MCP 工具命名
 
-MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如:
+MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如：
 
 - `mcp__memory__create_entities` - Memory 服务器的创建实体工具
 - `mcp__filesystem__read_file` - Filesystem 服务器的读取文件工具
@@ -591,7 +591,7 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如:
 
 ### 为 MCP 工具配置 Hooks
 
-你可以针对特定的 MCP 工具或整个 MCP 服务器:
+你可以针对特定的 MCP 工具或整个 MCP 服务器：
 
 ```json
 {
@@ -624,7 +624,7 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如:
 
 ### 免责声明
 
-**使用风险自负**: CodeBuddy Code hooks 会在你的系统上自动执行任意 shell 命令。通过使用 hooks，你承认:
+**使用风险自负**: CodeBuddy Code hooks 会在你的系统上自动执行任意 shell 命令。通过使用 hooks，你承认：
 
 - 你对所配置的命令负全部责任
 - Hooks 可以修改、删除或访问你的用户账户可以访问的任何文件
@@ -637,7 +637,7 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如:
 1. **验证和清理输入** - 永远不要盲目信任输入数据
 2. **始终引用 shell 变量** - 使用 `"$VAR"` 而不是 `$VAR`
 3. **阻止路径遍历** - 检查文件路径中的 `..`
-4. **使用绝对路径** - 为脚本指定完整路径(对项目路径使用 `"$CODEBUDDY_PROJECT_DIR"`)
+4. **使用绝对路径** - 为脚本指定完整路径（对项目路径使用 `"$CODEBUDDY_PROJECT_DIR"`)
 5. **跳过敏感文件** - 避免 `.env`、`.git/`、密钥等
 
 ### 配置安全
@@ -651,22 +651,22 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如:
 
 ## Hook 执行详情
 
-- **超时**: 默认 60 秒执行限制，可按命令配置
-- **并行化**: 所有匹配的 hooks 并行运行
-- **去重**: 多个相同的 hook 命令会自动去重
-- **环境**: 在当前目录中使用 CodeBuddy Code 的环境运行
+- **超时**：默认 60 秒执行限制，可按命令配置
+- **并行化**：所有匹配的 hooks 并行运行
+- **去重**：多个相同的 hook 命令会自动去重
+- **环境**：在当前目录中使用 CodeBuddy Code 的环境运行
   - `CODEBUDDY_PROJECT_DIR` 环境变量包含项目根目录的绝对路径
-- **输入**: 通过 stdin 的 JSON
+- **输入**：通过 stdin 的 JSON
 - **输出**:
-  - PreToolUse/PostToolUse/Stop/SubagentStop: 在 transcript 中显示进度(Ctrl-R)
-  - Notification/SessionEnd: 仅记录到调试(`--debug`)
+  - PreToolUse/PostToolUse/Stop/SubagentStop：在 transcript 中显示进度(Ctrl-R)
+  - Notification/SessionEnd：仅记录到调试(`--debug`)
   - UserPromptSubmit/SessionStart: stdout 作为上下文添加给 CodeBuddy
 
 ## 调试
 
 ### 基本故障排除
 
-如果你的 hooks 不工作:
+如果你的 hooks 不工作：
 
 1. **检查配置** - 运行 `/hooks` 查看你的 hook 是否已注册
 2. **验证语法** - 确保你的 JSON 设置有效
@@ -674,15 +674,15 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如:
 4. **检查权限** - 确保脚本可执行
 5. **查看日志** - 使用 `codebuddy --debug` 查看 hook 执行详情
 
-**常见问题:**
+**常见问题：**
 
 - 引号未转义 - 在 JSON 字符串中使用 `\"`
-- 错误的匹配器 - 检查工具名称是否完全匹配(区分大小写)
+- 错误的匹配器 - 检查工具名称是否完全匹配（区分大小写）
 - 找不到命令 - 为脚本使用完整路径
 
 ### 高级调试
 
-对于复杂的 hook 问题:
+对于复杂的 hook 问题：
 
 1. **检查 hook 执行** - 使用 `codebuddy --debug` 查看详细的 hook 执行
 2. **验证 JSON 模式** - 使用外部工具测试 hook 输入/输出
@@ -695,7 +695,7 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如:
 
 **注：该功能暂未支持。**
 
-使用 `codebuddy --debug` 查看 hook 执行详情:
+使用 `codebuddy --debug` 查看 hook 执行详情：
 
 ```text
 [DEBUG] Executing hooks for PostToolUse:Write
@@ -707,7 +707,7 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如:
 [DEBUG] Hook command completed with status 0: <Your stdout>
 ```
 
-进度消息出现在 transcript 模式 (Ctrl-R) 中，显示:
+进度消息出现在 transcript 模式 （Ctrl-R) 中，显示：
 
 - 正在运行哪个 hook
 - 正在执行的命令

@@ -1,4 +1,4 @@
-# CodeBuddy Code Skills (技能系统)
+# CodeBuddy Code Skills （技能系统）
 
 Skills 是 CodeBuddy Code 的扩展能力系统，允许您创建专业的领域知识和工作流模板，让 AI 助手能够更专业地处理特定类型的任务。
 
@@ -77,9 +77,9 @@ allowed-tools: Read, Write, Bash, WebFetch
 
 | 字段 | 必填 | 说明 | 示例 |
 |-----|------|------|------|
-| `name` | 否 | Skill 名称，未指定时使用目录名 | `pdf` |
-| `description` | 否 | Skill 描述，帮助 AI 理解何时使用 | `PDF 文档处理专家 (project)` |
-| `allowed-tools` | 否 | 允许使用的工具白名单，逗号分隔 | `Read, Write, Bash` |
+| `name` | 否 | Skill 名称,未指定时使用目录名 | `pdf` |
+| `description` | 否 | Skill 描述,帮助 AI 理解何时使用 | `PDF 文档处理专家 （project)` |
+| `allowed-tools` | 否 | 允许使用的工具白名单,逗号分隔 | `Read, Write, Bash` |
 
 ## 使用示例
 
@@ -125,7 +125,7 @@ allowed-tools: Read, Write, Bash, WebFetch
 ```markdown
 ---
 name: data-analysis
-description: 数据分析和可视化专家
+description：数据分析和可视化专家
 allowed-tools: Read, Write, Bash, WebFetch, NotebookEdit
 ---
 
@@ -165,7 +165,7 @@ allowed-tools: Read, Write, Bash, WebFetch, NotebookEdit
 ```markdown
 ---
 name: code-review
-description: 代码审查和质量检查专家
+description：代码审查和质量检查专家
 allowed-tools: Read, Grep, Bash, Edit
 ---
 
@@ -244,10 +244,10 @@ allowed-tools: Read, Write, Bash(git:*), Grep
 
 ```yaml
 # ❌ 不好
-description: 处理文件
+description：处理文件
 
 # ✅ 好
-description: PDF 文档解析和转换专家，支持文本提取和格式转换 (project)
+description: PDF 文档解析和转换专家，支持文本提取和格式转换 （project)
 ```
 
 ### 2. 详细的指令内容
@@ -317,7 +317,7 @@ Skills 面板会显示：
 - 确认工具名称拼写正确
 - 使用模式匹配精确控制权限
 
-**Q: 项目级和用户级 Skill 冲突？**
+**Q：项目级和用户级 Skill 冲突？**
 - 项目级 Skills 优先级更高
 - 使用不同的 name 避免冲突
 

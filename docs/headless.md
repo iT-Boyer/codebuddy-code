@@ -1,4 +1,4 @@
-# 无头模式 (Headless Mode)
+# 无头模式 （Headless Mode)
 
 > 以编程方式运行 CodeBuddy Code,无需交互式 UI
 
@@ -6,11 +6,11 @@
 
 无头模式允许您通过命令行脚本和自动化工具以编程方式运行 CodeBuddy Code,无需任何交互式 UI。
 
- > **⚠️ 重要提示:** `-y` (或 `--dangerously-skip-permissions`) 是非交互模式的必需参数。在使用 `-p/--print` 参数进行非交互式执行时,必须添加此参数才能执行需要授权的操作(文件读写、命令执行、网络请求等),否则这些操作会被阻止。仅在受信任的环境和明确的任务场景下使用此参数。详见 [CLI 参考](cli-reference.md)。
+ > **⚠️ 重要提示：** `-y` （或 `--dangerously-skip-permissions`) 是非交互模式的必需参数。在使用 `-p/--print` 参数进行非交互式执行时，必须添加此参数才能执行需要授权的操作（文件读写、命令执行、网络请求等）,否则这些操作会被阻止。仅在受信任的环境和明确的任务场景下使用此参数。详见 [CLI 参考](cli-reference.md)。
 
 ## 基本用法
 
-CodeBuddy Code 的主要命令行接口是 `codebuddy` (或 `cbc`) 命令。使用 `--print` (或 `-p`) 标志在非交互模式下运行并打印最终结果:
+CodeBuddy Code 的主要命令行接口是 `codebuddy` （或 `cbc`) 命令。使用 `--print` （或 `-p`) 标志在非交互模式下运行并打印最终结果：
 
 ```bash
 codebuddy -p "暂存我的更改并为它们编写一组提交" \
@@ -20,28 +20,28 @@ codebuddy -p "暂存我的更改并为它们编写一组提交" \
 
 ## 配置选项
 
-无头模式利用 CodeBuddy Code 中所有可用的 CLI 选项。以下是用于自动化和脚本编写的关键选项:
+无头模式利用 CodeBuddy Code 中所有可用的 CLI 选项。以下是用于自动化和脚本编写的关键选项：
 
 | 标志                       | 描述                                                                                            | 示例                                                                                                                   |
 | :------------------------- | :---------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
 | `--print`, `-p`            | 在非交互模式下运行                                                                              | `codebuddy -p "查询"`                                                                                                  |
-| `--output-format`          | 指定输出格式 (`text`, `json`, `stream-json`)                                                    | `codebuddy -p --output-format json`                                                                                    |
+| `--output-format`          | 指定输出格式 （`text`, `json`, `stream-json`)                                                    | `codebuddy -p --output-format json`                                                                                    |
 | `--resume`, `-r`           | 通过会话 ID 恢复对话                                                                            | `codebuddy --resume abc123`                                                                                            |
 | `--continue`, `-c`         | 继续最近的对话                                                                                  | `codebuddy --continue`                                                                                                 |
 | `--verbose`                | 启用详细日志记录                                                                                | `codebuddy --verbose`                                                                                                  |
-| `--append-system-prompt`   | 追加到系统提示词 (仅与 `--print` 配合使用)                                                      | `codebuddy --append-system-prompt "自定义指令"`                                                                        |
+| `--append-system-prompt`   | 追加到系统提示词 （仅与 `--print` 配合使用）                                                      | `codebuddy --append-system-prompt "自定义指令"`                                                                        |
 | `--allowedTools`           | 允许的工具列表,空格分隔或<br /><br />逗号分隔的字符串                                           | `codebuddy --allowedTools mcp__slack mcp__filesystem`<br /><br />`codebuddy --allowedTools "Bash(npm install),mcp__filesystem"` |
 | `--disallowedTools`        | 拒绝的工具列表,空格分隔或<br /><br />逗号分隔的字符串                                           | `codebuddy --disallowedTools mcp__splunk mcp__github`<br /><br />`codebuddy --disallowedTools "Bash(git commit),mcp__github"`   |
 | `--mcp-config`             | 从 JSON 文件加载 MCP 服务器                                                                     | `codebuddy --mcp-config servers.json`                                                                                  |
-| `--permission-prompt-tool` | 用于处理权限提示的 MCP 工具 (仅与 `--print` 配合使用)                                           | ❌ 不支持                                                                                                              |
+| `--permission-prompt-tool` | 用于处理权限提示的 MCP 工具 （仅与 `--print` 配合使用）                                           | ❌ 不支持                                                                                                              |
 
-> **说明:** `--permission-prompt-tool` 功能当前不支持。
+> **说明：** `--permission-prompt-tool` 功能当前不支持。
 
-有关 CLI 选项和功能的完整列表,请参阅 [CLI 参考](cli-reference.md) 文档。
+有关 CLI 选项和功能的完整列表，请参阅 [CLI 参考](cli-reference.md) 文档。
 
 ## 多轮对话
 
-对于多轮对话,您可以恢复对话或从最近的会话继续:
+对于多轮对话，您可以恢复对话或从最近的会话继续：
 
 ```bash
 # 继续最近的对话
@@ -56,22 +56,22 @@ codebuddy --resume 550e8400-e29b-41d4-a716-446655440000 "修复所有 linting �
 
 ## 输出格式
 
-### 文本输出 (默认)
+### 文本输出 （默认）
 
 ```bash
 codebuddy -p "解释文件 src/components/Header.tsx"
-# 输出: 这是一个 React 组件,显示...
+# 输出： 这是一个 React 组件，显示...
 ```
 
 ### JSON 输出
 
-返回包含元数据的结构化数据:
+返回包含元数据的结构化数据：
 
 ```bash
 codebuddy -p "数据层是如何工作的?" --output-format json
 ```
 
-响应格式:
+响应格式：
 
 ```json
 {
@@ -81,7 +81,7 @@ codebuddy -p "数据层是如何工作的?" --output-format json
 
 ### 流式 JSON 输出
 
-在收到每条消息时流式传输:
+在收到每条消息时流式传输：
 
 ```bash
 codebuddy -p "构建一个应用程序" --output-format stream-json
@@ -91,7 +91,7 @@ codebuddy -p "构建一个应用程序" --output-format stream-json
 
 ## 输入格式
 
-### 文本输入 (默认)
+### 文本输入 （默认）
 
 ```bash
 # 直接参数
@@ -103,7 +103,7 @@ echo "解释这段代码" | codebuddy -p
 
 ### 流式 JSON 输入
 
-通过 `stdin` 提供的消息流,其中每条消息代表一个用户轮次。这允许在不重新启动 `codebuddy` 二进制文件的情况下进行多轮对话,并允许在模型处理请求时向模型提供指导。
+通过 `stdin` 提供的消息流,其中每条消息代表一个用户轮次。这允许在不重新启动 `codebuddy` 二进制文件的情况下进行多轮对话，并允许在模型处理请求时向模型提供指导。
 
 每条消息都是一个 JSON "用户消息" 对象,遵循与输出消息模式相同的格式。消息使用 [jsonl](https://jsonlines.org/) 格式进行格式化,其中每行输入都是一个完整的 JSON 对象。流式 JSON 输入需要 `-p` 和 `--output-format stream-json`。
 
@@ -135,7 +135,7 @@ investigate_incident() {
     local severity="${2:-medium}"
 
     codebuddy -p "事件: $incident_description (严重性: $severity)" \
-      --append-system-prompt "你是一名 SRE 专家。诊断问题,评估影响,并提供即时行动项。" \
+      --append-system-prompt "你是一名 SRE 专家。诊断问题，评估影响，并提供即时行动项。" \
       --output-format json \
       --allowedTools "Bash,Read,WebSearch,mcp__datadog" \
       --mcp-config monitoring-tools.json
@@ -176,7 +176,7 @@ codebuddy -p --resume "$session_id" "生成风险执行摘要"
 
 ## 最佳实践
 
-* **使用 JSON 输出格式** 进行程序化解析响应:
+* **使用 JSON 输出格式** 进行程序化解析响应：
 
   ```bash
   # 使用 jq 解析 JSON 响应
@@ -197,15 +197,15 @@ codebuddy -p --resume "$session_id" "生成风险执行摘要"
 
 * **使用会话管理** 在多轮对话中维护上下文
 
-* **考虑超时** 对于长时间运行的操作:
+* **考虑超时** 对于长时间运行的操作：
 
   ```bash
   timeout 300 codebuddy -p "$complex_prompt" || echo "5 分钟后超时"
   ```
 
-* **遵守速率限制** 在进行多个请求时,通过在调用之间添加延迟
+* **遵守速率限制** 在进行多个请求时，通过在调用之间添加延迟
 
-* **使用 `-y`** 在非交互模式下执行需要授权的操作:
+* **使用 `-y`** 在非交互模式下执行需要授权的操作：
 
   ```bash
   # 非交互模式下的完整示例
@@ -215,7 +215,7 @@ codebuddy -p --resume "$session_id" "生成风险执行摘要"
     --allowedTools "Bash,Read,Grep"
   ```
 
-  > **⚠️ 重要提示:** `-y` (或 `--dangerously-skip-permissions`) 是非交互模式的必需参数。在使用 `-p/--print` 参数进行非交互式执行时,必须添加此参数才能执行需要授权的操作(文件读写、命令执行、网络请求等),否则这些操作会被阻止。仅在受信任的环境和明确的任务场景下使用此参数。详见 [CLI 参考](cli-reference.md)。
+  > **⚠️ 重要提示：** `-y` （或 `--dangerously-skip-permissions`) 是非交互模式的必需参数。在使用 `-p/--print` 参数进行非交互式执行时，必须添加此参数才能执行需要授权的操作（文件读写、命令执行、网络请求等）,否则这些操作会被阻止。仅在受信任的环境和明确的任务场景下使用此参数。详见 [CLI 参考](cli-reference.md)。
 
 ## 相关资源
 
@@ -226,4 +226,4 @@ codebuddy -p --resume "$session_id" "生成风险执行摘要"
 
 ---
 
-> **提示**: 无头模式非常适合 CI/CD 管道、自动化脚本和 agent 集成。将其与 MCP 服务器结合使用以扩展功能。
+> **提示**：无头模式非常适合 CI/CD 管道、自动化脚本和 agent 集成。将其与 MCP 服务器结合使用以扩展功能。

@@ -6,13 +6,13 @@
 
 ## 目录
 
-- [概述](#概述)
-- [Hook 配置](#hook-配置)
-- [事件类型](#事件类型)
-- [Hook 输入](#hook-输入)
-- [Hook 输出](#hook-输出)
-- [示例](#示例)
-- [相关文档](#相关文档)
+- [概述](#概述）
+- [Hook 配置](#hook-配置）
+- [事件类型](#事件类型）
+- [Hook 输入](#hook-输入）
+- [Hook 输出](#hook-输出）
+- [示例](#示例）
+- [相关文档](#相关文档）
 
 ## 概述
 
@@ -55,11 +55,11 @@ const q = query({
           matcher: 'Bash',  // 只匹配 Bash 工具
           hooks: [
             async (input, toolUseId, ctx) => {
-              console.log('即将执行:', input);
+              console.log('即将执行：', input);
               return { continue: true };
             }
           ],
-          timeout: 5000  // 超时时间（毫秒）
+          timeout：5000  // 超时时间（毫秒）
         }
       ]
     }
@@ -71,7 +71,7 @@ const q = query({
 from codebuddy_agent_sdk import query, CodeBuddyAgentOptions, HookMatcher
 
 async def pre_tool_hook(input_data, tool_use_id, context):
-    print(f"即将执行: {input_data}")
+    print(f"即将执行： {input_data}")
     return {"continue_": True}
 
 options = CodeBuddyAgentOptions(
@@ -97,7 +97,7 @@ async for msg in query(prompt="帮我分析代码", options=options):
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
-| `matcher` | `string` | 匹配模式，支持正则表达式。`*` 或空字符串匹配所有 |
+| `matcher` | `string` | 匹配模式,支持正则表达式。`*` 或空字符串匹配所有 |
 | `hooks` | `HookCallback[]` | 回调函数数组 |
 | `timeout` | `number` | 超时时间（TypeScript 毫秒，Python 秒） |
 
@@ -185,7 +185,7 @@ hooks: {
 
 ```python [Python]
 async def post_write_hook(input_data, tool_use_id, context):
-    print(f"文件已修改: {input_data.get('file_path')}")
+    print(f"文件已修改： {input_data.get('file_path')}")
     # 记录修改日志
     await log_file_change(input_data.get("file_path"))
     return {"continue_": True}
@@ -465,7 +465,7 @@ async def pre_bash_hook(input_data, tool_use_id, context):
         if d in command:
             return {
                 "decision": "block",
-                "reason": f"危险命令被阻止: {d}"
+                "reason": f"危险命令被阻止： {d}"
             }
 
     return {"continue_": True}
@@ -544,7 +544,7 @@ async def file_scope_hook(input_data, tool_use_id, context):
     if not file_path.startswith("/path/to/project/src/"):
         return {
             "decision": "block",
-            "reason": f"不允许修改 src 目录外的文件: {file_path}"
+            "reason": f"不允许修改 src 目录外的文件： {file_path}"
         }
 
     # 禁止修改配置文件

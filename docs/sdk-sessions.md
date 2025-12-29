@@ -6,13 +6,13 @@
 
 ## 目录
 
-- [概述](#概述)
+- [概述](#概述）
 - [获取会话 ID](#获取会话-id)
-- [恢复会话](#恢复会话)
-- [分叉会话](#分叉会话)
-- [多轮对话](#多轮对话)
-- [完整示例](#完整示例)
-- [相关文档](#相关文档)
+- [恢复会话](#恢复会话）
+- [分叉会话](#分叉会话）
+- [多轮对话](#多轮对话）
+- [完整示例](#完整示例）
+- [相关文档](#相关文档）
 
 ## 概述
 
@@ -26,7 +26,7 @@
 
 ## 获取会话 ID
 
-会话开始时，SDK 会返回一个 `system` 类型的初始化消息，其中包含 `session_id`。
+会话开始时，SDK 会返回一个 `system` 类型的初始化消息,其中包含 `session_id`。
 
 ### 使用 query API
 
@@ -217,7 +217,7 @@ options = CodeBuddyAgentOptions(
 
 多轮对话允许在同一个会话中进行多次交互，保持上下文连贯。
 
-### TypeScript: 使用 query API
+### TypeScript：使用 query API
 
 每次新的 query 调用使用 `resume` 恢复会话：
 
@@ -272,7 +272,7 @@ async function multiTurnWithQuery() {
 }
 ```
 
-### TypeScript: 使用 v2 Session API
+### TypeScript：使用 v2 Session API
 
 v2 API 提供更简洁的多轮对话体验：
 
@@ -309,7 +309,7 @@ async function multiTurnWithSession() {
 }
 ```
 
-### Python: 使用 CodeBuddySDKClient
+### Python：使用 CodeBuddySDKClient
 
 ```python
 from codebuddy_agent_sdk import CodeBuddySDKClient, CodeBuddyAgentOptions

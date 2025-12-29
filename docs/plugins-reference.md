@@ -10,10 +10,10 @@ CodeBuddy 插件系统允许通过标准化的插件机制扩展 AI 助手的功
 
 插件可以提供五种类型的组件：
 
-### 1. Commands (命令)
+### 1. Commands （命令）
 
-**位置**: 插件根目录的 `commands/` 目录
-**格式**: 带有 frontmatter 的 Markdown 文件
+**位置**：插件根目录的 `commands/` 目录
+**格式**：带有 frontmatter 的 Markdown 文件
 
 **功能**:
 - 添加自定义斜杠命令
@@ -22,10 +22,10 @@ CodeBuddy 插件系统允许通过标准化的插件机制扩展 AI 助手的功
 **Frontmatter 配置**:
 ```markdown
 ---
-description: 命令描述
+description：命令描述
 allowed-tools: Read,Write,Bash
-argument-hint: 参数提示
-model: 使用的模型ID或名称
+argument-hint：参数提示
+model：使用的模型ID或名称
 ---
 
 命令的提示词内容
@@ -34,21 +34,21 @@ model: 使用的模型ID或名称
 **命令文件组织**:
 - 支持子目录嵌套组织
 - 子目录路径会转换为命令名的一部分，使用冒号分隔
-- 例如: `commands/deploy/production.md` → 命令名为 `deploy:production`
+- 例如： `commands/deploy/production.md` → 命令名为 `deploy:production`
 
-### 2. Agents (代理)
+### 2. Agents （代理）
 
-**位置**: 插件根目录的 `agents/` 目录
-**格式**: 带有 frontmatter 的 Markdown 文件
+**位置**：插件根目录的 `agents/` 目录
+**格式**：带有 frontmatter 的 Markdown 文件
 
 **Frontmatter 配置**:
 ```markdown
 ---
-name: 代理名称(可选，默认使用文件名)
-description: 代理描述
-model: 使用的模型ID或名称
-tools: Read,Write,Bash(可用工具列表，逗号分隔)
-color: #FF5733(代理显示颜色，可选)
+name：代理名称（可选，默认使用文件名）
+description：代理描述
+model：使用的模型ID或名称
+tools: Read,Write,Bash（可用工具列表，逗号分隔）
+color: #FF5733（代理显示颜色，可选）
 ---
 
 代理的指令内容
@@ -59,18 +59,18 @@ color: #FF5733(代理显示颜色，可选)
 - 支持自定义工具列表
 - 自动生成源标签标识来源
 
-### 3. Skills (技能)
+### 3. Skills （技能）
 
-**位置**: 插件根目录的 `skills/` 目录
-**格式**: 每个技能一个子目录，包含 `SKILL.md` 文件
+**位置**：插件根目录的 `skills/` 目录
+**格式**：每个技能一个子目录，包含 `SKILL.md` 文件
 
 **目录结构**:
 ```
 skills/
 ├── pdf-processor/
 │   ├── SKILL.md
-│   ├── reference.md (可选)
-│   └── scripts/ (可选)
+│   ├── reference.md （可选）
+│   └── scripts/ （可选）
 └── code-reviewer/
     └── SKILL.md
 ```
@@ -78,9 +78,9 @@ skills/
 **SKILL.md Frontmatter 配置**:
 ```markdown
 ---
-name: 技能名称(可选，默认使用目录名)
-description: 技能描述
-allowed-tools: Read,Write,Bash(允许使用的工具列表)
+name：技能名称（可选，默认使用目录名）
+description：技能描述
+allowed-tools: Read,Write,Bash（允许使用的工具列表）
 ---
 
 技能的指令内容
@@ -90,9 +90,9 @@ allowed-tools: Read,Write,Bash(允许使用的工具列表)
 - 技能可以包含辅助文件和脚本
 - 技能的 `baseDirectory` 指向技能目录，可访问同目录下的资源文件
 
-### 4. Hooks (钩子)
+### 4. Hooks （钩子）
 
-**位置**: 插件根目录的 `hooks/hooks.json`，或在 `plugin.json` 中通过 PluginInfo 扩展字段配置
+**位置**：插件根目录的 `hooks/hooks.json`,或在 `plugin.json` 中通过 PluginInfo 扩展字段配置
 **格式**: JSON 配置，包含事件匹配器和操作
 
 **配置示例**:
@@ -105,7 +105,7 @@ allowed-tools: Read,Write,Bash(允许使用的工具列表)
         {
           "type": "command",
           "command": "${CODEBUDDY_PLUGIN_ROOT}/scripts/format-code.sh",
-          "timeout": 30000
+          "timeout"：30000
         }
       ]
     }
@@ -114,24 +114,24 @@ allowed-tools: Read,Write,Bash(允许使用的工具列表)
 ```
 
 **可用事件**:
-- `PreToolUse`: 在工具使用之前触发
-- `PostToolUse`: 在工具使用之后触发
-- `UserPromptSubmit`: 用户提交提示时触发
-- `Notification`: 发送通知时触发
-- `Stop`: 尝试停止时触发
-- `SubagentStop`: 子代理尝试停止时触发
-- `SessionStart`: 会话开始时触发
-- `SessionEnd`: 会话结束时触发
-- `PreCompact`: 对话历史压缩之前触发
+- `PreToolUse`：在工具使用之前触发
+- `PostToolUse`：在工具使用之后触发
+- `UserPromptSubmit`：用户提交提示时触发
+- `Notification`：发送通知时触发
+- `Stop`：尝试停止时触发
+- `SubagentStop`：子代理尝试停止时触发
+- `SessionStart`：会话开始时触发
+- `SessionEnd`：会话结束时触发
+- `PreCompact`：对话历史压缩之前触发
 
 **钩子类型**:
-- `command`: 执行 shell 命令或脚本
+- `command`：执行 shell 命令或脚本
 
 **Matcher 规则**:
 - 支持正则表达式匹配工具名称
-- 例如: `"Write|Edit"` 匹配 Write 或 Edit 工具
+- 例如： `"Write|Edit"` 匹配 Write 或 Edit 工具
 
-### 5. MCP Servers (MCP 服务器)
+### 5. MCP Servers (MCP 服务器）
 
 **位置**:
 - 插件根目录的 `.mcp.json` 配置文件
@@ -164,7 +164,7 @@ allowed-tools: Read,Write,Bash(允许使用的工具列表)
 
 ---
 
-## 二、插件清单架构 (plugin.json)
+## 二、插件清单架构 （plugin.json)
 
 ### 完整架构示例
 
@@ -264,7 +264,7 @@ allowed-tools: Read,Write,Bash(允许使用的工具列表)
 
 ### 路径行为规则
 
-**重要**: 自定义路径是对默认目录的**补充**，而不是替换。
+**重要**：自定义路径是对默认目录的**补充**，而不是替换。
 
 - 如果 `commands/` 目录存在，它会与自定义命令路径一起加载
 - 所有路径必须相对于插件根目录，并以 `./` 开头
@@ -272,14 +272,14 @@ allowed-tools: Read,Write,Bash(允许使用的工具列表)
 - 路径可以指向单个文件或目录
 
 **路径解析规则**:
-- 文件路径: 必须以 `.md` 结尾（对于 commands/agents）或为 `SKILL.md`（对于 skills）
-- 目录路径: 会递归扫描目录中的所有符合条件的文件
+- 文件路径： 必须以 `.md` 结尾（对于 commands/agents）或为 `SKILL.md`（对于 skills）
+- 目录路径： 会递归扫描目录中的所有符合条件的文件
 
 ### 环境变量
 
-**`${CODEBUDDY_PLUGIN_ROOT}`**: 包含插件目录的绝对路径。在钩子、MCP 服务器和脚本中使用此变量，以确保无论安装位置如何都能使用正确的路径。
+**`${CODEBUDDY_PLUGIN_ROOT}`**：包含插件目录的绝对路径。在钩子、MCP 服务器和脚本中使用此变量，以确保无论安装位置如何都能使用正确的路径。
 
-**兼容性**: 同时支持 `${CLAUDE_PLUGIN_ROOT}` 变量名以兼容 Claude Code 插件。
+**兼容性**：同时支持 `${CLAUDE_PLUGIN_ROOT}` 变量名以兼容 Claude Code 插件。
 
 ```json
 {
@@ -335,7 +335,7 @@ enterprise-plugin/
 **重要**:
 - `.codebuddy-plugin/` 或 `.claude-plugin/` 目录包含 `plugin.json` 文件
 - 所有其他目录（`commands/`、`agents/`、`skills/`、`hooks/`）必须位于插件根目录
-- 系统优先识别 `.codebuddy-plugin/`，同时兼容 `.claude-plugin/`
+- 系统优先识别 `.codebuddy-plugin/`,同时兼容 `.claude-plugin/`
 
 ### 文件位置参考
 
@@ -350,7 +350,7 @@ enterprise-plugin/
 
 ---
 
-## 四、市场清单架构 (marketplace.json)
+## 四、市场清单架构 （marketplace.json)
 
 ### 完整架构示例
 
@@ -407,7 +407,7 @@ enterprise-plugin/
 | version | string | 市场版本 | "1.0.0" |
 | owner | object | 所有者信息 | `{"name": "团队", "email": "..."}` |
 
-### 插件条目 (MarketplacePluginEntry)
+### 插件条目 （MarketplacePluginEntry)
 
 每个插件条目包含以下字段：
 
@@ -466,7 +466,7 @@ CodeBuddy 支持四种市场类型：
 
 | 类型 | 说明 | source 字段 |
 |------|------|-------------|
-| Directory | 本地文件系统目录 | path: 本地目录绝对路径 |
+| Directory | 本地文件系统目录 | path：本地目录绝对路径 |
 | Github | GitHub 仓库 | repo: owner/repo 格式 |
 | Git | Git 仓库 | url: Git 仓库 URL |
 | URL | HTTP/HTTPS 远端 | url: marketplace.json 的 URL |
@@ -498,31 +498,31 @@ CodeBuddy 支持四种市场类型：
 
 每个扩展加载器都会智能合并两个来源的内容：
 
-1. **配置路径**: 在 `plugin.json` 或运行时配置中指定的路径
-2. **默认扫描**: 默认目录（如 `commands/`、`agents/`）中的文件
+1. **配置路径**：在 `plugin.json` 或运行时配置中指定的路径
+2. **默认扫描**：默认目录（如 `commands/`、`agents/`）中的文件
 
 **示例**:
 ```json
 {
   "commands": ["./custom/deploy.md"],
-  // 实际加载:
-  // - ./custom/deploy.md (配置路径)
-  // - commands/ 目录中的所有 .md 文件 (默认扫描)
+  // 实际加载：
+  // - ./custom/deploy.md （配置路径）
+  // - commands/ 目录中的所有 .md 文件 （默认扫描）
 }
 ```
 
 ### 命令名称生成规则
 
-- 文件名: `command.md` → 命令名: `command`
-- 子目录: `deploy/prod.md` → 命令名: `deploy:prod`
-- 插件前缀: 自动添加插件名作为前缀，如 `plugin-name:command`
+- 文件名： `command.md` → 命令名: `command`
+- 子目录： `deploy/prod.md` → 命令名: `deploy:prod`
+- 插件前缀： 自动添加插件名作为前缀，如 `plugin-name:command`
 
 ### 代理和技能标签
 
 所有从插件加载的代理和技能都会自动添加以下标签：
-- 来源标签: `(plugin-name@marketplace-name)`
-- 类型标签: `plugin`
-- 自定义标签: `custom-agent` 或 `custom-command`
+- 来源标签： `(plugin-name@marketplace-name)`
+- 类型标签： `plugin`
+- 自定义标签： `custom-agent` 或 `custom-command`
 
 ---
 
@@ -556,12 +556,12 @@ codebuddy --verbose
 
 ### 插件开发最佳实践
 
-1. **使用相对路径**: 所有文件引用使用相对路径，确保跨环境兼容
-2. **环境变量**: 在脚本中使用 `${CODEBUDDY_PLUGIN_ROOT}` 引用插件目录
-3. **错误处理**: 为钩子脚本添加适当的错误处理和超时设置
-4. **文档完善**: 在 README.md 中提供清晰的安装和使用说明
-5. **语义化版本**: 遵循语义化版本规范管理插件版本
-6. **测试覆盖**: 在不同环境下测试插件的安装和功能
+1. **使用相对路径**：所有文件引用使用相对路径，确保跨环境兼容
+2. **环境变量**：在脚本中使用 `${CODEBUDDY_PLUGIN_ROOT}` 引用插件目录
+3. **错误处理**：为钩子脚本添加适当的错误处理和超时设置
+4. **文档完善**：在 README.md 中提供清晰的安装和使用说明
+5. **语义化版本**：遵循语义化版本规范管理插件版本
+6. **测试覆盖**：在不同环境下测试插件的安装和功能
 
 ---
 
@@ -571,11 +571,11 @@ codebuddy --verbose
 
 遵循语义化版本控制进行插件发布：
 
-- **主版本号 (MAJOR)**: 不兼容的 API 更改
-- **次版本号 (MINOR)**: 向后兼容的功能添加
-- **修订号 (PATCH)**: 向后兼容的错误修复
+- **主版本号 （MAJOR)**：不兼容的 API 更改
+- **次版本号 （MINOR)**：向后兼容的功能添加
+- **修订号 （PATCH)**：向后兼容的错误修复
 
-示例: `1.2.0` → `1.2.1` (修复) → `1.3.0` (新功能) → `2.0.0` (破坏性更改)
+示例： `1.2.0` → `1.2.1` （修复） → `1.3.0` （新功能） → `2.0.0` （破坏性更改）
 
 ### 插件更新流程
 
@@ -655,16 +655,16 @@ CodeBuddy 插件系统在设计上兼容 Claude Code 插件规范，但存在以
 
 | 概念 | Claude Code | CodeBuddy |
 |------|-------------|-----------|
-| 元数据目录 | `.claude-plugin/` | `.codebuddy-plugin/` (优先) 或 `.claude-plugin/` (兼容) |
-| 环境变量 | `${CLAUDE_PLUGIN_ROOT}` | `${CODEBUDDY_PLUGIN_ROOT}` (优先) 或 `${CLAUDE_PLUGIN_ROOT}` (兼容) |
+| 元数据目录 | `.claude-plugin/` | `.codebuddy-plugin/` （优先） 或 `.claude-plugin/` （兼容） |
+| 环境变量 | `${CLAUDE_PLUGIN_ROOT}` | `${CODEBUDDY_PLUGIN_ROOT}` （优先） 或 `${CLAUDE_PLUGIN_ROOT}` （兼容） |
 
 ### 扩展功能
 
 CodeBuddy 在 Claude Code 基础上提供了以下扩展：
 
 1. **运行时配置**: PluginInfo 支持运行时扩展字段配置
-2. **多元数据目录**: 同时支持 `.codebuddy-plugin/` 和 `.claude-plugin/`
-3. **灵活的配置**: 支持配置对象和文件路径两种配置方式
+2. **多元数据目录**：同时支持 `.codebuddy-plugin/` 和 `.claude-plugin/`
+3. **灵活的配置**：支持配置对象和文件路径两种配置方式
 
 ### 迁移指南
 
@@ -672,9 +672,9 @@ CodeBuddy 在 Claude Code 基础上提供了以下扩展：
 
 1. 可选择将 `.claude-plugin/` 重命名为 `.codebuddy-plugin/`
 2. 可选择将脚本中的 `${CLAUDE_PLUGIN_ROOT}` 替换为 `${CODEBUDDY_PLUGIN_ROOT}`
-3. 如果使用了 `mcpServers` 字段，需要重命名为 `mcpServers`
+3. 如果使用了 `mcpServers` 字段,需要重命名为 `mcpServers`
 
-**注意**: 保持原有命名也完全兼容，CodeBuddy 会自动识别。
+**注意**：保持原有命名也完全兼容，CodeBuddy 会自动识别。
 
 ---
 

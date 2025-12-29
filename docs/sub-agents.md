@@ -117,7 +117,7 @@ codebuddy --agents '{
 ```markdown
 ---
 name: your-sub-agent-name
-description: 描述何时应该调用此子代理
+description：描述何时应该调用此子代理
 tools: tool1, tool2, tool3  # 可选 - 省略则继承所有工具
 model: gpt-5.1-codex  # 可选 - 指定模型别名或 'inherit'
 permissionMode: default  # 可选 - 子代理的权限模式
@@ -138,7 +138,7 @@ skills: skill1, skill2  # 可选 - 自动加载的技能
 | `description`    | 是   | 子代理目的的自然语言描述                                                                                                                         |
 | `tools`          | 否   | 特定工具的逗号分隔列表。如果省略，继承主线程中的所有工具                                                                                         |
 | `model`          | 否   | 用于此子代理的模型。可以是模型别名（`gpt-5.1-codex`、`gemini-3.0-flash` 等）或 `'inherit'` 以使用主对话的模型。如果省略，默认为配置的子代理模型 |
-| `permissionMode` | 否   | 子代理的权限模式。有效值：`default`、`acceptEdits`、`bypassPermissions`、`plan`、`ignore`。控制子代理如何处理权限请求                            |
+| `permissionMode` | 否   | 子代理的权限模式。有效值:`default`、`acceptEdits`、`bypassPermissions`、`plan`、`ignore`。控制子代理如何处理权限请求                            |
 | `skills`         | 否   | 子代理启动时自动加载的技能名称，逗号分隔                                                                                                         |
 
 ### 模型选择
@@ -192,7 +192,7 @@ skills: skill1, skill2  # 可选 - 自动加载的技能
 mkdir -p .codebuddy/agents
 echo '---
 name: test-runner
-description: 主动运行测试并修复失败
+description：主动运行测试并修复失败
 ---
 
 你是一位测试自动化专家。当你看到代码更改时，主动运行相应的测试。
@@ -254,7 +254,7 @@ CodeBuddy Code 在以下情况下委派给 General-Purpose 子代理：
 **示例场景：**
 
 ```
-用户: 找到所有处理身份验证的地方，并更新它们以使用新的令牌格式
+用户： 找到所有处理身份验证的地方，并更新它们以使用新的令牌格式
 
 CodeBuddy Code: [调用 general-purpose 子代理]
 [代理在代码库中搜索身份验证相关代码]
@@ -280,12 +280,12 @@ Plan 子代理是一个专门的内置代理，设计用于计划模式期间使
 **示例场景：**
 
 ```
-用户: [在计划模式中] 帮我重构身份验证模块
+用户： [在计划模式中] 帮我重构身份验证模块
 
-CodeBuddy Code: 让我先研究一下你的身份验证实现...
+CodeBuddy Code：让我先研究一下你的身份验证实现...
 [内部调用 Plan 子代理探索身份验证相关文件]
 [Plan 子代理搜索代码库并返回发现]
-CodeBuddy Code: 根据我的研究，这是我提议的计划...
+CodeBuddy Code：根据我的研究，这是我提议的计划...
 ```
 
 > **提示**：Plan 子代理仅在计划模式中使用。在正常执行模式中，CodeBuddy Code 使用 General-Purpose 代理或您创建的其他自定义子代理。
@@ -319,17 +319,17 @@ Explore 子代理是一个快速、轻量级的代理，专为搜索和分析代
 **示例场景：**
 
 ```
-用户: 客户端的错误在哪里处理？
+用户： 客户端的错误在哪里处理？
 
 CodeBuddy Code: [以 "medium" 彻底程度调用 Explore 子代理]
 [Explore 使用 Grep 搜索错误处理模式]
 [Explore 使用 Read 检查可能相关的文件]
 [返回包含绝对文件路径的发现]
-CodeBuddy Code: 客户端错误在 src/services/process.ts:712 中处理...
+CodeBuddy Code：客户端错误在 src/services/process.ts:712 中处理...
 ```
 
 ```
-用户: 代码库的结构是什么？
+用户： 代码库的结构是什么？
 
 CodeBuddy Code: [以 "quick" 彻底程度调用 Explore 子代理]
 [Explore 使用 Glob 和 ls 映射目录结构]
@@ -343,7 +343,7 @@ CodeBuddy Code: [以 "quick" 彻底程度调用 Explore 子代理]
 ```markdown
 ---
 name: code-reviewer
-description: 代码审查专家。主动审查代码的质量、安全性和可维护性。在编写或修改代码后立即使用。
+description：代码审查专家。主动审查代码的质量、安全性和可维护性。在编写或修改代码后立即使用。
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---
@@ -378,7 +378,7 @@ model: inherit
 ```markdown
 ---
 name: debugger
-description: 错误、测试失败和意外行为的调试专家。遇到任何问题时主动使用。
+description：错误、测试失败和意外行为的调试专家。遇到任何问题时主动使用。
 tools: Read, Edit, Bash, Grep, Glob
 ---
 
@@ -423,7 +423,7 @@ model: gpt-5.1-codex
 被调用时：
 1. 理解数据分析需求
 2. 编写高效的 SQL 查询
-3. 在适当时使用 BigQuery 命令行工具 (bq)
+3. 在适当时使用 BigQuery 命令行工具 （bq)
 4. 分析并总结结果
 5. 清晰地呈现发现
 
@@ -508,7 +508,7 @@ CodeBuddy Code 根据上下文智能地选择子代理。使您的 `description`
 
 * 代理记录存储在您的项目目录中
 * 在恢复期间禁用记录以避免重复消息
-* 同步代理和[后台代理](#后台代理)都可以被恢复
+* 同步代理和[后台代理](#后台代理）都可以被恢复
 * `resume` 参数接受来自之前执行的代理 ID
 
 **程序化用法：**
@@ -553,14 +553,14 @@ CodeBuddy Code 根据上下文智能地选择子代理。使您的 `description`
 > 查看后台任务 task-abc123 的状态
 
 任务 ID: task-abc123
-状态: running
-耗时: 2m 30s
+状态： running
+耗时： 2m 30s
 
-提示词:
+提示词：
 审查整个代码库的代码质量问题
 
-响应:
-(任务仍在运行中)
+响应：
+（任务仍在运行中）
 ```
 
 **后台任务状态：**

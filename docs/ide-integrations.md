@@ -22,11 +22,11 @@ CodeBuddy Code 支持两种与编辑器集成的方式，属于同一层级的 I
 
 配置详见：[ACP 协议集成文档](./acp.md)
 
-## 集成方式二：IDE 插件集成 (`--ide` / `/ide`)
+## 集成方式二：IDE 插件集成 （`--ide` / `/ide`)
 
 适用于 VS Code / Cursor / Windsurf / JetBrains 系列 IDE，通过插件 + 本地 MCP 服务器的方式集成。IDE 侧插件负责：
 
-- 创建并维护 MCP 连接 (SSE / WebSocket)
+- 创建并维护 MCP 连接 （SSE / WebSocket)
 - 将工作区信息、选区等上下文通过 MCP 协议传给 CodeBuddy
 - 暴露 `openFile` / `openDiff` / `getDiagnostics` / `close_tab` 等 IDE 能力给 CodeBuddy 调用
 
@@ -44,9 +44,9 @@ codebuddy --ide
 - 仅当 IDE 的工作区包含当前目录时才认为是「有效 IDE」
 - 优先连接「工作区匹配且进程链路为当前终端上游」的 IDE
 - 连接成功后，CLI 会通过 IDE MCP 服务器获得：
-  - 文件/差异预览 (openFile / openDiff)
-  - 诊断信息 (getDiagnostics)
-  - 选区变化通知 (selection_changed)
+  - 文件/差异预览 （openFile / openDiff)
+  - 诊断信息 （getDiagnostics)
+  - 选区变化通知 （selection_changed)
 
 > `--ide` 只是在「您从 IDE 终端手动启动 CLI」时的一种快捷连接方式，不负责真正启动 IDE 或插件。
 
@@ -81,7 +81,7 @@ codebuddy --ide
 
 后续版本将提供更多增强功能：
 
-- 更友好的 DIFF 展示与修改确认流程 (结合 IDE diff 预览)
+- 更友好的 DIFF 展示与修改确认流程 （结合 IDE diff 预览）
 - 在 IDE 插件中提供更丰富的上下文选择与可视化
 - 更多编辑器和 IDE 的官方集成
 

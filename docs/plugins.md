@@ -8,17 +8,17 @@ CodeBuddy Code 支持强大的插件系统，允许您扩展和定制 CLI 的功
 
 插件是一个可复用的功能包，可以包含以下组件：
 
-- **Commands（命令）**: 用户可以手动触发的斜杠命令
+- **Commands（命令）**：用户可以手动触发的斜杠命令
 - **Skills（技能）**: AI 自动识别并调用的专业能力
-- **Hooks（钩子）**: 在特定事件触发时自动执行的操作
+- **Hooks（钩子）**：在特定事件触发时自动执行的操作
 
 ### 什么是插件市场？
 
 插件市场是插件的发布和分发渠道，CodeBuddy 支持多种类型的插件市场：
 
-- **本地目录市场**: 从本地文件系统加载插件
-- **GitHub 仓库市场**: 从 GitHub 仓库获取插件
-- **HTTP/HTTPS 市场**: 从 HTTP(S) 服务器获取插件清单和插件包
+- **本地目录市场**：从本地文件系统加载插件
+- **GitHub 仓库市场**：从 GitHub 仓库获取插件
+- **HTTP/HTTPS 市场**：从 HTTP(S) 服务器获取插件清单和插件包
 
 ## 快速开始
 
@@ -57,30 +57,30 @@ CodeBuddy Code 支持强大的插件系统，允许您扩展和定制 CLI 的功
 
 #### 配置说明
 
-- **`extraKnownMarketplaces`**: 定义额外的插件市场
+- **`extraKnownMarketplaces`**：定义额外的插件市场
   - 键名为市场名称（如 `team-marketplace`）
-  - `source.source`: 市场类型，支持 `github`、`git` 和 `url`
-  - `source.repo`: GitHub 仓库路径（格式：`owner/repo`，仅当 source 为 `github` 时）
+  - `source.source`:市场类型,支持 `github`、`git` 和 `url`
+  - `source.repo`: GitHub 仓库路径(格式:`owner/repo`,仅当 source 为 `github` 时）
   - `source.url`: Git 仓库 URL 或 HTTP(S) marketplace.json URL（仅当 source 为 `git` 或 `url` 时）
 
-- **`enabledPlugins`**: 指定要启用的插件
+- **`enabledPlugins`**：指定要启用的插件
   - 键名格式：`插件名@市场名`
-  - 值为 `true` 表示启用，`false` 表示禁用
+  - 值为 `true` 表示启用,`false` 表示禁用
 
 #### 自动安装流程
 
 1. **启动检测**: CodeBuddy 启动时会自动检测配置文件
-2. **市场安装**: 自动安装 `extraKnownMarketplaces` 中未安装的市场
-3. **插件安装**: 自动安装 `enabledPlugins` 中已启用但未安装的插件
-4. **后台执行**: 安装过程在后台异步执行，不阻塞启动流程
-5. **日志记录**: 安装过程会记录详细日志，可通过 `--debug` 查看
+2. **市场安装**：自动安装 `extraKnownMarketplaces` 中未安装的市场
+3. **插件安装**：自动安装 `enabledPlugins` 中已启用但未安装的插件
+4. **后台执行**：安装过程在后台异步执行，不阻塞启动流程
+5. **日志记录**：安装过程会记录详细日志，可通过 `--debug` 查看
 
 #### 优势
 
-- **团队统一**: 确保团队成员使用相同的插件配置
-- **自动化**: 无需手动安装，提升开发效率
-- **版本控制**: 配置文件可提交到 Git，便于团队协作
-- **灵活覆盖**: 个人可在本地配置中覆盖团队配置
+- **团队统一**：确保团队成员使用相同的插件配置
+- **自动化**：无需手动安装，提升开发效率
+- **版本控制**：配置文件可提交到 Git，便于团队协作
+- **灵活覆盖**：个人可在本地配置中覆盖团队配置
 
 ### 方式二：交互式界面
 
@@ -184,8 +184,8 @@ codebuddy plugin marketplace add https://example.com/plugins
 ```
 
 **参数说明**:
-- `<source>`: 市场源地址（本地路径、GitHub URL 或 HTTP(S) URL）
-- `-n, --name <name>`: 可选，为市场指定显示名称
+- `<source>`：市场源地址（本地路径、GitHub URL 或 HTTP(S) URL）
+- `-n, --name <name>`：可选，为市场指定显示名称
 
 ### 安装插件
 
@@ -227,7 +227,7 @@ codebuddy plugin enable my-plugin
 codebuddy plugin disable my-plugin
 ```
 
-**注意**: 启用/禁用插件后需要重启 CodeBuddy 才能生效。
+**注意**：启用/禁用插件后需要重启 CodeBuddy 才能生效。
 
 ### 卸载插件
 
@@ -358,12 +358,12 @@ argument-hint: "[参数]"
 
 这是一个示例命令。当用户输入 /my-plugin:example 时会执行此命令。
 
-参数: $1
+参数： $1
 ```
 
 命令会以 `/plugin-name:command-name` 的格式注册。
 
-详细说明请参考: [Slash Commands 文档](slash-commands.md)
+详细说明请参考： [Slash Commands 文档](slash-commands.md)
 
 ### Skills（技能）
 
@@ -379,7 +379,7 @@ description: "技能描述"
 技能的详细说明和使用场景...
 ```
 
-详细说明请参考: [Skills 文档](skills.md)
+详细说明请参考： [Skills 文档](skills.md)
 
 ### Hooks（钩子）
 
@@ -396,7 +396,7 @@ Hooks 允许在特定事件发生时自动执行操作。
           {
             "type": "command",
             "command": "echo 'User submitted: $INPUT'",
-            "timeout": 5000
+            "timeout"：5000
           }
         ]
       }
@@ -405,7 +405,7 @@ Hooks 允许在特定事件发生时自动执行操作。
 }
 ```
 
-详细说明请参考: [Hooks 文档](hooks.md)
+详细说明请参考： [Hooks 文档](hooks.md)
 
 ## 插件市场类型
 
@@ -430,7 +430,7 @@ plugin-repo/
         └── ...
 ```
 
-**marketplace.json** 格式:
+**marketplace.json** 格式：
 
 ```json
 {
@@ -479,17 +479,17 @@ local-plugins/
 
 ### 插件开发建议
 
-1. **遵循命名规范**: 使用清晰、描述性的插件名称
-2. **提供完整元数据**: 在 `manifest.json` 中提供详细的描述和作者信息
-3. **版本管理**: 使用语义化版本号（Semantic Versioning）
-4. **文档完善**: 为每个命令和技能提供清晰的描述
-5. **测试充分**: 在本地市场中测试插件后再发布
+1. **遵循命名规范**：使用清晰、描述性的插件名称
+2. **提供完整元数据**：在 `manifest.json` 中提供详细的描述和作者信息
+3. **版本管理**：使用语义化版本号（Semantic Versioning）
+4. **文档完善**：为每个命令和技能提供清晰的描述
+5. **测试充分**：在本地市场中测试插件后再发布
 
 ### 安全注意事项
 
-1. **仅从可信源安装插件**: 插件可以执行命令和访问文件系统
-2. **审查插件代码**: 安装前检查插件的命令和 Hooks
-3. **使用权限控制**: 通过 CodeBuddy 的权限系统限制插件访问
+1. **仅从可信源安装插件**：插件可以执行命令和访问文件系统
+2. **审查插件代码**：安装前检查插件的命令和 Hooks
+3. **使用权限控制**：通过 CodeBuddy 的权限系统限制插件访问
 
 ### 插件发布流程
 
@@ -517,9 +517,9 @@ local-plugins/
 
 ### 市场连接失败
 
-- GitHub 市场: 检查网络连接和仓库访问权限
-- HTTP 市场: 确认服务器可访问
-- 本地市场: 验证目录路径和权限
+- GitHub 市场： 检查网络连接和仓库访问权限
+- HTTP 市场： 确认服务器可访问
+- 本地市场： 验证目录路径和权限
 
 ## 相关文档
 

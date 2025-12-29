@@ -1,4 +1,4 @@
-# 插件市场 (Plugin Marketplaces)
+# 插件市场 （Plugin Marketplaces)
 
 插件市场（Plugin Marketplace）是一个插件目录文件，用于分发和管理 CodeBuddy 扩展。它是一个 JSON 格式的配置文件，列出了可用的插件及其来源信息。
 
@@ -33,7 +33,7 @@
 # HTTPS 格式
 /plugin marketplace add https://gitlab.com/company/plugins.git
 
-# SSH 格式 (git@)
+# SSH 格式 （git@)
 /plugin marketplace add git@gitlab.com:company/plugins.git
 
 # .git 后缀格式
@@ -150,7 +150,7 @@
 }
 ```
 
-### 市场配置结构 (Marketplace Schema)
+### 市场配置结构 （Marketplace Schema)
 
 #### 必需字段
 
@@ -202,8 +202,8 @@
 
 **关于 strict 字段**：
 
-- `strict: true`（默认）：插件必须包含 `plugin.json` 清单文件，marketplace 字段补充这些值
-- `strict: false`：`plugin.json` 是可选的。如果缺失，marketplace 条目作为完整的插件清单
+- `strict: true`(默认):插件必须包含 `plugin.json` 清单文件，marketplace 字段补充这些值
+- `strict: false`:`plugin.json` 是可选的。如果缺失，marketplace 条目作为完整的插件清单
 
 ### 插件来源类型
 
@@ -420,10 +420,10 @@ CodeBuddy 使用插件安装器（PluginInstaller）来处理不同类型的插�
 
 每个安装器实现以下方法：
 
-- `support(source)`: 判断是否支持该插件源
-- `isInstalled(plugin, targetDir)`: 检查插件是否已安装
-- `install(plugin, targetDir)`: 安装插件
-- `update(plugin, installedPath)`: 更新插件
+- `support(source)`：判断是否支持该插件源
+- `isInstalled(plugin, targetDir)`：检查插件是否已安装
+- `install(plugin, targetDir)`：安装插件
+- `update(plugin, installedPath)`：更新插件
 
 ## 故障排除
 

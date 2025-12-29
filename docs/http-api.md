@@ -8,8 +8,8 @@
 codebuddy --serve [--port PORT] [--host HOST]
 ```
 
-- `--port`: 指定服务端口，默认为随机可用端口
-- `--host`: 指定服务主机，默认为 `127.0.0.1`
+- `--port`：指定服务端口，默认为随机可用端口
+- `--host`:指定服务主机,默认为 `127.0.0.1`
 
 服务启动后会在控制台显示服务端点地址，例如：`http://127.0.0.1:3000`
 
@@ -17,9 +17,9 @@ codebuddy --serve [--port PORT] [--host HOST]
 
 - **Base URL**: `http://127.0.0.1:{PORT}`
 - **Content-Type**: `application/json`
-- **HTTP Method**: 主要使用 `POST` 方法，OAuth 回调使用 `GET`
+- **HTTP Method**：主要使用 `POST` 方法,OAuth 回调使用 `GET`
 - **响应格式**: JSON 或 HTML（OAuth 回调）
-- **自定义请求头**: 在 HTTP 请求中添加自定义请求头（非标准 HTTP 头）将被转发到模型服务，用于扩展功能和集成
+- **自定义请求头**：在 HTTP 请求中添加自定义请求头（非标准 HTTP 头）将被转发到模型服务，用于扩展功能和集成
 
 ## API 端点列表
 
@@ -30,7 +30,7 @@ codebuddy --serve [--port PORT] [--host HOST]
 POST /agent
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "prompt": "string",
@@ -55,9 +55,9 @@ POST /agent
 }
 ```
 
-**响应:** 根据 `outputFormat` 参数返回不同格式：
+**响应：** 根据 `outputFormat` 参数返回不同格式：
 
-**text** (默认): 返回纯文本响应
+**text** （默认）：返回纯文本响应
 ```
 Content-Type: text/plain
 
@@ -68,20 +68,20 @@ const app = express();
 // ... 其他代码
 ```
 
-**json**: 返回 JSON 格式的完整结果
+**json**：返回 JSON 格式的完整结果
 ```json
 {
   "output": "Here is the generated code for your Express.js server:\n\nconst express = require('express');\nconst app = express();\n// ... 其他代码",
   "usage": {
-    "inputTokens": 100,
-    "outputTokens": 200,
-    "totalTokens": 300
+    "inputTokens"：100,
+    "outputTokens"：200,
+    "totalTokens"：300
   },
   "model": "gpt-5"
 }
 ```
 
-**stream-json**: 返回 Server-Sent Events 流式响应
+**stream-json**：返回 Server-Sent Events 流式响应
 ```
 Content-Type: text/event-stream
 
@@ -95,9 +95,9 @@ event: done
 data: {}
 ```
 
-**描述:** 执行 AI Agent 请求，支持所有 CLI 参数作为请求参数
+**描述：** 执行 AI Agent 请求，支持所有 CLI 参数作为请求参数
 
-**自定义请求头处理:**
+**自定义请求头处理：**
 - 在 HTTP 请求中传递的任何非标准 HTTP 头都会被保留
 - 标准 HTTP 头（如 `Host`, `User-Agent`, `Content-Type` 等）会被过滤出去
 - 保留的自定义头会优先级最高地转发给模型服务请求
@@ -120,7 +120,7 @@ curl -X POST http://127.0.0.1:3000/agent \
 POST /config/set
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "key": "theme",
@@ -129,16 +129,16 @@ POST /config/set
 }
 ```
 
-**响应:** 无内容 (204 No Content)
+**响应：** 无内容 （204 No Content)
 
-**描述:** 设置指定配置项的值
+**描述：** 设置指定配置项的值
 
 #### 获取配置项
 ```http
 POST /config/get
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "key": "theme",
@@ -146,7 +146,7 @@ POST /config/get
 }
 ```
 
-**响应:** 配置项的值 (类型根据配置项而定)
+**响应：** 配置项的值 （类型根据配置项而定）
 ```json
 "dark"
 ```
@@ -156,7 +156,7 @@ POST /config/get
 POST /config/add
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "key": "array_config_key",
@@ -165,14 +165,14 @@ POST /config/add
 }
 ```
 
-**响应:** 无内容 (204 No Content)
+**响应：** 无内容 （204 No Content)
 
 #### 从配置项移除（数组类型）
 ```http
 POST /config/remove
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "key": "array_config_key",
@@ -181,21 +181,21 @@ POST /config/remove
 }
 ```
 
-**响应:** 无内容 (204 No Content)
+**响应：** 无内容 （204 No Content)
 
 #### 列出所有配置
 ```http
 POST /config/list
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "global": false
 }
 ```
 
-**响应:**
+**响应：**
 ```json
 {
   "theme": "dark",
@@ -213,7 +213,7 @@ POST /config/list
 POST /mcp/add
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "name": "server_name",
@@ -227,14 +227,14 @@ POST /mcp/add
 }
 ```
 
-**响应:** 无内容 (204 No Content)
+**响应：** 无内容 （204 No Content)
 
 #### 移除 MCP 服务器
 ```http
 POST /mcp/remove
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "name": "server_name",
@@ -242,14 +242,14 @@ POST /mcp/remove
 }
 ```
 
-**响应:** 无内容 (204 No Content)
+**响应：** 无内容 （204 No Content)
 
 #### 获取 MCP 服务器信息
 ```http
 POST /mcp/get
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "name": "server_name",
@@ -257,28 +257,28 @@ POST /mcp/get
 }
 ```
 
-**响应:** 无内容 (在控制台输出服务器信息)
+**响应：** 无内容 （在控制台输出服务器信息）
 
 #### 列出 MCP 服务器
 ```http
 POST /mcp/list
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "scope": "local|project|user"
 }
 ```
 
-**响应:** 无内容 (在控制台输出服务器列表)
+**响应：** 无内容 （在控制台输出服务器列表）
 
 #### 更新 MCP 服务器
 ```http
 POST /mcp/update
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "name": "server_name",
@@ -292,14 +292,14 @@ POST /mcp/update
 }
 ```
 
-**响应:** 无内容 (204 No Content)
+**响应：** 无内容 （204 No Content)
 
 #### 通过 JSON 添加 MCP 服务器
 ```http
 POST /mcp/add-json
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "name": "server_name",
@@ -315,14 +315,14 @@ POST /mcp/add-json
 }
 ```
 
-**响应:** 无内容 (204 No Content)
+**响应：** 无内容 （204 No Content)
 
 #### 列出 MCP 工具
 ```http
 POST /mcp/listTools
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "name": "server_name",
@@ -330,7 +330,7 @@ POST /mcp/listTools
 }
 ```
 
-**响应:**
+**响应：**
 ```json
 [
   {
@@ -346,7 +346,7 @@ POST /mcp/listTools
 POST /mcp/getLocations
 ```
 
-**响应:**
+**响应：**
 ```json
 [
   {
@@ -361,7 +361,7 @@ POST /mcp/getLocations
 POST /mcp/startOAuth
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "name": "server_name",
@@ -369,7 +369,7 @@ POST /mcp/startOAuth
 }
 ```
 
-**响应:**
+**响应：**
 ```json
 {
   "authorizationUrl": "https://example.com/oauth/authorize"
@@ -381,7 +381,7 @@ POST /mcp/startOAuth
 POST /mcp/checkOAuthTokens
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "name": "server_name",
@@ -389,7 +389,7 @@ POST /mcp/checkOAuthTokens
 }
 ```
 
-**响应:**
+**响应：**
 ```json
 {
   "hasValidTokens": true
@@ -401,7 +401,7 @@ POST /mcp/checkOAuthTokens
 POST /mcp/invalidateOAuth
 ```
 
-**请求体:**
+**请求体：**
 ```json
 {
   "name": "server_name",
@@ -410,7 +410,7 @@ POST /mcp/invalidateOAuth
 }
 ```
 
-**响应:** 无内容 (204 No Content)
+**响应：** 无内容 （204 No Content)
 
 ---
 
@@ -421,15 +421,15 @@ POST /mcp/invalidateOAuth
 GET /mcp/oauth/callback?code={code}&state={state}
 ```
 
-**查询参数:**
+**查询参数：**
 - `code`: OAuth 授权码
 - `state`: OAuth 状态参数
-- `error`: 错误代码（可选）
-- `error_description`: 错误描述（可选）
+- `error`：错误代码（可选）
+- `error_description`：错误描述（可选）
 
-**响应:** HTML 页面显示认证结果
+**响应：** HTML 页面显示认证结果
 
-**描述:** 处理 OAuth 认证服务器的回调请求，用于 MCP 服务器的 OAuth 认证流程
+**描述：** 处理 OAuth 认证服务器的回调请求，用于 MCP 服务器的 OAuth 认证流程
 
 ---
 
@@ -440,9 +440,9 @@ GET /mcp/oauth/callback?code={code}&state={state}
 POST /doctor
 ```
 
-**响应:** 无内容 (在控制台输出诊断信息)
+**响应：** 无内容 （在控制台输出诊断信息）
 
-**描述:** 运行系统诊断，显示环境信息、配置状态和潜在问题
+**描述：** 运行系统诊断，显示环境信息、配置状态和潜在问题
 
 ---
 
@@ -453,9 +453,9 @@ POST /doctor
 POST /update
 ```
 
-**响应:** 无内容 (在控制台输出更新信息)
+**响应：** 无内容 （在控制台输出更新信息）
 
-**描述:** 检查新版本并执行自动更新
+**描述：** 检查新版本并执行自动更新
 
 ---
 
@@ -470,7 +470,7 @@ HTTP 服务提供以下功能模块：
 - **系统诊断** (`/doctor`) - 环境检查
 - **版本更新** (`/update`) - 自动更新
 
-**注意:** 沙箱管理功能仅适用于 CLI 模式，不支持 HTTP API。
+**注意：** 沙箱管理功能仅适用于 CLI 模式，不支持 HTTP API。
 
 ## 通用响应格式
 
@@ -543,11 +543,11 @@ curl -X POST http://127.0.0.1:3000/mcp/list \
 ## 注意事项
 
 1. **服务生命周期**: HTTP 服务仅在 `codebuddy --serve` 进程运行期间可用
-2. **端口冲突**: 如果指定端口被占用，服务启动会失败
-3. **权限控制**: 当前版本没有内置的认证机制，建议在内网环境中使用
+2. **端口冲突**：如果指定端口被占用，服务启动会失败
+3. **权限控制**：当前版本没有内置的认证机制，建议在内网环境中使用
 4. **并发限制**: Agent 接口可能会因为模型调用限制而有并发约束
-5. **状态管理**: 某些操作（如沙箱管理）依赖于服务端的状态存储
-6. **错误处理**: 客户端应该实现适当的错误处理和重试机制
+5. **状态管理**：某些操作（如沙箱管理）依赖于服务端的状态存储
+6. **错误处理**：客户端应该实现适当的错误处理和重试机制
 7. **OAuth 流程**: MCP OAuth 认证需要浏览器支持，回调地址为 `/mcp/oauth/callback`
 
 ## 更多信息
@@ -556,4 +556,4 @@ curl -X POST http://127.0.0.1:3000/mcp/list \
 - [CLI 参考手册](cli-reference.md)
 - [配置指南](settings.md)
 - [MCP 集成指南](mcp.md)
-- [沙箱使用指南](sandbox.md) (仅限 CLI 模式)
+- [沙箱使用指南](sandbox.md) （仅限 CLI 模式）
