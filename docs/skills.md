@@ -292,10 +292,18 @@ allowed-tools: Read, Write, Bash(git:status,git:diff), Grep
 
 ### 查看已加载的 Skills
 
-目前 Skills 会在启动时自动加载，可以通过以下方式验证：
+使用 `/skills` 命令查看当前已加载的所有 Skills：
 
-1. 检查 `product.json` 中的 Skill 配置
-2. 查看日志输出确认 Skill 加载状态
+```
+/skills
+```
+
+Skills 面板会显示：
+- **User skills**：用户级 Skills（`~/.codebuddy/skills/`）
+- **Project skills**：项目级 Skills（`.codebuddy/skills/`）
+- **Plugin skills**：插件提供的 Skills
+
+每个 Skill 会显示名称和预估的 token 数量。
 
 ### 常见问题
 
