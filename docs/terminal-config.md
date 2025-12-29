@@ -21,9 +21,11 @@ CodeBuddy Code 无法控制您终端的主题,这由您的终端应用程序处�
 在 CodeBuddy Code 中运行 `/terminal-setup` 命令,自动配置 Shift+Enter 快捷键。
 
 支持的终端:
-* **Windows**: Windows Terminal, VS Code, Cursor, Windsurf
-* **macOS**: iTerm2, Terminal.app, VS Code, Cursor, Windsurf
-* **跨平台**: Ghostty, WezTerm, Kitty, Alacritty, Warp, Hyper, Tabby
+* **macOS**: iTerm2, Terminal.app
+* **IDE**: VSCode, Cursor, Windsurf, Zed, CodeBuddy
+* **JetBrains**: PyCharm, IntelliJ IDEA, WebStorm, PhpStorm, GoLand, Rider, CLion, RubyMine, AppCode, DataGrip
+* **终端模拟器**: Ghostty, WezTerm, Kitty, Alacritty, Hyper, Tabby, Warp
+* **Windows**: Windows Terminal
 
 ### 配置 Option+Enter(VS Code、iTerm2 或 macOS Terminal.app):
 
