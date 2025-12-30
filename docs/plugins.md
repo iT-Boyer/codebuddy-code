@@ -396,7 +396,7 @@ Hooks 允许在特定事件发生时自动执行操作。
           {
             "type": "command",
             "command": "echo 'User submitted: $INPUT'",
-            "timeout"：5000
+            "timeout": 5000
           }
         ]
       }
@@ -455,7 +455,7 @@ plugin-repo/
 **服务器要求**:
 
 - 提供 `/marketplace.json` - 市场清单
-- 提供 `/plugins/<plugin-name>/manifest.json` - 插件清单
+- 提供 `/plugins/<plugin-name>/plugin.json` - 插件清单
 - 提供插件文件下载
 
 ### 本地目录市场
@@ -480,7 +480,7 @@ local-plugins/
 ### 插件开发建议
 
 1. **遵循命名规范**：使用清晰、描述性的插件名称
-2. **提供完整元数据**：在 `manifest.json` 中提供详细的描述和作者信息
+2. **提供完整元数据**：在 `plugin.json` 中提供详细的描述和作者信息
 3. **版本管理**：使用语义化版本号（Semantic Versioning）
 4. **文档完善**：为每个命令和技能提供清晰的描述
 5. **测试充分**：在本地市场中测试插件后再发布
@@ -494,7 +494,7 @@ local-plugins/
 ### 插件发布流程
 
 1. 创建插件目录和文件
-2. 编写 `manifest.json`
+2. 编写 `plugin.json`
 3. 在本地市场测试插件
 4. 创建 GitHub 仓库或 HTTP 服务器
 5. 添加 `marketplace.json`
@@ -505,13 +505,13 @@ local-plugins/
 ### 插件未加载
 
 - 确认插件已启用：`/plugin` → "2. Manage plugins"
-- 检查 `manifest.json` 格式是否正确
+- 检查 `plugin.json` 格式是否正确
 - 重启 CodeBuddy 以加载新插件
 - 使用 `--debug` 模式查看加载日志
 
 ### 命令不可用
 
-- 确认命令路径在 `manifest.json` 中正确配置
+- 确认命令路径在 `plugin.json` 中正确配置
 - 检查命令文件是否存在
 - 验证命令文件格式符合 Markdown 规范
 
