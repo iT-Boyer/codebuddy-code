@@ -454,6 +454,27 @@ codebuddy --model openai/gpt-5-codex
 > - 可以配置 CodeBuddy 平台的 API Key,也可以配合 `CODEBUDDY_BASE_URL` 使用第三方模型服务
 > - `CODEBUDDY_BASE_URL` 配置的模型服务需兼容 OpenAI 接口协议
 
+#### 使用 DeepSeek 模型
+
+```bash
+# 使用 DeepSeek Chat 模型（标准对话模型）
+CODEBUDDY_API_KEY=sk-your-deepseek-api-key \
+CODEBUDDY_BASE_URL=https://api.deepseek.com/v1 \
+CODEBUDDY_CODE_MAX_OUTPUT_TOKENS=8000 \
+codebuddy --model deepseek-chat
+
+# 使用 DeepSeek Reasoner 模型（推理模型，支持更长输出）
+CODEBUDDY_API_KEY=sk-your-deepseek-api-key \
+CODEBUDDY_BASE_URL=https://api.deepseek.com/v1 \
+CODEBUDDY_CODE_MAX_OUTPUT_TOKENS=64000 \
+codebuddy --model deepseek-reasoner
+```
+
+> **说明**：
+> - `CODEBUDDY_CODE_MAX_OUTPUT_TOKENS` 用于设置最大输出 token 数，不同模型支持的最大值不同
+> - DeepSeek Chat 建议设置为 8000
+> - DeepSeek Reasoner 作为推理模型，支持更长输出，可设置为 64000
+
 ## 状态行配置
 
 配置终端底部显示的状态行，可以显示当前会话、模型、成本等信息：
