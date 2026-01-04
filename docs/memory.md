@@ -74,7 +74,7 @@ CodeBuddy 还会发现当前工作目录下子树中嵌套的 CODEBUDDY.md。它
 <Tip>
   提示：
 
-  * 包含常用命令（构建、测试、lint)以避免重复搜索
+  * 包含常用命令（构建、测试、lint）以避免重复搜索
   * 记录代码风格偏好和命名约定
   * 添加项目特定的重要架构模式
   * CODEBUDDY.md 记忆可用于与团队共享的指令和您的个人偏好
@@ -86,7 +86,7 @@ CodeBuddy 还会发现当前工作目录下子树中嵌套的 CODEBUDDY.md。它
 
 CodeBuddy Code 保持与旧版本的兼容性：
 
-* **AGENTS.md 支持**：如果项目中存在 `AGENTS.md` 文件，项目级记忆将使用 AGENTS.md,否则使用 CODEBUDDY.md
+* **AGENTS.md 支持**：如果项目中存在 `CODEBUDDY.md` 文件，项目级记忆将使用 CODEBUDDY.md，否则使用 AGENTS.md
 * **自动检测**：系统会自动检测项目中是否存在 AGENTS.md 文件
 
 ### 推荐使用 CODEBUDDY.md

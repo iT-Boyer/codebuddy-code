@@ -789,109 +789,242 @@ CodeBuddy Code 支持自定义斜杠命令，您可以创建这些命令来快�
 
 ## 直接让 CodeBuddy Code 帮你完成配置
 
-假设您需要配置 Bash 超时、创建自定义 Skill 或设置 Git Hook,但不想花时间查找文档或手动编辑配置文件。
+假设您需要配置 Bash 超时、创建自定义 Skill、设置 Git Hook 或调整 CodeBuddy 的各种行为，但不想花时间查找文档或手动编辑配置文件。
 
-**步骤：**
+**步骤:**
 
 1. **直接询问配置方法**
    ```
-   > 如何配置 Bash 命令的超时时间？
+   > 参考 CodeBuddy Code 官方文档，如何配置 Bash 命令的超时时间？
    ```
 
-   CodeBuddy 会查阅文档并解释具体的配置方法。
+   CodeBuddy 会查阅官方文档并解释具体的配置方法，包括：
+   - 配置文件的位置
+   - 具体的配置项名称和格式
+   - 可用的配置选项和默认值
+   - 配置生效的方式
 
 2. **让 CodeBuddy 帮你完成配置**
    ```
-   > 把 Bash 超时改成 30 分钟
+   > 参考 CodeBuddy Code 官方文档，把 Bash 超时改成 30 分钟
    ```
 
-   CodeBuddy 会告诉你需要设置的环境变量，甚至可以生成启动脚本。
+   CodeBuddy 会：
+   - 查找当前的配置文件
+   - 按照官方推荐的方式修改配置
+   - 验证配置语法是否正确
+   - 提示配置生效的方式(如需要重启等)
 
-3. **创建自定义 Skill**
+3. **调整输出语言和格式**
    ```
-   > 帮我创建一个 PDF 处理的 Skill
+   > 参考 CodeBuddy Code 官方文档，如何把输出调整为中文？
+   ```
+
+   CodeBuddy 会解释：
+   - 如何在用户级或项目级 CODEBUDDY.md 中配置语言偏好
+   - 具体的配置示例和语法
+   - 配置的优先级和继承规则
+   - 如何验证配置是否生效
+
+   ```
+   > 参考 CodeBuddy Code 官方文档，如何让 CodeBuddy 的回答更简洁？
+   ```
+
+4. **创建自定义 Skill**
+   ```
+   > 参考 CodeBuddy Code 官方文档，帮我创建一个 PDF 处理的 Skill
    ```
 
    CodeBuddy 会：
    - 创建 `.codebuddy/skills/pdf/` 目录
-   - 生成完整的 `SKILL.md` 文件
+   - 生成符合官方规范的 `SKILL.md` 文件
    - 配置合适的工具权限
+   - 添加必要的元数据和描述
+   - 提供使用示例
 
-4. **配置 Git Hook**
+5. **配置 Git Hook**
    ```
-   > 配置一个 Git 提交前的代码检查 Hook
-   ```
-
-   CodeBuddy 会根据你的项目类型创建相应的 Hook 配置。
-
-5. **验证配置**
-   ```
-   > 检查我的 Bash 超时配置是否正确
+   > 参考 CodeBuddy Code 官方文档，配置一个 Git 提交前的代码检查 Hook
    ```
 
-**最佳实践：**
+   CodeBuddy 会根据你的项目类型创建相应的 Hook 配置，包括：
+   - Hook 的触发时机和条件
+   - Hook 执行的具体命令
+   - 错误处理和日志记录
+   - 如何临时跳过 Hook
 
-- 直接告诉 CodeBuddy 你想要什么，而不是自己查文档
-- 让 CodeBuddy 生成配置文件，而不是手动编写
-- 配置完成后让 CodeBuddy 验证是否正确
-- 只有在 CodeBuddy 无法解决时，才需要联系技术支持
+6. **配置 MCP 服务器**
+   ```
+   > 参考 CodeBuddy Code 官方文档，如何配置 GitHub MCP 服务器？
+   ```
 
-**常见配置示例：**
+   CodeBuddy 会：
+   - 解释 MCP 的工作原理
+   - 生成配置文件
+   - 配置认证信息
+   - 测试连接是否正常
+
+7. **验证配置**
+   ```
+   > 参考 CodeBuddy Code 官方文档，检查我的 Bash 超时配置是否正确
+   ```
+
+   ```
+   > 参考 CodeBuddy Code 官方文档，验证我的 MCP 服务器配置
+   ```
+
+**最佳实践:**
+
+- 直接告诉 CodeBuddy 你想要什么，加上"参考 CodeBuddy Code 官方文档"前缀确保获得准确信息
+- 让 CodeBuddy 生成配置文件，而不是手动编写，避免语法错误
+- 配置完成后让 CodeBuddy 验证是否正确，确保配置生效
+- 询问配置的优先级和继承规则，理解复杂配置场景
+- 只有在 CodeBuddy 无法解决时，才需要查阅更深入的文档或联系技术支持
+
+**常见配置示例:**
 
 ```
-> 帮我创建一个代码审查的用户级 Skill
+> 参考 CodeBuddy Code 官方文档，帮我创建一个代码审查的用户级 Skill
 ```
 
 ```
-> 如何设置默认权限模式为计划模式？
+> 参考 CodeBuddy Code 官方文档，如何设置默认权限模式为计划模式？
 ```
 
 ```
-> 创建一个自定义斜杠命令来运行测试
+> 参考 CodeBuddy Code 官方文档，创建一个自定义斜杠命令来运行测试
 ```
 
 ```
-> Git Worktree 怎么配合 CodeBuddy Code 使用？
+> 参考 CodeBuddy Code 官方文档，Git Worktree 怎么配合 CodeBuddy Code 使用？
 ```
 
+```
+> 参考 CodeBuddy Code 官方文档，如何配置自定义模型提供商？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，如何禁用某些工具的使用？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，如何配置代理服务器？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，如何自定义工具使用的快捷键？
+```
 ---
 
 ## 询问 CodeBuddy 的功能
 
-CodeBuddy 内置了对其文档的访问，可以回答关于自己功能和限制的问题。
+CodeBuddy 内置了对其官方文档的访问，可以回答关于自己功能、限制和最佳实践的问题。在询问时加上"参考 CodeBuddy Code 官方文档"前缀，可以确保获得准确的官方信息。
 
-**示例问题：**
-
-```
-> CodeBuddy Code 可以创建合并请求吗？
-```
+**功能查询示例:**
 
 ```
-> CodeBuddy Code 如何处理权限？
+> 参考 CodeBuddy Code 官方文档，CodeBuddy Code 可以创建合并请求吗？
 ```
 
 ```
-> 有哪些斜杠命令可用？
+> 参考 CodeBuddy Code 官方文档，CodeBuddy Code 如何处理权限？
 ```
 
 ```
-> 如何在 CodeBuddy Code 中使用 MCP?
+> 参考 CodeBuddy Code 官方文档，有哪些斜杠命令可用？
 ```
 
 ```
-> 如何为 Amazon Bedrock 配置 CodeBuddy Code?
+> 参考 CodeBuddy Code 官方文档，如何在 CodeBuddy Code 中使用 MCP？
 ```
 
 ```
-> CodeBuddy Code 有哪些限制？
+> 参考 CodeBuddy Code 官方文档，如何为 Amazon Bedrock 配置 CodeBuddy Code？
 ```
 
-**最佳实践：**
+```
+> 参考 CodeBuddy Code 官方文档，CodeBuddy Code 有哪些限制？
+```
 
+**配置和集成查询:**
+
+```
+> 参考 CodeBuddy Code 官方文档，如何把输出调整为中文？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，如何配置代理服务器？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，支持哪些模型提供商？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，如何在 CI/CD 中使用 CodeBuddy Code？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，如何配置企业部署？
+```
+
+**高级功能查询:**
+
+```
+> 参考 CodeBuddy Code 官方文档，子代理系统是如何工作的？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，如何创建自定义 Skill？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，Hook 系统支持哪些事件？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，如何使用思考模式？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，计划模式和普通模式有什么区别？
+```
+
+**工作流和最佳实践查询:**
+
+```
+> 参考 CodeBuddy Code 官方文档，处理大型代码库的最佳实践是什么？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，如何优化 token 使用？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，如何在团队中共享配置？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，如何处理敏感信息？
+```
+
+```
+> 参考 CodeBuddy Code 官方文档，并行运行多个会话的最佳方法是什么？
+```
+
+**最佳实践:**
+
+- 使用"参考 CodeBuddy Code 官方文档"前缀确保获得准确的官方信息
 - CodeBuddy 始终可以访问最新的 CodeBuddy Code 文档，无论您使用的版本如何
-- 提出具体问题以获得详细答案
+- 提出具体问题以获得详细答案，可以询问：
+  - 功能特性和使用方法
+  - 配置选项和语法
+  - 最佳实践和注意事项
+  - 限制和已知问题
+  - 集成和扩展方式
 - CodeBuddy 可以解释复杂功能，如 MCP 集成、企业配置和高级工作流
-- 不仅可以问"是什么",还可以直接让 CodeBuddy 帮你"做什么"
+- 不仅可以问"是什么"，还可以直接让 CodeBuddy 帮你"做什么"
+- 如果对某个功能不确定，先询问官方文档再开始配置
 
 ---
 
