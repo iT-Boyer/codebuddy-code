@@ -15,33 +15,60 @@
 
 ### 📦 使用包管理器安装
 
-**前置要求：** Node.js 18.20 或更高版本
+#### Node.js 包管理器
 
-选择你喜欢的包管理器执行以下命令：
+**前置要求:** Node.js 18.20 或更高版本
 
-#### npm
-```bash
+选择你喜欢的包管理器执行以下命令:
+
+::: code-group
+
+```bash [npm]
 npm install -g @tencent-ai/codebuddy-code
 ```
 
-#### pnpm
-```bash
+```bash [pnpm]
 pnpm add -g @tencent-ai/codebuddy-code
 ```
 
-#### yarn
-```bash
+```bash [yarn]
 yarn global add @tencent-ai/codebuddy-code
 ```
 
-#### bun
-```bash
+```bash [bun]
 bun install -g @tencent-ai/codebuddy-code
 ```
 
+:::
+
+#### Homebrew (macOS/Linux)
+
+无需 Node.js，直接安装:
+
+::: code-group
+
+```bash [两步安装]
+# 添加 tap
+brew tap Tencent-CodeBuddy/tap
+
+# 安装工具
+brew install codebuddy-code
+```
+
+```bash [单命令安装]
+brew install Tencent-CodeBuddy/tap/codebuddy-code
+```
+
+```ruby [Brewfile]
+tap "Tencent-CodeBuddy/tap"
+brew "codebuddy-code"
+```
+
+:::
+
 #### 验证安装
 
-安装完成后，运行以下命令验证是否安装成功：
+安装完成后,运行以下命令验证是否安装成功:
 
 ```bash
 codebuddy --version
@@ -79,21 +106,17 @@ codebuddy install
 
 #### 全新安装
 
-##### macOS / Linux
+::: code-group
 
-在终端执行以下命令：
-
-```bash
+```bash [macOS / Linux]
 curl -fsSL https://copilot.tencent.com/cli/install.sh | bash
 ```
 
-##### Windows
-
-在 PowerShell 中执行以下命令：
-
-```powershell
+```powershell [Windows]
 irm https://copilot.tencent.com/cli/install.ps1 | iex
 ```
+
+:::
 
 #### 验证安装
 
@@ -103,20 +126,24 @@ irm https://copilot.tencent.com/cli/install.ps1 | iex
 codebuddy --version
 ```
 
-**如果命令不可用**，请手动将安装路径添加到环境变量 `PATH`：
+**如果命令不可用**,请手动将安装路径添加到环境变量 `PATH`:
 
-**macOS / Linux:**
-```bash
+::: code-group
+
+```bash [macOS / Linux]
 export PATH="$HOME/.local/bin:$PATH"
+
+# 为了永久生效,建议添加到 shell 配置文件:
+# Bash: ~/.bashrc 或 ~/.bash_profile
+# Zsh: ~/.zshrc
 ```
-为了永久生效，建议将上述命令添加到你的 shell 配置文件中：
-- Bash: `~/.bashrc` 或 `~/.bash_profile`
-- Zsh: `~/.zshrc`
 
+```powershell [Windows]
+# 添加以下路径到用户环境变量:
+# %USERPROFILE%\AppData\Local\codebuddy\bin
+```
 
-**Windows:**
-
-添加 `%USERPROFILE%\AppData\Local\codebuddy\bin` 到你的用户环境变量中。
+:::
 
 
 ## 🔄 更新
@@ -188,37 +215,49 @@ npm install -g @tencent-ai/codebuddy-code
 
 ## 🗑️ 卸载
 
-### npm 版本卸载
+### 包管理器版本卸载
 
-使用对应的包管理器卸载：
+::: code-group
 
-```bash
-# npm
+```bash [Homebrew]
+# 卸载工具
+brew uninstall codebuddy-code
+
+# 移除 tap (可选)
+brew untap Tencent-CodeBuddy/tap
+```
+
+```bash [npm]
 npm uninstall -g @tencent-ai/codebuddy-code
+```
 
-# pnpm
+```bash [pnpm]
 pnpm remove -g @tencent-ai/codebuddy-code
+```
 
-# yarn
+```bash [yarn]
 yarn global remove @tencent-ai/codebuddy-code
+```
 
-# bun
+```bash [bun]
 bun remove -g @tencent-ai/codebuddy-code
 ```
+
+:::
 
 ### 原生二进制版本卸载
 
 #### macOS / Linux
 
-删除可执行文件：
+删除可执行文件:
 
 ```bash
 rm -f ~/.local/bin/codebuddy
 ```
 
-### 清理配置文件（可选）
+### 清理配置文件(可选)
 
-如需完全清理，可删除配置目录：
+如需完全清理,可删除配置目录:
 
 **macOS / Linux:**
 ```bash
