@@ -337,7 +337,7 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 | `HTTP_PROXY` / `http_proxy` | HTTP 代理服务器地址（例如：`http://proxy.example.com:8080`） |
 | `HTTPS_PROXY` / `https_proxy` | HTTPS 代理服务器地址（例如：`https://proxy.example.com:8080`） |
 | `MAX_MCP_OUTPUT_TOKENS` | MCP 工具响应中允许的最大 token 数。当输出超过 10,000 个 token 时，CodeBuddy Code 会显示警告（默认：25000） |
-| `MCP_TIMEOUT` | MCP 服务器启动的超时（毫秒） |
+| `MCP_TIMEOUT` | MCP 服务器连接的超时时间（毫秒）。适用于所有传输类型（stdio/sse/http） |
 | `MCP_TOOL_TIMEOUT` | MCP 工具执行的超时（毫秒） |
 | `NO_PROXY` / `no_proxy` | 将直接发出请求的域和 IP 列表,绕过代理(支持逗号分隔,如:`localhost,.example.com`） |
 | `SLASH_COMMAND_TOOL_CHAR_BUDGET` | 显示给 [SlashCommand 工具](slash-commands.md#slashcommand-工具）的斜杠命令元数据的最大字符数（默认：15000） |
