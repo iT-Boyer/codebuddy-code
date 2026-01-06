@@ -3,7 +3,7 @@
 这是 CodeBuddy Code 所有文档页面及其标题的综合地图,便于 LLM 和用户快速导航。
 
 > **注意:** 本文件由自动化流程生成。请勿手动编辑。
-> 最后更新时间: 2025-12-04
+> 最后更新时间: 2026-01-06
 
 ## 文档结构
 
@@ -278,6 +278,19 @@
   * 别名系统
   * 默认行为
 
+### [检查点](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/checkpointing.md)
+
+* 概述
+* 检查点的工作原理
+  * 自动跟踪
+  * 回退更改
+* 常见使用场景
+* 限制
+  * Bash 命令的更改不会被跟踪
+  * 外部更改不会被跟踪
+  * 不能替代版本控制
+* 另请参阅
+
 ### [故障排查](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/troubleshooting.md)
 
 * 安装与系统要求
@@ -290,6 +303,216 @@
     * Ripgrep (rg) 未找到
     * 搜索性能优化
   * Windows 安装常见问题
+
+## SDK
+
+### [CodeBuddy Agent SDK](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/sdk.md)
+
+* 目录
+* 为什么使用 SDK
+  * 超越命令行的能力
+  * 精细化控制
+  * 扩展能力
+* 你可以构建什么
+  * 开发工具增强
+  * 自动化工作流
+  * 企业应用
+* 功能概览
+* 安装
+  * 环境要求
+  * 设置 API 密钥
+  * 其他环境变量
+* 基础用法
+  * 简单查询
+  * 提取结果
+  * 消息类型处理
+* 配置选项
+  * 权限模式
+  * 工作目录
+  * 模型选择
+  * 资源限制
+* 环境隔离(settingSources)
+  * 设计理念
+  * 为什么这样设计?
+  * 默认行为对比
+  * 显式加载配置
+  * 配置源说明
+  * 典型用例
+* 权限控制
+  * canUseTool 回调
+  * 拦截危险操作
+* 多轮对话
+  * 使用 Session/Client API
+  * 中断执行
+* Hook 系统
+  * PreToolUse Hook
+  * Hook 事件类型
+* 扩展能力
+  * 自定义 Agent
+  * MCP 服务器配置
+  * 处理 AskUserQuestion
+* 错误处理
+* 最佳实践
+* 相关文档
+
+### [TypeScript SDK 参考](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/sdk-typescript.md)
+
+* 目录
+* Requirements
+* Installation
+  * 环境变量
+* Functions
+  * query()
+  * Query 接口
+  * Constants
+  * Errors
+* Unstable V2 API
+  * unstable_v2_createSession()
+  * unstable_v2_resumeSession()
+  * unstable_v2_prompt()
+  * Session 接口
+  * SessionOptions
+* Types
+  * Options
+  * SettingSource
+  * PermissionMode
+  * PermissionResult
+  * CanUseTool
+  * AgentDefinition
+  * McpServerConfig
+  * HookEvent
+  * HookCallback
+  * HookJSONOutput
+* Message Types
+  * Message
+  * SystemMessage
+  * UserMessage
+  * AssistantMessage
+  * ResultMessage
+  * ContentBlock
+  * Usage
+* Input Types
+  * AskUserQuestionInput
+  * AskUserQuestionQuestion
+  * AskUserQuestionOption
+  * ToolInputMap
+* 相关文档
+
+### [Python SDK 参考](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/sdk-python.md)
+
+* 目录
+* Requirements
+* Installation
+  * 环境变量
+* Functions
+  * query()
+* Client Class
+  * CodeBuddySDKClient
+  * connect()
+  * query()
+  * receive_response()
+  * receive_messages()
+  * disconnect()
+* Unstable API
+  * interrupt()
+  * set_permission_mode()
+  * set_model()
+* Types
+  * CodeBuddyAgentOptions
+  * PermissionMode
+  * PermissionResult
+  * CanUseTool
+  * AgentDefinition
+  * McpServerConfig
+  * HookEvent
+  * HookMatcher
+  * HookCallback
+  * SettingSource
+  * AppendSystemPrompt
+* Message Types
+  * Message
+  * SystemMessage
+  * UserMessage
+  * AssistantMessage
+  * ResultMessage
+  * StreamEvent
+  * ContentBlock
+* Input Types
+  * AskUserQuestionInput
+  * AskUserQuestionQuestion
+  * AskUserQuestionOption
+* Errors
+  * CodeBuddySDKError
+  * CLIConnectionError
+  * CLINotFoundError
+  * CLIJSONDecodeError
+  * ProcessError
+* 相关文档
+
+### [SDK 会话管理](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/sdk-sessions.md)
+
+* 目录
+* 概述
+* 获取会话 ID
+  * 使用 query API
+  * 使用 v2 Session API (TypeScript)
+  * 使用 Client API (Python)
+* 恢复会话
+  * 使用 resume 选项
+  * 继续最近的会话
+* 多轮对话
+  * TypeScript: 使用 query API
+  * TypeScript: 使用 v2 Session API
+  * Python: 使用 CodeBuddySDKClient
+* 相关文档
+
+### [SDK Hook 系统](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/sdk-hooks.md)
+
+* 目录
+* 概述
+  * 支持的事件
+* Hook 配置
+  * 基本结构
+  * HookMatcher 结构
+  * Matcher 模式
+* 事件类型
+  * PreToolUse
+  * PostToolUse
+  * UserPromptSubmit
+  * Stop / SubagentStop
+* Hook 输入
+  * 公共字段
+  * PreToolUse / PostToolUse 输入
+  * UserPromptSubmit 输入
+  * Stop / SubagentStop 输入
+* Hook 输出
+  * 基本输出字段
+  * PreToolUse 特殊输出
+* 示例
+  * 完整示例: Bash 命令审计
+  * 示例: 限制文件修改范围
+* 相关文档
+
+### [SDK 权限控制](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/sdk-permissions.md)
+
+* 目录
+* 概述
+* 权限模式
+  * 可用模式
+  * 初始配置
+  * 动态修改权限模式
+* canUseTool 回调
+  * 回调签名
+  * 完整示例: 交互式审批
+  * 修改工具输入
+* 处理 AskUserQuestion
+  * 输入结构
+  * 返回答案
+* 工具白名单/黑名单
+  * 配置示例
+  * 常用工具名称
+* 最佳实践
+* 相关文档
 
 ## 配置
 
@@ -479,6 +702,18 @@
   * 项目级配置
 * 实用工具推荐
 
+### [优化终端配置](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/terminal-config.md)
+
+* 主题和外观
+* 换行输入
+  * 配置 Shift+Enter (推荐)
+  * 配置 Option+Enter
+* 通知设置
+  * iTerm 2 系统通知
+  * 自定义通知 Hook
+* 处理大量输入
+* Vim 模式
+
 ### [IDE 集成](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/ide-integrations.md)
 
 ## 参考
@@ -555,6 +790,166 @@
 
 * 关于 Release Notes
 * 版本历史
+
+### [v2.28.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.28.1.md)
+
+* 问题修复
+
+### [v2.28.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.28.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.27.3](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.27.3.md)
+
+* 改进优化
+* 问题修复
+
+### [v2.27.2](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.27.2.md)
+
+* 问题修复
+
+### [v2.27.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.27.1.md)
+
+* 改进优化
+* 问题修复
+
+### [v2.27.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.27.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.26.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.26.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.25.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.25.1.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.25.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.25.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.24.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.24.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.23.5](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.23.5.md)
+
+* 改进优化
+* 问题修复
+
+### [v2.23.4](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.23.4.md)
+
+* 改进优化
+* 问题修复
+
+### [v2.23.3](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.23.3.md)
+
+* 改进优化
+
+### [v2.23.2](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.23.2.md)
+
+* 新功能
+
+### [v2.23.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.23.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.22.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.22.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.21.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.21.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.20.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.20.1.md)
+
+* 问题修复
+* 改进优化
+
+### [v2.20.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.20.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.19.2](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.19.2.md)
+
+* 改进优化
+
+### [v2.19.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.19.1.md)
+
+* 改进优化
+* 问题修复
+
+### [v2.19.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.19.0.md)
+
+* 新功能
+* 改进优化
+
+### [v2.18.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.18.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.17.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.17.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.16.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.16.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.15.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.15.1.md)
+
+* 改进优化
+* 问题修复
+
+### [v2.15.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.15.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.14.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.14.1.md)
+
+* 改进优化
+
+### [v2.14.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.14.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
+
+### [v2.13.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.13.0.md)
+
+* 新功能
+* 改进优化
+* 问题修复
 
 ### [v2.12.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.12.0.md)
 
@@ -652,13 +1047,14 @@
 
 ## 文档统计
 
-* **总计文档页面**: 50
-* **文档分类**: 4 个主要类别
+* **总计文档页面**: 79
+* **文档分类**: 6 个主要类别
   * 快速开始 (4 个页面)
-  * 构建与扩展 (14 个页面)
-  * 配置 (8 个页面)
-  * 参考 (4 个页面)
-  * 发布说明 (20 个页面)
+  * 构建与扩展 (15 个页面)
+  * SDK (6 个页面)
+  * 配置 (9 个页面)
+  * 参考 (5 个页面)
+  * 发布说明 (40 个页面)
 
 ---
 
