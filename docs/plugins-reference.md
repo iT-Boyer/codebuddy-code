@@ -162,6 +162,88 @@ allowed-tools: Read,Write,Bash（允许使用的工具列表）
 - 服务器作为标准 MCP 工具出现在工具包中
 - 服务器功能与现有工具无缝集成
 
+### 6. LSP Servers（LSP 服务器）
+
+> **提示**: 需要使用 LSP 插件? 可从官方市场安装——在 `/plugin` Discover 标签中搜索 "lsp"。本节介绍如何为官方市场未涵盖的语言创建 LSP 插件。
+
+插件可以提供 [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) (LSP) 服务器，为 AI 助手在代码库上工作时提供实时代码智能支持。
+
+LSP 集成提供:
+
+* **即时诊断**: AI 助手在每次编辑后立即看到错误和警告
+* **代码导航**: 跳转到定义、查找引用和悬停信息
+* **语言感知**: 代码符号的类型信息和文档
+
+**位置**: 插件根目录的 `.lsp.json` 文件，或在 `plugin.json` 中内联配置
+
+**格式**: JSON 配置，将语言服务器名称映射到其配置
+
+**`.lsp.json` 文件格式**:
+
+```json
+{
+  "go": {
+    "command": "gopls",
+    "args": ["serve"],
+    "extensionToLanguage": {
+      ".go": "go"
+    }
+  }
+}
+```
+
+**在 `plugin.json` 中内联配置**:
+
+```json
+{
+  "name": "my-plugin",
+  "lspServers": {
+    "go": {
+      "command": "gopls",
+      "args": ["serve"],
+      "extensionToLanguage": {
+        ".go": "go"
+      }
+    }
+  }
+}
+```
+
+**必需字段**:
+
+| 字段 | 描述 |
+| :--- | :--- |
+| `command` | 要执行的 LSP 二进制文件（必须在 PATH 中） |
+| `extensionToLanguage` | 将文件扩展名映射到语言标识符 |
+
+**可选字段**:
+
+| 字段 | 描述 |
+| :--- | :--- |
+| `args` | LSP 服务器的命令行参数 |
+| `transport` | 通信传输方式: `stdio`（默认）或 `socket` |
+| `env` | 启动服务器时设置的环境变量 |
+| `initializationOptions` | 在初始化期间传递给服务器的选项 |
+| `settings` | 通过 `workspace/didChangeConfiguration` 传递的设置 |
+| `workspaceFolder` | 服务器的工作区文件夹路径 |
+| `startupTimeout` | 等待服务器启动的最大时间（毫秒） |
+| `shutdownTimeout` | 等待优雅关闭的最大时间（毫秒） |
+| `restartOnCrash` | 服务器崩溃时是否自动重启 |
+| `maxRestarts` | 放弃前的最大重启尝试次数 |
+| `loggingConfig` | 调试日志配置（见下文） |
+
+> **警告**: **您必须单独安装语言服务器二进制文件。** LSP 插件配置 CodeBuddy 如何连接到语言服务器，但不包含服务器本身。如果在 `/plugin` Errors 标签中看到 `Executable not found in $PATH` 错误，请为您的语言安装所需的二进制文件。
+
+**可用的 LSP 插件**:
+
+| 插件 | 语言服务器 | 安装命令 |
+| :--- | :--- | :--- |
+| `pyright-lsp` | Pyright (Python) | `pip install pyright` 或 `npm install -g pyright` |
+| `typescript-lsp` | TypeScript Language Server | `npm install -g typescript-language-server typescript` |
+| `rust-lsp` | rust-analyzer | [参见 rust-analyzer 安装](https://rust-analyzer.github.io/manual.html#installation) |
+
+先安装语言服务器，然后从市场安装插件。
+
 ---
 
 ## 二、插件清单架构 （plugin.json)
@@ -199,7 +281,8 @@ allowed-tools: Read,Write,Bash（允许使用的工具列表）
         "SERVER_PORT": "3000"
       }
     }
-  ]
+  ],
+  "lspServers": "./.lsp.json"
 }
 ```
 
@@ -231,6 +314,7 @@ allowed-tools: Read,Write,Bash（允许使用的工具列表）
 | agents | string / string[] | 额外 Agent 文件目录路径 | "./custom/agents/" |
 | hooks | string / object | 额外 Hook 文件或配置 | "./custom/hooks.json" |
 | mcpServers | string / `Record<string,MCPServerConfig>` | MCP服务器配置文件路径或配置对象 | 见下方 MCPServerConfig |
+| lspServers | string / object | [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) 配置，用于代码智能（跳转定义、查找引用等） | `"./.lsp.json"` |
 
 ### MCPServerConfig 结构
 
@@ -256,6 +340,7 @@ allowed-tools: Read,Write,Bash（允许使用的工具列表）
 | skills | string[] | Skill 文件或目录路径 | `["./custom/skills/"]` |
 | hooks | `Record<string, any>` \| string | Hook 配置对象或文件路径 | "./hooks/custom.json" |
 | mcpServers | `Record<string, McpConfig>` \| string | MCP 配置对象或文件路径 | "./mcp-config.json" |
+| lspServers | `Record<string, LspConfig>` \| string | LSP 配置对象或文件路径 | "./.lsp.json" |
 
 **说明**:
 - 这些扩展字段用于 marketplace.json 中配置插件的加载方式
@@ -324,6 +409,7 @@ enterprise-plugin/
 ├── hooks/                   # 钩子配置
 │   └── hooks.json           # 钩子配置文件
 ├── .mcp.json               # MCP 服务器定义
+├── .lsp.json               # LSP 服务器配置
 ├── scripts/                # 钩子和实用脚本
 │   ├── security-scan.sh
 │   ├── format-code.py
@@ -347,6 +433,7 @@ enterprise-plugin/
 | Skills | skills/ | 带有 SKILL.md 文件的代理技能 |
 | Hooks | hooks/hooks.json | 钩子配置 |
 | MCP servers | .mcp.json | MCP 服务器定义 |
+| LSP servers | .lsp.json | 语言服务器配置 |
 
 ---
 
@@ -553,6 +640,7 @@ codebuddy --verbose
 | MCP 服务器失败 | 缺少环境变量 | 使用 `${CODEBUDDY_PLUGIN_ROOT}` |
 | 路径错误 | 使用了绝对路径 | 所有路径必须是相对路径并以 `./` 开头 |
 | 元数据目录未识别 | 使用了错误的目录名 | 使用 `.codebuddy-plugin/` 或 `.claude-plugin/` |
+| LSP `Executable not found in $PATH` | 语言服务器未安装 | 安装二进制文件（例如：`npm install -g typescript-language-server typescript`） |
 
 ### 插件开发最佳实践
 
@@ -692,7 +780,7 @@ CodeBuddy 在 Claude Code 基础上提供了以下扩展：
 
 本文档提供了 CodeBuddy 插件系统的完整技术规范，涵盖：
 
-1. 五种插件组件类型（Commands、Agents、Skills、Hooks、MCP Servers）
+1. 六种插件组件类型（Commands、Agents、Skills、Hooks、MCP Servers、LSP Servers）
 2. 完整的 plugin.json 清单架构和字段说明
 3. marketplace.json 市场清单架构
 4. 标准目录结构和文件位置

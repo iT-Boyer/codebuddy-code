@@ -317,7 +317,8 @@ my-plugin/
 │       └── SKILL.md
 ├── hooks/                 # Hooks 目录（可选）
 │   └── hooks.json
-└── .mcp.json              # MCP 配置文件（可选）
+├── .mcp.json              # MCP 配置文件（可选）
+└── .lsp.json              # LSP 配置文件（可选）
 ```
 
 ### plugin.json 格式
@@ -406,6 +407,82 @@ Hooks 允许在特定事件发生时自动执行操作。
 ```
 
 详细说明请参考： [Hooks 文档](hooks.md)
+
+### LSP（Language Server Protocol）
+
+LSP 插件为 AI 提供实时代码智能功能，使其能够理解代码结构、类型定义、函数签名等信息。
+
+#### 使用建议
+
+对于常见语言（如 TypeScript、Python、Rust 等），建议直接从官方插件市场安装预构建的 LSP 插件。仅在需要支持尚未覆盖的语言时，才需要创建自定义 LSP 插件。
+
+#### 配置 LSP 服务器
+
+通过在插件根目录添加 `.lsp.json` 文件来配置 LSP 服务器：
+
+**示例**: `.lsp.json`
+
+```json
+{
+  "go": {
+    "command": "gopls",
+    "args": ["serve"],
+    "extensionToLanguage": {
+      ".go": "go"
+    }
+  }
+}
+```
+
+#### 配置字段说明
+
+- **语言标识符** (如 `"go"`)：定义 LSP 服务器支持的语言
+  - `command`：LSP 服务器可执行文件的命令名称
+  - `args`：传递给命令的参数数组
+  - `extensionToLanguage`：文件扩展名到语言标识符的映射
+
+#### 多语言配置示例
+
+```json
+{
+  "python": {
+    "command": "pylsp",
+    "args": [],
+    "extensionToLanguage": {
+      ".py": "python"
+    }
+  },
+  "rust": {
+    "command": "rust-analyzer",
+    "args": [],
+    "extensionToLanguage": {
+      ".rs": "rust"
+    }
+  }
+}
+```
+
+#### 安装要求
+
+用户在安装包含 LSP 配置的插件时，必须在其系统上预先安装相应的语言服务器二进制文件。例如：
+
+- **Go**: 需要安装 `gopls` (`go install golang.org/x/tools/gopls@latest`)
+- **Python**: 需要安装 `python-lsp-server` (`pip install python-lsp-server`)
+- **Rust**: 需要安装 `rust-analyzer` (`rustup component add rust-analyzer`)
+
+#### 工作原理
+
+1. CodeBuddy 启动时读取 `.lsp.json` 配置
+2. 根据文件扩展名自动启动对应的 LSP 服务器
+3. AI 通过 LSP 协议获取代码智能信息
+4. 提供更准确的代码建议和修改
+
+#### 最佳实践
+
+1. **提供安装说明**：在插件的 README 中明确说明需要安装的语言服务器
+2. **版本兼容性**：说明支持的语言服务器版本范围
+3. **使用官方插件**：优先使用官方维护的 LSP 插件，避免重复工作
+4. **测试充分**：确保 LSP 配置在不同操作系统上都能正常工作
 
 ## 插件市场类型
 
