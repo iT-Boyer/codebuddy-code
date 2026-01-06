@@ -4,61 +4,180 @@
 
 ## 认证方法
 
-设置 CodeBuddy Code 需要访问 AI 模型服务。团队可以通过以下几种方式设置 CodeBuddy Code 访问权限：
+### 快速开始
 
-* CodeBuddy 平台 API
-* 第三方模型服务（如 OpenRouter)
-* 自托管模型服务
+根据你的场景选择认证方式：
 
-### CodeBuddy 平台认证
+| 场景 | 推荐方式 | 如何获取凭据 |
+|:-----|:--------|:------------|
+| 个人开发者 | `CODEBUDDY_API_KEY` | [从平台获取 API Key](#个人用户获取-api-key) |
+| 企业/团队（OAuth 集成） | `apiKeyHelper` | [创建应用获取 Client ID/Secret](#企业用户oauth-认证) |
+| CI/CD 已有 OAuth token | `CODEBUDDY_AUTH_TOKEN` | 直接使用已有 token |
+| 第三方模型服务 | `CODEBUDDY_API_KEY` + `BASE_URL` | 从第三方服务商获取 |
 
-**为团队设置 CodeBuddy Code 访问权限：**
+> 当多个认证方式同时配置时，按以下优先级生效：**CODEBUDDY_AUTH_TOKEN > apiKeyHelper > CODEBUDDY_API_KEY**
 
-1. 使用现有的 CodeBuddy 账户或创建新账户
-2. 获取 API Key:
-   * **海外版**: 访问 <https://www.codebuddy.ai/profile/keys>
-   * **中国版**: 访问 <https://copilot.tencent.com/profile/>
-   * **iOA 版**: 访问 <https://tencent.sso.copilot.tencent.com/profile/keys>
-3. 配置环境变量（详见下文）
-4. 每个用户需要完成以下步骤：
-   * [检查系统要求](quickstart.md#系统要求）
-   * [安装 CodeBuddy Code](installation.md#安装方式）
-   * 使用 API Key 或登录凭据进行身份验证
+---
 
-### 第三方模型服务认证
+### 个人用户：获取 API Key
 
-**使用 OpenRouter 等第三方服务：**
+适用于个人开发者快速上手，使用 CodeBuddy 平台提供的模型服务。
 
-1. 在第三方服务提供商处创建账户并获取 API Key
-2. 配置以下环境变量：
-   ```bash
-   export CODEBUDDY_API_KEY="your-api-key"
-   export CODEBUDDY_BASE_URL="https://openrouter.ai/api/v1"
-   ```
-3. 用户可以[安装 CodeBuddy Code](installation.md#安装方式）
-4. 使用 `--model` 参数指定模型
+**第 1 步：获取 API Key**
 
-### 认证配置
+访问对应平台获取你的 API Key：
 
-CodeBuddy Code 支持两种主要的认证环境变量：
+| 版本 | 获取地址 |
+|:----|:--------|
+| 海外版 | <https://www.codebuddy.ai/profile/keys> |
+| 中国版 | <https://copilot.tencent.com/profile/> |
+| iOA 版 | <https://tencent.sso.copilot.tencent.com/profile/keys> |
 
-| 环境变量 | 用途 | 适用场景 |
-|:--------|:-----|:---------|
-| `CODEBUDDY_API_KEY` | **推荐使用**。仅用于模型接口调用 | 大部分使用场景，包括使用第三方模型服务 |
-| `CODEBUDDY_AUTH_TOKEN` | 用于所有 CodeBuddy 平台接口调用 | 需要完整平台功能(Token 刷新、计费查询等） |
-
-**使用示例：**
+**第 2 步：配置环境变量**
 
 ```bash
-# 基础使用（推荐）
 export CODEBUDDY_API_KEY="your-api-key"
 
-# 中国版用户需额外设置环境标识
+# 中国版用户需额外设置
 export CODEBUDDY_INTERNET_ENVIRONMENT=internal
+```
 
-# 使用第三方模型服务
+**第 3 步：开始使用**
+
+```bash
+codebuddy
+```
+
+---
+
+### 企业用户：OAuth 认证
+
+适用于企业/团队集成，通过 OAuth 2.0 获取 token。
+
+> 目前仅介绍 Client Credentials 授权方式，适用于服务端应用和 CI/CD 场景。
+
+**第 1 步：创建应用，获取 Client ID 和 Secret**
+
+参考 [企业开发者快速入门](https://copilot.tencent.com/apiDocs/open-platform.html) 完成：
+1. 创建企业应用
+2. 获取 Client ID 和 Client Secret
+
+**第 2 步：创建获取 token 的脚本**
+
+```bash
+#!/bin/bash
+# get-oauth-token.sh - OAuth 2.0 Client Credentials 流程
+
+CLIENT_ID="${OAUTH_CLIENT_ID}"
+CLIENT_SECRET="${OAUTH_CLIENT_SECRET}"
+TOKEN_URL="https://copilot.tencent.com/oauth2/token"
+
+response=$(curl -s -X POST "$TOKEN_URL" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "grant_type=client_credentials" \
+  -d "client_id=$CLIENT_ID" \
+  -d "client_secret=$CLIENT_SECRET")
+
+echo "$response" | jq -r '.access_token'
+```
+
+**第 3 步：配置 apiKeyHelper**
+
+在 `~/.codebuddy/settings.json` 或项目 `.codebuddy/settings.json` 中配置：
+
+```json
+{
+  "apiKeyHelper": "/path/to/get-oauth-token.sh"
+}
+```
+
+配置完成后即可使用 `codebuddy` 命令。
+
+> apiKeyHelper 获取的 token 默认缓存 5 分钟，可通过 `CODEBUDDY_CODE_API_KEY_HELPER_TTL_MS` 环境变量调整（单位：毫秒）。
+
+---
+
+### 第三方模型服务
+
+适用于使用 OpenRouter 等第三方模型服务。
+
+```bash
 export CODEBUDDY_API_KEY="sk-or-v1-xxx"
 export CODEBUDDY_BASE_URL="https://openrouter.ai/api/v1"
+codebuddy --model openai/gpt-4
+```
+
+---
+
+### 认证方式详解
+
+#### CODEBUDDY_API_KEY
+
+静态 API Key，适用于大部分场景。
+
+| 特性 | 说明 |
+|:-----|:-----|
+| 环境变量 | `CODEBUDDY_API_KEY` |
+| 认证类型 | API Key（X-Api-Key 请求头） |
+| 适用场景 | 个人开发、第三方模型服务 |
+
+```bash
+export CODEBUDDY_API_KEY="your-api-key"
+```
+
+#### CODEBUDDY_AUTH_TOKEN
+
+已获取的 OAuth Bearer Token，适用于 CI/CD 或已有 token 的场景。
+
+| 特性 | 说明 |
+|:-----|:-----|
+| 环境变量 | `CODEBUDDY_AUTH_TOKEN` |
+| 认证类型 | Bearer Token（Authorization 请求头） |
+| 适用场景 | CI/CD 自动化、已有 OAuth token |
+
+```bash
+export CODEBUDDY_AUTH_TOKEN="eyJhbGciOiJSUzI1NiIs..."
+```
+
+也可以在 settings.json 中配置：
+
+```json
+{
+  "env": {
+    "CODEBUDDY_AUTH_TOKEN": "your-oauth-token"
+  }
+}
+```
+
+#### apiKeyHelper
+
+通过脚本动态获取 token，适用于 OAuth 集成或需要定期刷新 token 的场景。
+
+| 特性 | 说明 |
+|:-----|:-----|
+| 配置方式 | settings.json 的 `apiKeyHelper` 字段 |
+| 认证类型 | Bearer Token（由脚本返回） |
+| 缓存机制 | 默认 5 分钟，可通过 `CODEBUDDY_CODE_API_KEY_HELPER_TTL_MS` 配置 |
+| 适用场景 | OAuth Client Credentials、Vault 集成、token 自动刷新 |
+
+**脚本要求：**
+- 将 token 输出到标准输出（stdout）
+- 以退出码 0 表示成功
+- 脚本执行超时时间为 30 秒
+
+**配置示例：**
+
+```json
+{
+  "apiKeyHelper": "/path/to/get-token.sh"
+}
+```
+
+**从 Vault 获取 token 示例：**
+
+```bash
+#!/bin/bash
+vault read -field=api_key secret/codebuddy/api-key
 ```
 
 详细的认证配置请参考[设置文档 - 环境变量](settings.md#环境变量）。
@@ -268,41 +387,13 @@ Read 和 Edit 规则都遵循 [gitignore](https://git-scm.com/docs/gitignore) �
 
 CodeBuddy Code 安全地管理您的身份验证凭据：
 
-* **存储位置**: 
-  * macOS: API 密钥、OAuth 令牌和其他凭据存储在加密的 macOS Keychain 中
-  * Linux：存储在系统的密钥环中（如 GNOME Keyring、KWallet)
-  * Windows：存储在 Windows 凭据管理器中
-* **支持的身份验证类型**: CodeBuddy 平台凭据、第三方 API 凭据
-* **自定义凭据脚本**: [`apiKeyHelper`](settings.md#可用设置） 设置可配置为运行返回 API 密钥的 shell 脚本
-* **刷新间隔**：默认情况下，`apiKeyHelper` 在 5 分钟后或在 HTTP 401 响应时调用。设置 `CODEBUDDY_CODE_API_KEY_HELPER_TTL_MS` 环境变量以自定义刷新间隔 ⚠️ *暂未支持*
+| 平台 | 存储位置 |
+|:----|:--------|
+| macOS | 加密的 macOS Keychain |
+| Linux | 系统密钥环（GNOME Keyring、KWallet） |
+| Windows | Windows 凭据管理器 |
 
-### 使用 apiKeyHelper
-
-`apiKeyHelper` 允许您使用自定义脚本动态生成或获取 API 密钥：
-
-**配置示例：**
-
-```json
-{
-  "apiKeyHelper": "/usr/local/bin/get-api-key.sh"
-}
-```
-
-**脚本要求：**
-
-* 脚本必须输出有效的 API 密钥到标准输出
-* 脚本应以退出码 0 表示成功
-* 脚本可以访问环境变量
-
-**示例脚本：**
-
-```bash
-#!/bin/bash
-# /usr/local/bin/get-api-key.sh
-
-# 从密钥管理服务获取临时 API 密钥
-vault read -field=api_key secret/codebuddy/api-key
-```
+**动态凭据获取：** 使用 `apiKeyHelper` 配置自定义脚本动态获取 token，详见 [apiKeyHelper 配置](#apikeyhelper)。
 
 ## 安全最佳实践
 

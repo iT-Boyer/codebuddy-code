@@ -102,11 +102,15 @@ pip install codebuddy-agent-sdk
 | TypeScript/JavaScript | Node.js >= 18.0 |
 | Python | Python >= 3.10 |
 
-### 设置 API 密钥
+### 认证配置
 
-如果你已经在终端中通过运行 `codebuddy` 完成了认证，SDK 会自动使用该认证信息。
+#### 使用已有登录凭据
 
-否则，需要配置 API 密钥进行认证：
+如果你已经在终端中通过 `codebuddy` 命令完成了交互式登录，SDK 会自动使用该认证信息，无需额外配置。
+
+#### 使用 API Key
+
+如果未登录或需要使用不同的凭据，可以通过 API Key 认证：
 
 ```bash
 export CODEBUDDY_API_KEY="your-api-key"
@@ -137,7 +141,78 @@ options = CodeBuddyAgentOptions(
 
 :::
 
-详细的认证配置说明（包括 `CODEBUDDY_AUTH_TOKEN`、`CODEBUDDY_BASE_URL` 等）请参阅 [环境变量](settings.md#环境变量）。
+#### 企业用户：OAuth Client Credentials
+
+> 目前仅介绍 Client Credentials 授权方式，适用于服务端应用和 CI/CD 场景。
+
+企业用户需要先通过 OAuth 2.0 Client Credentials 流程获取 access token，然后传入 SDK。
+
+**第 1 步：创建应用获取凭据**
+
+参考 [企业开发者快速入门](https://copilot.tencent.com/apiDocs/open-platform.html) 创建应用并获取 Client ID 和 Client Secret。
+
+**第 2 步：获取 token 并调用 SDK**
+
+::: code-group
+
+```typescript [TypeScript]
+async function getOAuthToken(clientId: string, clientSecret: string): Promise<string> {
+  const response = await fetch('https://copilot.tencent.com/oauth2/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'client_credentials',
+      client_id: clientId,
+      client_secret: clientSecret,
+    }),
+  });
+  const data = await response.json();
+  return data.access_token;
+}
+
+// 获取 token 并调用 SDK
+const token = await getOAuthToken('your-client-id', 'your-client-secret');
+
+for await (const msg of query({
+  prompt: 'Hello',
+  options: {
+    env: { CODEBUDDY_AUTH_TOKEN: token },
+  },
+})) {
+  console.log(msg);
+}
+```
+
+```python [Python]
+import httpx
+from codebuddy_agent_sdk import query, CodeBuddyAgentOptions
+
+async def get_oauth_token(client_id: str, client_secret: str) -> str:
+    async with httpx.AsyncClient() as client:
+        response = await client.post(
+            "https://copilot.tencent.com/oauth2/token",
+            data={
+                "grant_type": "client_credentials",
+                "client_id": client_id,
+                "client_secret": client_secret,
+            },
+        )
+        return response.json()["access_token"]
+
+# 获取 token 并调用 SDK
+token = await get_oauth_token("your-client-id", "your-client-secret")
+
+options = CodeBuddyAgentOptions(
+    env={"CODEBUDDY_AUTH_TOKEN": token}
+)
+
+async for msg in query(prompt="Hello", options=options):
+    print(msg)
+```
+
+:::
+
+详细的认证配置说明请参阅 [身份认证](iam.md#认证方法）。
 
 ### 其他环境变量
 
