@@ -343,6 +343,71 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 | `SLASH_COMMAND_TOOL_CHAR_BUDGET` | 显示给 [SlashCommand 工具](slash-commands.md#slashcommand-工具）的斜杠命令元数据的最大字符数（默认：15000） |
 | `USE_BUILTIN_RIPGREP` | 设置为 `0` 以使用系统安装的 `rg` 而不是 CodeBuddy Code 附带的 `rg` |
 
+### mTLS 认证配置
+
+| 环境变量 | 描述 |
+|----------|------|
+| `CODEBUDDY_CODE_CLIENT_CERT` | mTLS 客户端证书文件路径 ⚠️ *暂未支持* |
+| `CODEBUDDY_CODE_CLIENT_KEY` | mTLS 客户端私钥文件路径 ⚠️ *暂未支持* |
+| `CODEBUDDY_CODE_CLIENT_KEY_PASSPHRASE` | mTLS 加密私钥的密码（可选） ⚠️ *暂未支持* |
+
+### Shell 配置
+
+| 环境变量 | 描述 |
+|----------|------|
+| `CODEBUDDY_CODE_SHELL` | 覆盖自动 shell 检测。当登录 shell 与首选工作 shell 不同时很有用（例如 `bash` vs `zsh`） ⚠️ *暂未支持* |
+| `CODEBUDDY_CODE_SHELL_PREFIX` | 包装所有 bash 命令的命令前缀（例如用于日志或审计）。示例：`/path/to/logger.sh` 将执行 `/path/to/logger.sh <command>` ⚠️ *暂未支持* |
+| `CODEBUDDY_CODE_GIT_BASH_PATH` | Windows 下显式指定 Git Bash 路径 |
+
+### 模型配置
+
+| 环境变量 | 描述 |
+|----------|------|
+| `CODEBUDDY_MODEL` | 模型设置名称 ⚠️ *暂未支持* |
+| `CODEBUDDY_SMALL_FAST_MODEL` | 后台任务使用的小型快速模型 ⚠️ *暂未支持* |
+| `CODEBUDDY_BIG_SLOW_MODEL` | 复杂推理任务使用的大型模型 ⚠️ *暂未支持* |
+| `CODEBUDDY_CODE_SUBAGENT_MODEL` | 子代理使用的模型 ⚠️ *暂未支持* |
+| `MAX_THINKING_TOKENS` | 启用扩展思考并设置思考过程的 token 预算。扩展思考可以提升复杂推理和编码任务的表现，但会影响提示缓存效率。默认禁用 ⚠️ *暂未支持* |
+
+### 提示缓存配置
+
+| 环境变量 | 描述 |
+|----------|------|
+| `DISABLE_PROMPT_CACHING` | 设置为 `1` 以禁用所有模型的提示缓存（优先于单个模型设置） ⚠️ *暂未支持* |
+
+### 遥测和报告配置
+
+| 环境变量 | 描述 |
+|----------|------|
+| `CODEBUDDY_CODE_DISABLE_NONESSENTIAL_TRAFFIC` | 等同于同时设置 `DISABLE_AUTOUPDATER`、`DISABLE_ERROR_REPORTING` 和 `DISABLE_TELEMETRY` ⚠️ *暂未支持* |
+| `DISABLE_ERROR_REPORTING` | 设置为 `1` 以禁用错误报告 ⚠️ *暂未支持* |
+| `DISABLE_TELEMETRY` | 设置为 `1` 以禁用遥测（遥测事件不包含用户数据如代码、文件路径或 bash 命令） ⚠️ *暂未支持* |
+| `DISABLE_NON_ESSENTIAL_MODEL_CALLS` | 设置为 `1` 以禁用非关键路径的模型调用（如装饰性文本） ⚠️ *暂未支持* |
+| `DISABLE_BUG_COMMAND` | 设置为 `1` 以禁用 `/bug` 命令 ⚠️ *暂未支持* |
+
+### 界面配置
+
+| 环境变量 | 描述 |
+|----------|------|
+| `CODEBUDDY_CODE_HIDE_ACCOUNT_INFO` | 设置为 `1` 以在 CodeBuddy Code 界面中隐藏您的邮箱地址和组织名称。在直播或录屏时很有用 ⚠️ *暂未支持* |
+
+### 文件读取配置
+
+| 环境变量 | 描述 |
+|----------|------|
+| `CODEBUDDY_CODE_FILE_READ_MAX_OUTPUT_TOKENS` | 覆盖文件读取的默认 token 限制。当您需要完整读取大文件时很有用 ⚠️ *暂未支持* |
+
+### 其他环境变量（补充）
+
+| 环境变量 | 描述 |
+|----------|------|
+| `CODEBUDDY_CONFIG_DIR` | 自定义 CodeBuddy Code 存储配置和数据文件的位置 ⚠️ *暂未支持* |
+| `CODEBUDDY_INTERNET_ENVIROMENT` | `CODEBUDDY_INTERNET_ENVIRONMENT` 的旧拼写（兼容保留） |
+| `CODEBUDDY_CODE_DEBUG_LOGS_DIR` | 调试日志目录（覆盖默认目录） |
+| `CODEBUDDY_SANDBOX_IMAGE` | 容器沙箱镜像（默认：`node:20-alpine`） |
+| `SERVER__HOST` | `--serve` 模式监听地址（默认：`127.0.0.1`） |
+| `SERVER__PORT` | `--serve` 模式监听端口 |
+
 ### 使用示例
 
 #### 基础认证配置
