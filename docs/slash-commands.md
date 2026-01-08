@@ -33,6 +33,7 @@ CodeBuddy Code 支持斜杠命令，允许您在聊天中执行特殊操作、�
 | `/security-review` | | ✅ 支持 | 执行当前分支的代码安全审查，由高级安全工程师进行焦点式的安全审查以识别高置信度的安全漏洞。 |
 | `/theme` | | ✅ 支持 | 打开主题选择面板，可选择和预览不同的终端主题(dark、light、colorblind-friendly、ANSI 等）。 |
 | `/export` | | ✅ 支持 | 导出当前对话到文件或剪贴板。 |
+| `/feedback` | | ✅ 支持 | 打开反馈页面，提交 Bug 报告或功能建议。 |
 | `/resume` | | ✅ 支持 | 恢复之前的会话。 |
 | `/rewind` | | ✅ 支持 | 回退对话到之前的某个消息点，可选择仅回退对话、仅回退代码或同时回退两者。详见 [检查点](checkpointing.md)。 |
 | `/sandbox` | | ✅ 支持 | 管理 Bash 命令沙箱模式，控制命令执行的安全策略。详见 [沙箱文档](bash-sandboxing.md)。 |
