@@ -7,24 +7,6 @@ Hook（钩子）允许你在 CodeBuddy Code 的会话生命周期内插入自定
 
 ---
 
-## 目录
-
-- [功能概览](#功能概览）
-- [配置](#配置）
-- [结构](#结构）
-- [项目特定的 Hook 脚本](#项目特定的-hook-脚本）
-- [插件 Hooks](#插件-hooks)
-- [基于提示词的 Hooks](#基于提示词的-hooks)
-- [Hook 事件](#hook-事件）
-- [Hook 输入](#hook-输入）
-- [Hook 输出](#hook-输出）
-- [使用 MCP 工具](#使用-mcp-工具）
-- [安全注意事项](#安全注意事项）
-- [Hook 执行详情](#hook-执行详情）
-- [调试](#调试）
-
----
-
 ## 功能概览
 
 - 完整支持 Claude Code Hooks 九大事件：`PreToolUse`、`PostToolUse`、`Notification`、`UserPromptSubmit`、`Stop`、`SubagentStop`、`PreCompact`、`SessionStart`、`SessionEnd`。

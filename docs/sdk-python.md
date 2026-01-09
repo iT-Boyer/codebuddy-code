@@ -4,18 +4,6 @@
 
 本文档提供 Python SDK 的完整 API 参考。有关快速入门和使用示例，请参阅 [SDK 概览](sdk.md)。
 
-## 目录
-
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Functions](#functions)
-- [Client Class](#client-class)
-- [Unstable API](#unstable-api)
-- [Types](#types)
-- [Message Types](#message-types)
-- [Input Types](#input-types)
-- [Errors](#errors)
-
 ## Requirements
 
 | 依赖 | 版本要求 |

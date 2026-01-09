@@ -4,16 +4,6 @@
 
 本文档介绍如何在 SDK 中实现权限控制，包括权限模式、canUseTool 回调和工具白名单/黑名单。
 
-## 目录
-
-- [概述](#概述）
-- [权限模式](#权限模式）
-- [canUseTool 回调](#canusetool-回调）
-- [处理 AskUserQuestion](#处理-askuserquestion)
-- [工具白名单/黑名单](#工具白名单黑名单）
-- [最佳实践](#最佳实践）
-- [相关文档](#相关文档）
-
 ## 概述
 
 CodeBuddy Agent SDK 提供多种权限控制机制：
