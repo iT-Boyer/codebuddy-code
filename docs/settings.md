@@ -639,11 +639,13 @@ CodeBuddy Code 可以访问一组强大的工具，帮助它理解和修改您�
 | **Glob** | 基于模式匹配查找文件 | 否 |
 | **Grep** | 在文件内容中搜索模式 | 否 |
 | **KillShell** | 通过 ID 终止正在运行的后台 bash shell | 否 |
+| **LSP** | 与 LSP 服务器交互获取代码智能功能（跳转定义、查找引用、悬停信息等） | 否 |
 | **NotebookEdit** | 修改 Jupyter notebook 单元格 | 是 |
 | **Read** | 读取文件内容 | 否 |
 | **Skill** | 在主对话中执行技能 | 是 |
 | **SlashCommand** | 运行[自定义斜杠命令](slash-commands.md#slashcommand-工具） | 是 |
 | **Task** | 运行子代理以处理复杂的多步骤任务 | 否 |
+| **TaskOutput** | 从正在运行或已完成的后台任务检索输出 | 否 |
 | **TodoWrite** | 创建和管理结构化任务列表 | 否 |
 | **WebFetch** | 从指定 URL 获取内容 | 是 |
 | **WebSearch** | 执行带域过滤的网络搜索 | 是 |

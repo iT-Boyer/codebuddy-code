@@ -32,6 +32,8 @@ codebuddy -p "暂存我的更改并为它们编写一组提交" \
 | `--append-system-prompt`   | 追加到系统提示词 （仅与 `--print` 配合使用）                                                      | `codebuddy --append-system-prompt "自定义指令"`                                                                        |
 | `--allowedTools`           | 允许的工具列表,空格分隔或<br /><br />逗号分隔的字符串                                           | `codebuddy --allowedTools mcp__slack mcp__filesystem`<br /><br />`codebuddy --allowedTools "Bash(npm install),mcp__filesystem"` |
 | `--disallowedTools`        | 拒绝的工具列表,空格分隔或<br /><br />逗号分隔的字符串                                           | `codebuddy --disallowedTools mcp__splunk mcp__github`<br /><br />`codebuddy --disallowedTools "Bash(git commit),mcp__github"`   |
+| `--settings`               | 从 JSON 文件或 JSON 字符串加载额外的设置配置                                                     | `codebuddy -p --settings '{"model":"gpt-5"}' "查询"`                                                                   |
+| `--setting-sources`        | 指定要加载的设置源（可选值: `user`, `project`, `local`）                                         | `codebuddy -p --setting-sources project,local "查询"`                                                                  |
 | `--mcp-config`             | 从 JSON 文件加载 MCP 服务器                                                                     | `codebuddy --mcp-config servers.json`                                                                                  |
 | `--permission-prompt-tool` | 用于处理权限提示的 MCP 工具 （仅与 `--print` 配合使用）                                           | ❌ 不支持                                                                                                              |
 
