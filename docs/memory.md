@@ -10,12 +10,19 @@ CodeBuddy Code 提供四种分层结构的记忆位置，每种都有不同的�
 
 | 记忆类型 | 位置 | 用途 | 使用场景示例 | 共享范围 |
 |---------|------|------|-------------|---------|
+| **用户记忆** | `~/.codebuddy/CODEBUDDY.md` | 适用于所有项目的个人偏好 | 代码风格偏好、个人工具快捷方式 | 仅限本人（所有项目） |
+| **用户规则** | `~/.codebuddy/rules/*.md` | 模块化的个人规则 | 个人编码习惯、常用工作流 | 仅限本人（所有项目） |
 | **项目记忆** | `./CODEBUDDY.md` 或 `./.codebuddy/CODEBUDDY.md` | 项目的团队共享指令 | 项目架构、编码标准、常用工作流程 | 通过源代码管理与团队成员共享 |
 | **项目规则** | `./.codebuddy/rules/*.md` | 模块化的、按主题划分的项目指令 | 语言特定指南、测试规范、API 标准 | 通过源代码管理与团队成员共享 |
-| **用户记忆** | `~/.codebuddy/CODEBUDDY.md` | 适用于所有项目的个人偏好 | 代码风格偏好、个人工具快捷方式 | 仅限本人（所有项目） |
 | **项目记忆（本地）** | `./CODEBUDDY.local.md` | 个人的项目特定偏好 | 您的沙箱 URL、首选测试数据 | 仅限本人（当前项目） |
 
-所有记忆文件在启动 CodeBuddy Code 时自动加载到上下文中。层级较高的文件优先级更高，先加载，为更具体的记忆提供基础。
+所有记忆文件在启动 CodeBuddy Code 时自动加载到上下文中。加载顺序如下：
+
+1. **用户级**：加载 `~/.codebuddy/CODEBUDDY.md` 等主文件及 `~/.codebuddy/rules/` 下的所有规则
+2. **项目级主文件**：从当前工作目录向上递归加载所有 `CODEBUDDY.md` 和 `CODEBUDDY.local.md`
+3. **项目级规则**：仅加载当前工作目录的 `.codebuddy/rules/` 下的规则（不加载父目录的规则）
+4. **子目录记忆**：当 CodeBuddy 操作子目录中的文件时，动态加载该子目录的 `CODEBUDDY.md`
+5. **本地记忆**：加载 `./CODEBUDDY.local.md`
 
 > **提示**：CODEBUDDY.local.md 文件会自动添加到 .gitignore，非常适合存储不应提交到版本控制的私有项目特定偏好。
 
@@ -91,12 +98,48 @@ your-project/
 
 `.codebuddy/rules/` 中的所有 `.md` 文件都会自动作为项目记忆加载，优先级与 `.codebuddy/CODEBUDDY.md` 相同。
 
-### 路径特定规则
+> **注意**：项目级规则仅从当前工作目录（workDir）的 `.codebuddy/rules/` 加载，不会加载父目录的规则文件夹。这确保规则的作用域清晰明确。
 
-规则可以使用 YAML frontmatter 的 `paths` 字段限定到特定文件。这些条件规则仅在 CodeBuddy 处理匹配指定模式的文件时才适用。
+### 规则控制字段
+
+规则文件支持以下 YAML frontmatter 字段来控制加载和应用行为：
+
+| 字段 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `enabled` | boolean | `true` | 是否加载此规则。设为 `false` 时规则完全不加载 |
+| `alwaysApply` | boolean | `true` | 是否始终应用此规则 |
+| `paths` | string/string[] | - | 触发规则的文件路径 glob 模式 |
+
+#### 规则类型判定
+
+规则类型由 `alwaysApply` 和 `paths` 共同决定：
+
+| alwaysApply | paths | 规则类型 | 行为 |
+|-------------|-------|----------|------|
+| `true`（默认） | 任意 | ALWAYS | 始终注入到上下文 |
+| `false` | 有值 | MANUAL（条件触发） | 仅在操作匹配文件时触发 |
+| `false` | 无 | 不支持 | 规则不会加载 |
+
+#### 示例
+
+**始终应用的规则**（默认行为）：
 
 ```markdown
 ---
+# alwaysApply 默认为 true，可省略
+---
+
+# 通用代码规范
+
+- 使用 2 空格缩进
+- 文件末尾保留空行
+```
+
+**条件触发规则**：
+
+```markdown
+---
+alwaysApply: false
 paths: src/api/**/*.ts
 ---
 
@@ -107,18 +150,31 @@ paths: src/api/**/*.ts
 - 包含 OpenAPI 文档注释
 ```
 
-没有 `paths` 字段的规则会无条件加载，适用于所有文件。
+**禁用规则**（临时关闭）：
+
+```markdown
+---
+enabled: false
+---
+
+# 暂时不使用的规则
+```
+
+> **注意**：`paths` 字段不仅限于 `.codebuddy/rules/` 目录，在所有记忆文件（包括 CODEBUDDY.md、CODEBUDDY.local.md）中都可以使用。
 
 ### Glob 模式
 
-`paths` 字段支持标准 glob 模式：
+`paths` 字段支持标准 glob 模式，并启用了 `matchBase` 选项：
 
 | 模式 | 匹配 |
 |------|------|
 | `**/*.ts` | 任意目录下的所有 TypeScript 文件 |
+| `*.ts` | 任意目录下的所有 TypeScript 文件（matchBase 模式） |
 | `src/**/*` | `src/` 目录下的所有文件 |
-| `*.md` | 项目根目录下的 Markdown 文件 |
+| `*.md` | 任意目录下的 Markdown 文件 |
 | `src/components/*.tsx` | 特定目录下的 React 组件 |
+
+> **matchBase 说明**：启用 matchBase 后，不包含路径分隔符的模式（如 `*.ts`）会匹配任意目录下的文件。例如 `*.ts` 可以匹配 `src/utils/helper.ts`。
 
 您可以使用大括号高效匹配多个模式：
 
@@ -287,10 +343,9 @@ CodeBuddy Code 同时支持 AGENTS.md 和 CODEBUDDY.md 作为项目记忆文件�
 
 在以下情况触发：
 - 使用 `@path/to/file` 引用文件时
-- 使用 Read 工具读取文件时
-- 
+- 使用 Read、Glob、Grep、Edit、Write 等文件操作工具时
 
-触发后，匹配规则会注入到当前消息上下文。
+触发后，匹配规则会作为系统提醒注入到当前消息上下文。当所有条件规则都已注入后，不会重复注入。
 
 **如何调试规则加载问题？**
 
@@ -307,7 +362,7 @@ CodeBuddy Code 同时支持 AGENTS.md 和 CODEBUDDY.md 作为项目记忆文件�
 
 CodeBuddy Code CLI 和 CodeBuddy IDE 都支持记忆/规则功能，但条件规则的触发方式不同：
 
-- **CLI**：条件规则仅通过 glob 模式自动匹配文件操作触发，不支持手动 @RuleName 引用，也不支持模型智能选择规则
+- **CLI**：条件规则通过 glob 模式自动匹配文件操作触发（包括 @ 引用和工具调用），不支持模型智能选择规则
 - **IDE**：条件规则支持用户通过 @RuleName 手动引用，也支持模型基于上下文智能决策激活规则
 
 
