@@ -35,12 +35,47 @@
 
 **第 2 步：配置环境变量**
 
+> **⚠️ 重要提示：必须正确配置 `CODEBUDDY_INTERNET_ENVIRONMENT` 环境变量！**
+>
+> 这是用户最常遗漏的配置项。如果不设置或设置错误，将导致认证失败或连接到错误的服务端点。
+
+根据你使用的版本，配置对应的环境变量：
+
+**海外版：**
+
 ```bash
 export CODEBUDDY_API_KEY="your-api-key"
+# 海外版无需设置 CODEBUDDY_INTERNET_ENVIRONMENT（默认值）
+```
 
-# 中国版用户需额外设置
+**中国版：**
+
+```bash
+export CODEBUDDY_API_KEY="your-api-key"
 export CODEBUDDY_INTERNET_ENVIRONMENT=internal
 ```
+
+**iOA 版：**
+
+```bash
+export CODEBUDDY_API_KEY="your-api-key"
+export CODEBUDDY_INTERNET_ENVIRONMENT=ioa
+```
+
+| 版本 | `CODEBUDDY_INTERNET_ENVIRONMENT` 值 | 说明 |
+|:----|:-----------------------------------|:----|
+| 海外版 | 不设置（或 `public`） | 默认值，连接海外服务 |
+| 中国版 | `internal` | 连接中国区服务 |
+| iOA 版 | `ioa` | 连接腾讯 iOA 内网服务 |
+
+> **💡 持久化配置建议：** 将环境变量添加到 `~/.bashrc`、`~/.zshrc` 或 shell 配置文件中，避免每次手动设置。
+>
+> ```bash
+> # 添加到 ~/.zshrc 或 ~/.bashrc
+> echo 'export CODEBUDDY_API_KEY="your-api-key"' >> ~/.zshrc
+> echo 'export CODEBUDDY_INTERNET_ENVIRONMENT=internal' >> ~/.zshrc  # 中国版
+> source ~/.zshrc
+> ```
 
 **第 3 步：开始使用**
 
@@ -121,8 +156,25 @@ codebuddy --model openai/gpt-4
 | 认证类型 | API Key（X-Api-Key 请求头） |
 | 适用场景 | 个人开发、第三方模型服务 |
 
+> **⚠️ 注意：使用 API Key 时，必须同时配置 `CODEBUDDY_INTERNET_ENVIRONMENT` 环境变量！**
+>
+> | 版本 | 配置值 |
+> |:----|:------|
+> | 海外版 | 不设置（默认） |
+> | 中国版 | `internal` |
+> | iOA 版 | `ioa` |
+
 ```bash
+# 海外版
 export CODEBUDDY_API_KEY="your-api-key"
+
+# 中国版
+export CODEBUDDY_API_KEY="your-api-key"
+export CODEBUDDY_INTERNET_ENVIRONMENT=internal
+
+# iOA 版
+export CODEBUDDY_API_KEY="your-api-key"
+export CODEBUDDY_INTERNET_ENVIRONMENT=ioa
 ```
 
 #### CODEBUDDY_AUTH_TOKEN
@@ -471,6 +523,35 @@ CodeBuddy Code 安全地管理您的身份验证凭据：
 ```
 
 ## 常见问题
+
+### 使用 API Key 认证失败怎么办？
+
+这是最常见的问题，通常是因为 **未配置或错误配置了 `CODEBUDDY_INTERNET_ENVIRONMENT` 环境变量**。
+
+**排查步骤：**
+
+1. 确认你使用的版本（海外版/中国版/iOA 版）
+2. 检查环境变量是否正确设置：
+
+```bash
+# 检查当前配置
+echo $CODEBUDDY_API_KEY
+echo $CODEBUDDY_INTERNET_ENVIRONMENT
+```
+
+3. 根据版本设置正确的环境变量：
+
+| 版本 | `CODEBUDDY_INTERNET_ENVIRONMENT` |
+|:----|:--------------------------------|
+| 海外版 | 不设置或 `public` |
+| 中国版 | `internal` |
+| iOA 版 | `ioa` |
+
+**常见错误：**
+
+- ❌ 中国版用户忘记设置 `CODEBUDDY_INTERNET_ENVIRONMENT=internal`
+- ❌ iOA 版用户设置成了 `internal` 而不是 `ioa`
+- ❌ 环境变量只在当前终端生效，新开终端后失效（建议添加到 shell 配置文件）
 
 ### 如何临时绕过权限？
 
