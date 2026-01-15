@@ -91,6 +91,31 @@ codebuddy -p "构建一个应用程序" --output-format stream-json
 
 每个对话都以初始 `init` 系统消息开始,然后是用户和助手消息列表,最后是包含统计信息的最终 `result` 系统消息。每条消息都作为单独的 JSON 对象发出。
 
+### 结构化 JSON 输出
+
+要获得符合特定架构的输出，请使用 `--output-format json` 和 `--json-schema` 以及 [JSON Schema](https://json-schema.org/) 定义。响应包括关于请求的元数据（会话 ID、使用情况等），结构化输出在 `structured_output` 字段中。
+
+此示例从 auth.py 中提取函数名称并将其作为字符串数组返回：
+
+```bash
+codebuddy -p "提取 auth.py 中的主要函数名称" \
+  --output-format json \
+  --json-schema '{"type":"object","properties":{"functions":{"type":"array","items":{"type":"string"}}},"required":["functions"]}'
+```
+
+> **提示**：使用 [jq](https://jqlang.github.io/jq/) 之类的工具来解析响应并提取特定字段：
+>
+> ```bash
+> # 提取文本结果
+> codebuddy -p "总结这个项目" --output-format json | jq -r '.result'
+>
+> # 提取结构化输出
+> codebuddy -p "提取 auth.py 中的函数名称" \
+>   --output-format json \
+>   --json-schema '{"type":"object","properties":{"functions":{"type":"array","items":{"type":"string"}}},"required":["functions"]}' \
+>   | jq '.structured_output'
+> ```
+
 ## 输入格式
 
 ### 文本输入 （默认）
