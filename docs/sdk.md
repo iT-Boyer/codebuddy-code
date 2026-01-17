@@ -83,7 +83,7 @@ pip install codebuddy-agent-sdk
 
 | 语言 | 版本要求 |
 |------|---------|
-| TypeScript/JavaScript | Node.js >= 18.0 |
+| TypeScript/JavaScript | Node.js >= 18.20 |
 | Python | Python >= 3.10 |
 
 ### 认证配置

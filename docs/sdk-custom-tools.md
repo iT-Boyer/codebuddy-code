@@ -1,6 +1,6 @@
 # SDK Custom Tools Guide
 
-> **版本要求**：本文档针对 CodeBuddy Agent SDK v0.2.0 及以上版本。
+> **版本要求**：本文档针对 CodeBuddy Agent SDK v0.1.24 及以上版本。
 >
 > **功能状态**：SDK Custom Tools 是 CodeBuddy Agent SDK 的一项 **Preview** 功能。
 
@@ -25,8 +25,7 @@ Custom Tools 是 CodeBuddy Agent SDK 提供的一种通过 MCP（Model Context P
 创建一个简单的计算器工具：
 
 ```typescript
-import { query } from '@tencent-ai/agent-sdk';
-import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk/mcp';
+import { query, createSdkMcpServer, tool } from '@tencent-ai/agent-sdk';
 import { z } from 'zod';
 
 // 创建 MCP 服务器并定义工具
@@ -117,7 +116,7 @@ asyncio.run(calculate())
 ### TypeScript - 基本工具定义
 
 ```typescript
-import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk/mcp';
+import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk';
 import { z } from 'zod';
 
 const myServer = createSdkMcpServer('my-tools', {
@@ -144,7 +143,7 @@ const myServer = createSdkMcpServer('my-tools', {
 ### TypeScript - 完整示例：文件分析工具
 
 ```typescript
-import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk/mcp';
+import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk';
 import { z } from 'zod';
 import * as fs from 'fs/promises';
 import * as path from 'path';
@@ -311,7 +310,7 @@ def get_file_info(file_path: str) -> dict:
 ### TypeScript
 
 ```typescript
-import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk/mcp';
+import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk';
 import { z } from 'zod';
 
 const multiToolServer = createSdkMcpServer('multi-tools', {
@@ -384,7 +383,7 @@ def tool_three(name: str, age: int = None) -> dict:
 Zod 提供运行时类型验证和强大的类型推断：
 
 ```typescript
-import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk/mcp';
+import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk';
 import { z } from 'zod';
 
 const dataProcessingServer = createSdkMcpServer('data-processing', {
@@ -456,7 +455,7 @@ def process_user_data(
 ### TypeScript
 
 ```typescript
-import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk/mcp';
+import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk';
 import { z } from 'zod';
 
 interface QueryResult {
@@ -607,7 +606,7 @@ async def get_table_schema(table_name: str) -> Dict[str, Any]:
 ### TypeScript
 
 ```typescript
-import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk/mcp';
+import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk';
 import { z } from 'zod';
 
 const apiGatewayServer = createSdkMcpServer('api-gateway', {
@@ -918,8 +917,8 @@ def slack_send_message(
 ### TypeScript
 
 ```typescript
-import { query } from '@tencent-ai/agent-sdk';
-import apiGatewayServer from './api-gateway-server';
+import { query, createSdkMcpServer, tool } from '@tencent-ai/agent-sdk';
+import { z } from 'zod';
 
 const result = query({
   prompt: 'Search for popular repositories and send a message to Slack',
@@ -967,7 +966,7 @@ result = query(
 ### TypeScript - API 调用错误处理
 
 ```typescript
-import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk/mcp';
+import { createSdkMcpServer, tool } from '@tencent-ai/agent-sdk';
 import { z } from 'zod';
 
 const apiServer = createSdkMcpServer('api-tools', {

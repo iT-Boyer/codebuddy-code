@@ -1,6 +1,6 @@
 # SDK MCP Integration Guide
 
-> **版本要求**：本文档针对 CodeBuddy Agent SDK v0.2.0 及以上版本。
+> **版本要求**：本文档针对 CodeBuddy Agent SDK v0.1.24 及以上版本。
 >
 > **功能状态**：SDK MCP 支持是 CodeBuddy Agent SDK 的一项 **Preview** 功能。
 

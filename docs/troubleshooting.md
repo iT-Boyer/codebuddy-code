@@ -173,8 +173,6 @@ codebuddy         # 启动
 /config           # 查看配置
 ```
 
-> 详细指南：[Skills 迁移完全指南](./claude-code-skills-migration-guide.md)
-
 ---
 
 ## 成本优化
