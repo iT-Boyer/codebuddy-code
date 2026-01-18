@@ -5,6 +5,19 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 我们遵循 [语义化版本](https://semver.org/spec/v2.0.0.html) 规范。
 
 
+## [2.37.0] - 2026-01-18
+
+### ✨ 新功能
+
+- **SDK 认证 API**：新增实验性认证接口，支持 SDK 独立完成登录流程
+  - 支持多种认证环境（external、internal、iOA、cloudhosted、selfhosted）
+  - 自动检测已登录状态，避免重复登录
+  - 通过回调通知登录 URL，支持自定义浏览器打开逻辑
+
+### 🔧 功能改进
+
+- **React 不可变更新**：重构 `addMessageToGroups` 函数中的消息状态更新逻辑，使用不可变操作替代直接修改对象属性，符合 React 最佳实践
+
 ## [2.36.3] - 2026-01-17
 
 ### 🔧 功能改进
