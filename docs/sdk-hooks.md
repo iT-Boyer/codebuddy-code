@@ -23,6 +23,7 @@ Hook 允许你在 CodeBuddy 的会话生命周期内插入自定义逻辑，实�
 | `Stop` | 主 Agent 响应结束时 |
 | `SubagentStop` | 子 Agent 结束时 |
 | `PreCompact` | 上下文压缩前 |
+| `unstable_Checkpoint` | 文件修改后自动创建检查点时 |
 
 ## Hook 配置
 
@@ -281,6 +282,86 @@ hooks = {
 
 :::
 
+### unstable_Checkpoint（实验性）
+
+文件修改后（Write/Edit/MultiEdit 工具执行成功）自动触发，提供文件快照和变更统计信息。
+
+::: warning 实验性 API
+此 Hook 为实验性功能，API 可能在未来版本中发生变化。
+:::
+
+::: code-group
+
+```typescript [TypeScript]
+import type { CheckpointHookInput } from '@tencent-ai/agent-sdk';
+
+hooks: {
+  unstable_Checkpoint: [{
+    hooks: [
+      async (input) => {
+        const checkpointInput = input as CheckpointHookInput;
+        const checkpoint = checkpointInput.checkpoint;
+        
+        console.log('文件变更检查点：', {
+          id: checkpoint.id,
+          label: checkpoint.label,
+          files: checkpoint.fileChangeStats?.files,
+          additions: checkpoint.fileChangeStats?.additions,
+          deletions: checkpoint.fileChangeStats?.deletions
+        });
+        
+        // 访问文件快照
+        for (const [filePath, version] of Object.entries(checkpoint.fileSnapshots)) {
+          console.log(`  ${filePath} - 版本 ${version.version}`);
+        }
+        
+        return { continue: true };
+      }
+    ]
+  }]
+}
+```
+
+```python [Python]
+async def checkpoint_hook(input_data, tool_use_id, context):
+    checkpoint = input_data.get("checkpoint", {})
+    
+    file_change_stats = checkpoint.get("fileChangeStats", {})
+    print(f"文件变更检查点：")
+    print(f"  ID: {checkpoint.get('id')}")
+    print(f"  Label: {checkpoint.get('label')}")
+    print(f"  Files: {file_change_stats.get('files', [])}")
+    print(f"  Additions: +{file_change_stats.get('additions', 0)} lines")
+    print(f"  Deletions: -{file_change_stats.get('deletions', 0)} lines")
+    
+    # 访问文件快照
+    for file_path, version in checkpoint.get("fileSnapshots", {}).items():
+        print(f"  {file_path} - 版本 {version.get('version')}")
+    
+    return {"continue_": True}
+
+hooks = {
+    "unstable_Checkpoint": [HookMatcher(hooks=[checkpoint_hook])]
+}
+```
+
+:::
+
+**Checkpoint 数据结构**：
+
+- `id`: 检查点唯一标识符
+- `label`: 人类可读标签（通常为用户提示）
+- `createdAt`: 创建时间戳
+- `fileSnapshots`: 文件路径到版本信息的映射
+  - `filePath`: 文件绝对路径
+  - `version`: 版本号
+  - `backupFileName`: 备份文件名
+  - `backupTime`: 备份时间戳
+- `fileChangeStats`: 文件变更统计
+  - `files`: 变更的文件路径列表
+  - `additions`: 新增行数
+  - `deletions`: 删除行数
+
 ## Hook 输入
 
 Hook 回调接收的输入结构因事件类型而异。
@@ -320,6 +401,31 @@ Hook 回调接收的输入结构因事件类型而异。
 ```json
 {
   "stop_hook_active": false
+}
+```
+
+### unstable_Checkpoint 输入
+
+```json
+{
+  "checkpoint": {
+    "id": "ckpt_abc123",
+    "label": "帮我写一个函数",
+    "createdAt": 1705920000000,
+    "fileSnapshots": {
+      "/path/to/file.ts": {
+        "filePath": "/path/to/file.ts",
+        "version": 1,
+        "backupFileName": "file.ts.v1.backup",
+        "backupTime": 1705920000000
+      }
+    },
+    "fileChangeStats": {
+      "files": ["/path/to/file.ts"],
+      "additions": 10,
+      "deletions": 2
+    }
+  }
 }
 ```
 
@@ -551,6 +657,112 @@ hooks = {
         HookMatcher(matcher="Write|Edit", hooks=[file_scope_hook])
     ]
 }
+```
+
+:::
+
+### 示例：文件修改追踪（Checkpoint Hook）
+
+::: code-group
+
+```typescript [TypeScript]
+import { query, type CheckpointHookInput } from '@tencent-ai/agent-sdk';
+import * as fs from 'fs';
+
+const changeLog = '/tmp/file-changes.log';
+
+const q = query({
+  prompt: '重构 src/utils.ts 文件',
+  options: {
+    model: 'deepseek-v3.1',
+    hooks: {
+      unstable_Checkpoint: [{
+        hooks: [
+          async (input) => {
+            const checkpointInput = input as CheckpointHookInput;
+            const checkpoint = checkpointInput.checkpoint;
+            const stats = checkpoint.fileChangeStats;
+            
+            if (!stats) return { continue: true };
+            
+            // 记录文件变更
+            const timestamp = new Date().toISOString();
+            const logEntry = `
+[${timestamp}] Checkpoint ${checkpoint.id}
+  Label: ${checkpoint.label}
+  Files: ${stats.files.join(', ')}
+  Changes: +${stats.additions}/-${stats.deletions}
+  Snapshots: ${Object.keys(checkpoint.fileSnapshots).length} files
+`;
+            
+            fs.appendFileSync(changeLog, logEntry);
+            
+            // 如果变更过大，提醒用户
+            if (stats.additions + stats.deletions > 100) {
+              console.warn('⚠️  大量代码变更，建议review');
+            }
+            
+            return { continue: true };
+          }
+        ]
+      }]
+    }
+  }
+});
+
+for await (const message of q) {
+  console.log(message);
+}
+```
+
+```python [Python]
+import asyncio
+from datetime import datetime
+from codebuddy_agent_sdk import query, CodeBuddyAgentOptions, HookMatcher
+
+change_log = "/tmp/file-changes.log"
+
+async def checkpoint_tracker(input_data, tool_use_id, context):
+    checkpoint = input_data.get("checkpoint", {})
+    stats = checkpoint.get("fileChangeStats")
+    
+    if not stats:
+        return {"continue_": True}
+    
+    # 记录文件变更
+    timestamp = datetime.now().isoformat()
+    log_entry = f"""
+[{timestamp}] Checkpoint {checkpoint.get('id')}
+  Label: {checkpoint.get('label')}
+  Files: {', '.join(stats.get('files', []))}
+  Changes: +{stats.get('additions', 0)}/-{stats.get('deletions', 0)}
+  Snapshots: {len(checkpoint.get('fileSnapshots', {}))} files
+"""
+    
+    with open(change_log, "a") as f:
+        f.write(log_entry)
+    
+    # 如果变更过大，提醒用户
+    total_changes = stats.get("additions", 0) + stats.get("deletions", 0)
+    if total_changes > 100:
+        print("⚠️  大量代码变更，建议 review")
+    
+    return {"continue_": True}
+
+async def main():
+    options = CodeBuddyAgentOptions(
+        model="deepseek-v3.1",
+        hooks={
+            "unstable_Checkpoint": [
+                HookMatcher(hooks=[checkpoint_tracker])
+            ]
+        }
+    )
+    
+    async for message in query(prompt="重构 src/utils.ts 文件", options=options):
+        print(message)
+
+asyncio.run(main())
 ```
 
 :::
