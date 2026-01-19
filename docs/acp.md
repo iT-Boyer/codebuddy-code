@@ -50,6 +50,24 @@ codebuddy --acp
 
 ## ACP 协议特性
 
+### 认证信息扩展
+
+CodeBuddy Code 在 `authenticate` 响应的 `_meta` 字段中返回用户信息：
+
+```json
+{
+  "_meta": {
+    "codebuddy.ai/userinfo": {
+      "userId": "用户 ID",
+      "userName": "用户名",
+      "userNickname": "用户昵称"
+    }
+  }
+}
+```
+
+客户端可以利用这些信息提供更好的用户体验，例如显示当前登录用户、个性化界面等。
+
 ### 工具代理机制
 
 ACP 协议支持客户端代理部分工具操作，提升性能和安全性：
