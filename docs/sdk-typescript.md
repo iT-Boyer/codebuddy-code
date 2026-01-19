@@ -167,6 +167,101 @@ function unstable_v2_prompt(
 ): Promise<Message[]>;
 ```
 
+### unstable_v2_authenticate()
+
+发起交互式登录流程，支持多环境认证（海外版、国内版等）。
+
+```typescript
+function unstable_v2_authenticate(options: AuthenticateOptions): Promise<AuthenticateResponse>;
+```
+
+**参数**：
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `onAuthUrl` | `(authState: AuthState) => Promise<void>` | 认证 URL 回调，用于打开浏览器或显示链接 |
+| `environment` | `'external' \| 'internal' \| 'ioa' \| 'cloudhosted'` | 预定义环境（与 endpoint 二选一） |
+| `endpoint` | `string` | 自定义 endpoint URL（用于 selfhosted，与 environment 二选一） |
+| `methodId` | `string` | 认证方法 ID，默认 'external' |
+| `timeout` | `number` | 超时时间（毫秒），默认 300000 |
+| `pathToCodebuddyCode` | `string` | CLI 可执行文件路径（可选） |
+| `env` | `Record<string, string>` | 环境变量（可选） |
+
+**返回值**：`Promise<AuthenticateResponse>`
+
+- `userinfo` - 用户信息对象，包含 userId、userName、userNickname、token 等字段
+
+**示例**：
+
+```typescript
+import { unstable_v2_authenticate } from '@tencent-ai/agent-sdk';
+import open from 'open';
+
+// 海外版登录
+const result = await unstable_v2_authenticate({
+  environment: 'external',
+  onAuthUrl: async (authState) => {
+    console.log('请登录:', authState.authUrl);
+    await open(authState.authUrl);
+  }
+});
+
+console.log('登录成功:', result.userinfo.userName);
+
+// 私有化部署登录
+const result2 = await unstable_v2_authenticate({
+  endpoint: 'https://your-company.com',
+  onAuthUrl: async (authState) => {
+    console.log('请登录:', authState.authUrl);
+    await open(authState.authUrl);
+  }
+});
+```
+
+**行为说明**：
+
+- 如果已有有效 token，直接返回用户信息，不会触发登录流程
+- 否则通过 `onAuthUrl` 回调通知用户打开登录链接
+- 登录成功后 token 会被缓存，下次调用自动复用
+
+### unstable_v2_logout()
+
+登出并清除缓存的认证 token，下次调用 `authenticate()` 将重新登录。
+
+```typescript
+function unstable_v2_logout(options?: LogoutOptions): Promise<void>;
+```
+
+**参数**：
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `environment` | `'external' \| 'internal' \| 'ioa' \| 'cloudhosted'` | 预定义环境（与 endpoint 二选一） |
+| `endpoint` | `string` | 自定义 endpoint URL（与 environment 二选一） |
+| `pathToCodebuddyCode` | `string` | CLI 可执行文件路径（可选） |
+| `env` | `Record<string, string>` | 环境变量（可选） |
+
+**示例**：
+
+```typescript
+import { unstable_v2_authenticate, unstable_v2_logout } from '@tencent-ai/agent-sdk';
+
+// 登录
+const result = await unstable_v2_authenticate({
+  environment: 'external',
+  onAuthUrl: (authState) => console.log('Login:', authState.authUrl),
+});
+
+// 登出
+await unstable_v2_logout({ environment: 'external' });
+
+// 以不同用户重新登录
+const newUser = await unstable_v2_authenticate({
+  environment: 'external',
+  onAuthUrl: (authState) => console.log('Login:', authState.authUrl),
+});
+```
+
 ### Session 接口
 
 ```typescript
