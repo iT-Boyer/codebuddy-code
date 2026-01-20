@@ -5,6 +5,13 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 我们遵循 [语义化版本](https://semver.org/spec/v2.0.0.html) 规范。
 
 
+## [2.37.3] - 2026-01-20
+
+### 🔧 功能改进
+
+- **SDK Session API**：新增 `setPermissionMode` 和 `getPermissionMode` 方法，支持动态切换权限模式
+- **SDK Query API**：优化 resume + prompt 场景下的历史消息处理流程
+
 ## [2.37.2] - 2026-01-20
 
 ### 🔧 功能改进
