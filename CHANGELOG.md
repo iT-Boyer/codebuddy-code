@@ -5,6 +5,12 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 我们遵循 [语义化版本](https://semver.org/spec/v2.0.0.html) 规范。
 
 
+## [2.37.8] - 2026-01-21
+
+### 🔧 功能改进
+
+- **Session lastMessageId 处理**：优化会话状态管理，确保 lastMessageId 在异步压缩时正确更新，简化父消息 ID 的关联逻辑
+
 ## [2.37.7] - 2026-01-21
 
 ### 🎉 新增功能
