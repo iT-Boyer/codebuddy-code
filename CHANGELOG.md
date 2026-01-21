@@ -5,6 +5,12 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 我们遵循 [语义化版本](https://semver.org/spec/v2.0.0.html) 规范。
 
 
+## [2.37.10] - 2026-01-21
+
+### 🔧 功能改进
+
+- **登录方式优化**：简化登录选项为"Chinese Site"、"International Site"和"Enterprise Domain"，国内站点登录会自动根据网络环境选择最佳认证方式
+
 ## [2.37.9] - 2026-01-21
 
 ### 🔧 功能改进
