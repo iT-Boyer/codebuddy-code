@@ -321,7 +321,7 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 | 环境变量 | 描述 |
 |----------|------|
 | `BASH_DEFAULT_TIMEOUT_MS` | 长时间运行的 bash 命令的默认超时（默认：120000） |
-| `BASH_MAX_OUTPUT_LENGTH` | bash 输出在中间截断之前的最大字符数（默认：50000） |
+| `BASH_MAX_OUTPUT_LENGTH` | bash 输出在中间截断之前的最大字符数（默认：20000，最大：100000） |
 | `BASH_MAX_TIMEOUT_MS` | 模型可以为长时间运行的 bash 命令设置的最大超时（默认：600000） |
 | `CODEBUDDY_BASH_MAINTAIN_PROJECT_WORKING_DIR` | 每个 Bash 命令后返回原始工作目录 ⚠️ *暂未支持* |
 
@@ -337,7 +337,7 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 | `DISABLE_COST_WARNINGS` | 设置为 `1` 以禁用成本警告消息 ⚠️ *暂未支持* |
 | `HTTP_PROXY` / `http_proxy` | HTTP 代理服务器地址（例如：`http://proxy.example.com:8080`） |
 | `HTTPS_PROXY` / `https_proxy` | HTTPS 代理服务器地址（例如：`https://proxy.example.com:8080`） |
-| `MAX_MCP_OUTPUT_TOKENS` | MCP 工具响应中允许的最大 token 数。当输出超过 10,000 个 token 时，CodeBuddy Code 会显示警告（默认：25000） |
+| `MAX_MCP_OUTPUT_TOKENS` | MCP 工具响应中允许的最大 token 数（默认：20000）。图片内容不受此限制 |
 | `MCP_TIMEOUT` | MCP 服务器连接的超时时间（毫秒）。适用于所有传输类型（stdio/sse/http） |
 | `MCP_TOOL_TIMEOUT` | MCP 工具执行的超时（毫秒） |
 | `NO_PROXY` / `no_proxy` | 将直接发出请求的域和 IP 列表,绕过代理(支持逗号分隔,如:`localhost,.example.com`） |
@@ -396,7 +396,7 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 
 | 环境变量 | 描述 |
 |----------|------|
-| `CODEBUDDY_CODE_FILE_READ_MAX_OUTPUT_TOKENS` | 覆盖文件读取的默认 token 限制。当您需要完整读取大文件时很有用 ⚠️ *暂未支持* |
+| `CODEBUDDY_CODE_FILE_READ_MAX_OUTPUT_TOKENS` | 覆盖文件读取的默认 token 限制（默认：20000）。图片文件不受此限制 |
 
 ### 其他环境变量（补充）
 
