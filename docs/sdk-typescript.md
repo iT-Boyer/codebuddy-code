@@ -77,6 +77,12 @@ interface Query extends AsyncGenerator<Message, void> {
   // 设置最大思考 token 数
   setMaxThinkingTokens(tokens: number | null): Promise<void>;
 
+  // 获取可用权限模式列表
+  getAvailableModes(): Promise<ModeInfo[]>;
+
+  // 获取可用模型列表
+  getAvailableModels(): Promise<ModelInfo[]>;
+
   // 获取支持的斜杠命令
   supportedCommands(): Promise<SlashCommand[]>;
 
@@ -426,6 +432,26 @@ type AgentDefinition = {
   disallowedTools?: string[];   // 禁止的工具
   model?: string;               // 使用的模型
 };
+```
+
+### ModeInfo
+
+```typescript
+interface ModeInfo {
+  id: string;           // 模式 ID
+  name: string;         // 显示名称
+  description: string;  // 模式说明
+}
+```
+
+### ModelInfo
+
+```typescript
+interface ModelInfo {
+  modelId: string;       // 模型 ID
+  name: string;          // 显示名称
+  description?: string;  // 模型说明
+}
 ```
 
 ### McpServerConfig
