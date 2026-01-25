@@ -73,9 +73,9 @@ const app = express();
 {
   "output": "Here is the generated code for your Express.js server:\n\nconst express = require('express');\nconst app = express();\n// ... 其他代码",
   "usage": {
-    "inputTokens"：100,
-    "outputTokens"：200,
-    "totalTokens"：300
+    "inputTokens": 100,
+    "outputTokens": 200,
+    "totalTokens": 300
   },
   "model": "gpt-5"
 }

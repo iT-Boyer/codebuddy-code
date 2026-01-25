@@ -3,7 +3,7 @@
 这是 CodeBuddy Code 所有文档页面及其标题的综合地图,便于 LLM 和用户快速导航。
 
 > **注意:** 本文件由自动化流程生成。请勿手动编辑。
-> 最后更新时间: 2026-01-06
+> 最后更新时间: 2026-01-25
 
 ## 文档结构
 
@@ -514,6 +514,67 @@
 * 最佳实践
 * 相关文档
 
+### [SDK MCP 集成](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/sdk-mcp.md)
+
+* 概述
+* 核心概念
+* 支持的传输类型
+* 配置 MCP 服务器
+  * TypeScript
+  * Python
+* 服务器配置详解
+  * STDIO 配置
+  * HTTP 配置
+  * SSE 配置
+* 权限管理
+  * 工具权限模式
+  * 特定工具的权限控制
+* 使用 MCP 工具
+  * 自动工具发现
+  * 处理工具结果
+* 实例：数据库查询 MCP 服务器
+  * 创建 MCP 服务器
+  * 在 SDK 中使用
+* 实例：API 集成 MCP 服务器
+* 实例：远程 SSE 服务器
+* 错误处理
+  * 检查服务器初始化状态
+* 相关文档
+* 更多资源
+
+### [SDK Custom Tools 指南](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/sdk-custom-tools.md)
+
+* 概述
+  * 核心优势
+* 快速开始
+  * TypeScript
+  * Python
+* 创建自定义工具
+  * TypeScript - 基本工具定义
+  * TypeScript - 完整示例：文件分析工具
+  * Python - 装饰器模式
+* 多个工具管理
+  * TypeScript
+  * Python
+* 类型安全
+  * TypeScript - 使用 Zod 模式
+  * Python - 类型注解
+* 完整示例：数据库查询工具
+  * TypeScript
+  * Python
+* 完整示例：API 集成工具
+  * TypeScript
+  * Python
+* 选择性地允许工具
+  * TypeScript
+  * Python
+* 错误处理
+  * TypeScript - API 调用错误处理
+  * Python - API 调用错误处理
+* 最佳实践
+* 相关文档
+* 更多资源
+
 ## 配置
 
 ### [设置配置](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/settings.md)
@@ -620,7 +681,9 @@
 ### [身份和访问管理](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/iam.md)
 
 * 认证方法
-  * CodeBuddy 平台认证
+  * 快速开始
+  * 个人用户：获取 API Key
+  * 企业用户：OAuth 认证
   * 第三方模型服务认证
   * 认证配置
 * 访问控制和权限
@@ -671,6 +734,25 @@
   * 审计和监控
 * 报告安全问题
 * 安全检查清单
+
+### [成本管理](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/costs.md)
+
+* 追踪成本
+  * 使用 /cost 命令
+  * 使用 /context 命令
+* 多场景模型机制
+  * 场景类型
+  * 自动模型选择
+* 降低 Token 消耗
+  * 主动管理上下文
+  * 异步压缩策略
+  * 选择合适的模型
+  * 减少 MCP 服务器开销
+  * 将详细操作委托给子代理
+  * 编写精确的提示
+  * 复杂任务的高效工作方式
+* 后台 Token 消耗
+* 相关文档
 
 ### [状态行配置](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/statusline.md)
 
@@ -784,277 +866,19 @@
   * 2. Agents (代理)
   * 3. Skills (技能)
 
-## 发布说明
-
-### [版本历史](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/README.md)
-
-* 关于 Release Notes
-* 版本历史
-
-### [v2.28.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.28.1.md)
-
-* 问题修复
-
-### [v2.28.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.28.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.27.3](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.27.3.md)
-
-* 改进优化
-* 问题修复
-
-### [v2.27.2](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.27.2.md)
-
-* 问题修复
-
-### [v2.27.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.27.1.md)
-
-* 改进优化
-* 问题修复
-
-### [v2.27.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.27.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.26.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.26.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.25.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.25.1.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.25.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.25.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.24.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.24.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.23.5](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.23.5.md)
-
-* 改进优化
-* 问题修复
-
-### [v2.23.4](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.23.4.md)
-
-* 改进优化
-* 问题修复
-
-### [v2.23.3](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.23.3.md)
-
-* 改进优化
-
-### [v2.23.2](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.23.2.md)
-
-* 新功能
-
-### [v2.23.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.23.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.22.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.22.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.21.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.21.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.20.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.20.1.md)
-
-* 问题修复
-* 改进优化
-
-### [v2.20.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.20.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.19.2](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.19.2.md)
-
-* 改进优化
-
-### [v2.19.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.19.1.md)
-
-* 改进优化
-* 问题修复
-
-### [v2.19.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.19.0.md)
-
-* 新功能
-* 改进优化
-
-### [v2.18.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.18.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.17.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.17.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.16.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.16.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.15.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.15.1.md)
-
-* 改进优化
-* 问题修复
-
-### [v2.15.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.15.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.14.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.14.1.md)
-
-* 改进优化
-
-### [v2.14.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.14.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.13.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.13.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.12.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.12.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.11.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.11.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.10.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.10.1.md)
-
-* 问题修复
-
-### [v2.10.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.10.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.9.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.9.0.md)
-
-* 新功能
-
-### [v2.8.6](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.8.6.md)
-
-* 改进优化
-* 问题修复
-
-### [v2.8.5](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.8.5.md)
-
-* 文档增强
-
-### [v2.8.4](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.8.4.md)
-
-* 改进优化
-* 问题修复
-
-### [v2.8.3](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.8.3.md)
-
-* 改进优化
-* 问题修复
-
-### [v2.8.2](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.8.2.md)
-
-* 改进优化
-
-### [v2.8.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.8.1.md)
-
-* 改进优化
-* 问题修复
-
-### [v2.8.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.8.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.7.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.7.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.6.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.6.1.md)
-
-* 改进优化
-* 问题修复
-
-### [v2.6.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.6.0.md)
-
-* 新功能
-
-### [v2.5.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.5.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.4.0](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.4.0.md)
-
-* 新功能
-* 改进优化
-* 问题修复
-
-### [v2.3.1](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/release-notes/v2.3.1.md)
-
-* 改进优化
-* 问题修复
 
 ---
 
 ## 文档统计
 
-* **总计文档页面**: 79
+* **总计文档页面**: 102
 * **文档分类**: 6 个主要类别
   * 快速开始 (4 个页面)
   * 构建与扩展 (15 个页面)
-  * SDK (6 个页面)
-  * 配置 (9 个页面)
+  * SDK (8 个页面)
+  * 配置 (10 个页面)
   * 参考 (5 个页面)
-  * 发布说明 (40 个页面)
+  * 发布说明 (60 个页面)
 
 ---
 

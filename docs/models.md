@@ -38,9 +38,10 @@
       "name": "Model Display Name",
       "vendor": "vendor-name",
       "apiKey": "sk-actual-api-key-value",
-      "maxInputTokens"：200000,
-      "maxOutputTokens"：8192,
+      "maxInputTokens": 200000,
+      "maxOutputTokens": 8192,
       "url": "https://api.example.com/v1/chat/completions",
+      "temperature": 0.7,
       "supportsToolCall": true,
       "supportsImages": true
     }
@@ -67,6 +68,7 @@
 | `maxInputTokens` | number | - | 最大输入 token 数 |
 | `maxOutputTokens` | number | - | 最大输出 token 数 |
 | `url` | string | - | API 端点 URL (必须是接口完整路径,一般以 `/chat/completions` 结尾） |
+| `temperature` | number | - | 采样温度，范围 0-2，值越高输出越随机，值越低输出越确定 |
 | `supportsToolCall` | boolean | - | 是否支持工具调用 |
 | `supportsImages` | boolean | - | 是否支持图片输入 |
 | `supportsReasoning` | boolean | - | 是否支持推理模式 |
@@ -99,8 +101,8 @@
       "name": "My Custom Model",
       "vendor": "OpenAI",
       "apiKey": "sk-custom-key-here",
-      "maxInputTokens"：128000,
-      "maxOutputTokens"：4096,
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 4096,
       "url": "https://api.myservice.com/v1/chat/completions",
       "supportsToolCall": true
     }
@@ -154,8 +156,8 @@
       "vendor": "OpenAI",
       "url": "https://project-a-api.example.com/v1/chat/completions",
       "apiKey": "sk-project-a-key",
-      "maxInputTokens"：100000,
-      "maxOutputTokens"：4096
+      "maxInputTokens": 100000,
+      "maxOutputTokens": 4096
     }
   ],
   "availableModels": ["project-a-model", "gpt-4-turbo"]
@@ -219,8 +221,8 @@ http://localhost:11434
       "name": "open-router-model",
       "url": "https://openrouter.ai/api/v1/chat/completions",
       "apiKey": "sk-or-v1-your-openrouter-api-key",
-      "maxInputTokens"：128000,
-      "maxOutputTokens"：4096,
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 4096,
       "supportsToolCall": true,
       "supportsImages": false
     }
@@ -241,8 +243,8 @@ http://localhost:11434
       "vendor": "DeepSeek",
       "url": "https://api.deepseek.com/v1/chat/completions",
       "apiKey": "sk-your-deepseek-api-key",
-      "maxInputTokens"：32000,
-      "maxOutputTokens"：4096,
+      "maxInputTokens": 32000,
+      "maxOutputTokens": 4096,
       "supportsToolCall": true,
       "supportsImages": false
     }
@@ -260,8 +262,8 @@ http://localhost:11434
       "name": "GPT-4o",
       "vendor": "OpenAI",
       "apiKey": "sk-your-openai-key",
-      "maxInputTokens"：128000,
-      "maxOutputTokens"：16384,
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 16384,
       "supportsToolCall": true,
       "supportsImages": true
     },
@@ -271,8 +273,8 @@ http://localhost:11434
       "vendor": "Ollama",
       "url": "http://localhost:11434/v1/chat/completions",
       "apiKey": "ollama",
-      "maxInputTokens"：8192,
-      "maxOutputTokens"：2048,
+      "maxInputTokens": 8192,
+      "maxOutputTokens": 2048,
       "supportsToolCall": true
     }
   ],

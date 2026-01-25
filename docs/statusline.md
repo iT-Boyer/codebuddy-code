@@ -17,7 +17,7 @@
   "statusLine": {
     "type": "command",
     "command": "~/.codebuddy/statusline.sh",
-    "padding"：0 // 可选： 设置为 0 让状态行延伸到边缘
+    "padding": 0 // 可选： 设置为 0 让状态行延伸到边缘
   }
 }
 ```
@@ -53,11 +53,11 @@
     "name": "default"
   },
   "cost": {
-    "total_cost_usd"：0.01234,
-    "total_duration_ms"：45000,
-    "total_api_duration_ms"：2300,
-    "total_lines_added"：156,
-    "total_lines_removed"：23
+    "total_cost_usd": 0.01234,
+    "total_duration_ms": 45000,
+    "total_api_duration_ms": 2300,
+    "total_lines_added": 156,
+    "total_lines_removed": 23
   }
 }
 ```
@@ -475,7 +475,7 @@ NC='\033[0m' # No Color
   "statusLine": {
     "type": "command",
     "command": "~/.codebuddy/statusline.sh",
-    "padding"：0
+    "padding": 0
   }
 }
 ```

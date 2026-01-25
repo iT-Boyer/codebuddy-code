@@ -105,7 +105,7 @@ allowed-tools: Read,Write,Bash（允许使用的工具列表）
         {
           "type": "command",
           "command": "${CODEBUDDY_PLUGIN_ROOT}/scripts/format-code.sh",
-          "timeout"：30000
+          "timeout": 30000
         }
       ]
     }

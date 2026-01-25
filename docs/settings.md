@@ -36,7 +36,7 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
     "DEBUG": "codebuddy:*"
   },
   "model": "gpt-5",
-  "cleanupPeriodDays"：30,
+  "cleanupPeriodDays": 30,
   "includeCoAuthoredBy": false,
   "statusLine": {
     "type": "command",

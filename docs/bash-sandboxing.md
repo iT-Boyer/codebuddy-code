@@ -225,8 +225,8 @@ git push
 {
   "sandbox": {
     "network": {
-      "httpProxyPort"：8080,
-      "socksProxyPort"：8081
+      "httpProxyPort": 8080,
+      "socksProxyPort": 8081
     }
   }
 }

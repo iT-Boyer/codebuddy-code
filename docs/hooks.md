@@ -128,7 +128,7 @@ Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
           {
             "type": "command",
             "command": "${CODEBUDDY_PLUGIN_ROOT}/scripts/format.sh",
-            "timeout"：30
+            "timeout": 30
           }
         ]
       }
