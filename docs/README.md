@@ -35,7 +35,7 @@ cat error.log | codebuddy "帮我分析这些错误日志"
 ## 快速体验
 
 ### 环境要求
-- Node.js 18.0+
+- Node.js 18.20+
 
 ### 一键安装
 ```bash
