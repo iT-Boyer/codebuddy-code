@@ -51,7 +51,8 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 
 | 配置键 | 描述 | 示例 |
 |:------|:-----|:-----|
-| `apiKeyHelper` | 自定义脚本,在 `/bin/sh` 中执行,生成认证值。此值将作为模型请求的 `X-Api-Key` 和 `Authorization: Bearer` 头发送 | `/bin/generate_temp_api_key.sh` |
+| `apiKeyHelper` | 自定义脚本，在 `/bin/sh` 中执行，生成认证值。此值将作为模型请求的 `X-Api-Key` 和 `Authorization: Bearer` 头发送 | `/bin/generate_temp_api_key.sh` |
+| `textToImageModel` | 文生图功能使用的模型 ID | `"your-image-model"` |
 | `cleanupPeriodDays` | 根据最后活动日期本地保留聊天记录的时长(默认:30 天) | `20` |
 | `env` | 应用于每个会话的环境变量 | `{"FOO": "bar"}` |
 | `includeCoAuthoredBy` | 是否在 git 提交和拉取请求中包含 `co-authored-by CodeBuddy` 署名(默认:`true`） | `false` |
@@ -364,7 +365,7 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 
 | 环境变量 | 描述 |
 |----------|------|
-| `CODEBUDDY_MODEL` | 模型设置名称 ⚠️ *暂未支持* |
+| `CODEBUDDY_MODEL` | 模型设置名称 ⚠️ *暂未支持* 
 | `CODEBUDDY_SMALL_FAST_MODEL` | 后台任务使用的小型快速模型 ⚠️ *暂未支持* |
 | `CODEBUDDY_BIG_SLOW_MODEL` | 复杂推理任务使用的大型模型 ⚠️ *暂未支持* |
 | `CODEBUDDY_CODE_SUBAGENT_MODEL` | 子代理使用的模型 ⚠️ *暂未支持* |
