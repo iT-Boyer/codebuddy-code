@@ -372,9 +372,58 @@ async def can_use_tool(tool_name, input_data, options):
 
 ## 工具白名单/黑名单
 
-使用 `allowedTools` 和 `disallowedTools` 声明式地控制工具访问。
+SDK 提供多种工具过滤机制：
 
-### 配置示例
+| 选项 | 说明 | 优先级 |
+|------|------|--------|
+| `tools` | 内置工具白名单，从根本上限制可用工具集 | 最高 |
+| `allowedTools` | 允许使用的工具（支持模式匹配） | 中 |
+| `disallowedTools` | 禁止使用的工具（支持模式匹配） | 中 |
+
+### tools：内置工具白名单
+
+使用 `tools` 选项从根本上限制 CodeBuddy 可使用的内置工具集：
+
+::: code-group
+
+```typescript [TypeScript]
+const q = query({
+  prompt: '分析项目结构',
+  options: {
+    model: 'deepseek-v3.1',
+    // 只允许这些内置工具
+    tools: ['Read', 'Glob', 'Grep']
+  }
+});
+
+// 禁用所有内置工具（仅使用 MCP 工具）
+const q2 = query({
+  prompt: '使用 MCP 工具完成任务',
+  options: {
+    tools: []  // 空数组禁用所有内置工具
+  }
+});
+```
+
+```python [Python]
+options = CodeBuddyAgentOptions(
+    model="deepseek-v3.1",
+    # 只允许这些内置工具
+    tools=["Read", "Glob", "Grep"]
+)
+
+# 禁用所有内置工具（仅使用 MCP 工具）
+options2 = CodeBuddyAgentOptions(
+    model="deepseek-v3.1",
+    tools=[]  # 空数组禁用所有内置工具
+)
+```
+
+:::
+
+### allowedTools/disallowedTools：工具过滤
+
+使用 `allowedTools` 和 `disallowedTools` 进行更细粒度的工具过滤，支持模式匹配：
 
 ::: code-group
 
