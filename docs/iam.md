@@ -91,6 +91,8 @@ codebuddy
 
 > 目前仅介绍 Client Credentials 授权方式，适用于服务端应用和 CI/CD 场景。
 
+> **前提条件**：企业用户需要先购买 CodeBuddy 旗舰版才能使用 OAuth 认证。详见 [CodeBuddy 旗舰版购买指南](https://cloud.tencent.com/document/product/1749/110012)。
+
 **第 1 步：创建应用，获取 Client ID 和 Secret**
 
 参考 [企业开发者快速入门](https://copilot.tencent.com/apiDocs/open-platform.html) 完成：
@@ -135,6 +137,8 @@ echo "$response" | jq -r '.access_token'
 ### 第三方模型服务
 
 适用于使用 OpenRouter 等第三方模型服务。
+
+> **注意：** 使用第三方模型服务时，无需设置 `CODEBUDDY_INTERNET_ENVIRONMENT` 环境变量，因为请求直接发送到第三方服务端点。
 
 ```bash
 export CODEBUDDY_API_KEY="sk-or-v1-xxx"

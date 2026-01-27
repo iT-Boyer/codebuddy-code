@@ -100,6 +100,21 @@ pip install codebuddy-agent-sdk
 export CODEBUDDY_API_KEY="your-api-key"
 ```
 
+**获取 API Key：**
+
+| 版本 | 获取地址 |
+|:----|:--------|
+| 海外版 | <https://www.codebuddy.ai/profile/keys> |
+| 中国版 | <https://copilot.tencent.com/profile/> |
+| iOA 版 | <https://tencent.sso.copilot.tencent.com/profile/keys> |
+
+> **注意**：使用 `CODEBUDDY_API_KEY` 时，必须根据版本正确配置 `CODEBUDDY_INTERNET_ENVIRONMENT` 环境变量：
+> - 海外版：不设置（默认）
+> - 中国版：`export CODEBUDDY_INTERNET_ENVIRONMENT=internal`
+> - iOA 版：`export CODEBUDDY_INTERNET_ENVIRONMENT=ioa`
+>
+> 详见 [身份和访问管理文档](iam.md#个人用户获取-api-key)。
+
 也可以在代码中通过 `env` 选项传递：
 
 ::: code-group
@@ -109,7 +124,11 @@ const q = query({
   prompt: '...',
   options: {
     env: {
-      CODEBUDDY_API_KEY: process.env.MY_API_KEY
+      CODEBUDDY_API_KEY: process.env.MY_API_KEY,
+      // 中国版用户需要设置：
+      // CODEBUDDY_INTERNET_ENVIRONMENT: 'internal'
+      // iOA 版用户需要设置：
+      // CODEBUDDY_INTERNET_ENVIRONMENT: 'ioa'
     }
   }
 });
@@ -118,7 +137,11 @@ const q = query({
 ```python [Python]
 options = CodeBuddyAgentOptions(
     env={
-        "CODEBUDDY_API_KEY": os.environ.get("MY_API_KEY")
+        "CODEBUDDY_API_KEY": os.environ.get("MY_API_KEY"),
+        # 中国版用户需要设置：
+        # "CODEBUDDY_INTERNET_ENVIRONMENT": "internal"
+        # iOA 版用户需要设置：
+        # "CODEBUDDY_INTERNET_ENVIRONMENT": "ioa"
     }
 )
 ```
@@ -128,6 +151,8 @@ options = CodeBuddyAgentOptions(
 #### 企业用户：OAuth Client Credentials
 
 > 目前仅介绍 Client Credentials 授权方式，适用于服务端应用和 CI/CD 场景。
+
+> **前提条件**：企业用户需要先购买 CodeBuddy 旗舰版才能使用 OAuth 认证。详见 [CodeBuddy 旗舰版购买指南](https://cloud.tencent.com/document/product/1749/110012)。
 
 企业用户需要先通过 OAuth 2.0 Client Credentials 流程获取 access token，然后传入 SDK。
 

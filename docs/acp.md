@@ -43,10 +43,18 @@ codebuddy --acp
   ```json
   {
     "env": {
-      "CODEBUDDY_API_KEY": "your-api-key"
+      "CODEBUDDY_API_KEY": "your-api-key",
+      "CODEBUDDY_INTERNET_ENVIRONMENT": "internal"
     }
   }
   ```
+
+  > **注意**：使用 `CODEBUDDY_API_KEY` 时，必须根据版本正确配置 `CODEBUDDY_INTERNET_ENVIRONMENT`：
+  > - 海外版：不设置（默认）
+  > - 中国版：`internal`
+  > - iOA 版：`ioa`
+  >
+  > 详见 [身份和访问管理文档](iam.md#个人用户获取-api-key)。
 
 ## ACP 协议特性
 
