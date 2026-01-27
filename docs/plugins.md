@@ -543,11 +543,13 @@ plugin-repo/
   "plugins": [
     {
       "name": "plugin1",
-      "path": "plugins/plugin1"
+      "source": "plugins/plugin1",
+      "description": "Plugin 1 description"
     },
     {
       "name": "plugin2",
-      "path": "plugins/plugin2"
+      "source": "plugins/plugin2",
+      "description": "Plugin 2 description"
     }
   ]
 }
