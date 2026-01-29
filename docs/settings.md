@@ -326,6 +326,12 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 | `BASH_MAX_TIMEOUT_MS` | 模型可以为长时间运行的 bash 命令设置的最大超时（默认：600000） |
 | `CODEBUDDY_BASH_MAINTAIN_PROJECT_WORKING_DIR` | 每个 Bash 命令后返回原始工作目录 ⚠️ *暂未支持* |
 
+### 功能开关
+
+| 环境变量 | 描述 |
+|----------|------|
+| `CODEBUDDY_IMAGE_GEN_ENABLED` | 设置为 `false` 或 `0` 以禁用图片生成功能（ImageGen 工具） |
+
 ### 其他配置
 
 | 环境变量 | 描述 |
