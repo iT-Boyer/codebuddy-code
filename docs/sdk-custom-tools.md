@@ -77,20 +77,30 @@ Python SDK 使用装饰器模式定义工具：
 
 ```python
 from codebuddy_agent_sdk import query, create_sdk_mcp_server, tool
-from typing import Optional
+from typing import Any
 
-# 创建 MCP 服务器并使用装饰器定义工具
-calculator_server = create_sdk_mcp_server('calculator')
+# 定义工具
+@tool(
+    "add",
+    "Add two numbers",
+    {"a": float, "b": float}
+)
+async def add(args: dict[str, Any]) -> dict[str, Any]:
+    return {'result': args['a'] + args['b']}
 
-@calculator_server.tool()
-def add(a: float, b: float) -> dict:
-    """Add two numbers"""
-    return {'result': a + b}
+@tool(
+    "multiply",
+    "Multiply two numbers",
+    {"a": float, "b": float}
+)
+async def multiply(args: dict[str, Any]) -> dict[str, Any]:
+    return {'result': args['a'] * args['b']}
 
-@calculator_server.tool()
-def multiply(a: float, b: float) -> dict:
-    """Multiply two numbers"""
-    return {'result': a * b}
+# 创建 MCP 服务器并注册工具
+calculator_server = create_sdk_mcp_server(
+    name='calculator',
+    tools=[add, multiply]
+)
 
 # 在 SDK 中使用自定义工具
 async def calculate():
@@ -239,21 +249,22 @@ export default fileAnalysisServer;
 ### Python - 装饰器模式
 
 ```python
-from codebuddy_agent_sdk import create_sdk_mcp_server
+from codebuddy_agent_sdk import create_sdk_mcp_server, tool
+from typing import Any
 import os
-from pathlib import Path
 
-file_analysis_server = create_sdk_mcp_server('file-analysis')
-
-@file_analysis_server.tool()
-def count_lines(file_path: str) -> dict:
-    """Count lines in a file"""
+@tool(
+    "count_lines",
+    "Count lines in a file",
+    {"file_path": str}
+)
+async def count_lines(args: dict[str, Any]) -> dict[str, Any]:
     try:
-        with open(file_path, 'r') as f:
+        with open(args['file_path'], 'r') as f:
             line_count = len(f.readlines())
         return {
             'success': True,
-            'file_path': file_path,
+            'file_path': args['file_path'],
             'line_count': line_count,
         }
     except Exception as e:
@@ -262,19 +273,23 @@ def count_lines(file_path: str) -> dict:
             'error': str(e),
         }
 
-@file_analysis_server.tool()
-def list_files(dir_path: str, pattern: str = None) -> dict:
-    """List all files in a directory"""
+@tool(
+    "list_files",
+    "List all files in a directory",
+    {"dir_path": str, "pattern": str}
+)
+async def list_files(args: dict[str, Any]) -> dict[str, Any]:
     try:
-        files = os.listdir(dir_path)
+        files = os.listdir(args['dir_path'])
         
+        pattern = args.get('pattern')
         if pattern:
             import fnmatch
             files = [f for f in files if fnmatch.fnmatch(f, pattern)]
         
         return {
             'success': True,
-            'dir_path': dir_path,
+            'dir_path': args['dir_path'],
             'files': files,
             'count': len(files),
         }
@@ -284,10 +299,14 @@ def list_files(dir_path: str, pattern: str = None) -> dict:
             'error': str(e),
         }
 
-@file_analysis_server.tool()
-def get_file_info(file_path: str) -> dict:
-    """Get information about a file"""
+@tool(
+    "get_file_info",
+    "Get information about a file",
+    {"file_path": str}
+)
+async def get_file_info(args: dict[str, Any]) -> dict[str, Any]:
     try:
+        file_path = args['file_path']
         stat = os.stat(file_path)
         return {
             'success': True,
@@ -303,6 +322,12 @@ def get_file_info(file_path: str) -> dict:
             'success': False,
             'error': str(e),
         }
+
+# 创建 MCP 服务器并注册工具
+file_analysis_server = create_sdk_mcp_server(
+    name='file-analysis',
+    tools=[count_lines, list_files, get_file_info]
+)
 ```
 
 ## 多个工具管理
@@ -355,25 +380,27 @@ const result = query({
 ### Python
 
 ```python
-from codebuddy_agent_sdk import create_sdk_mcp_server
+from codebuddy_agent_sdk import create_sdk_mcp_server, tool
+from typing import Any
 
-server = create_sdk_mcp_server('multi-tools')
+@tool("tool_one", "First tool", {"input": str})
+async def tool_one(args: dict[str, Any]) -> dict[str, Any]:
+    return {'result': f"Tool 1: {args['input']}"}
 
-@server.tool()
-def tool_one(input: str) -> dict:
-    """First tool"""
-    return {'result': f'Tool 1: {input}'}
+@tool("tool_two", "Second tool", {"data": int})
+async def tool_two(args: dict[str, Any]) -> dict[str, Any]:
+    return {'result': f"Tool 2: {args['data'] * 2}"}
 
-@server.tool()
-def tool_two(data: int) -> dict:
-    """Second tool"""
-    return {'result': f'Tool 2: {data * 2}'}
+@tool("tool_three", "Third tool", {"name": str, "age": int})
+async def tool_three(args: dict[str, Any]) -> dict[str, Any]:
+    age_str = args.get('age', 'unknown')
+    return {'result': f"Tool 3: {args['name']}, age {age_str}"}
 
-@server.tool()
-def tool_three(name: str, age: int = None) -> dict:
-    """Third tool"""
-    age_str = age if age else 'unknown'
-    return {'result': f'Tool 3: {name}, age {age_str}'}
+# 创建 MCP 服务器并注册工具
+server = create_sdk_mcp_server(
+    name='multi-tools',
+    tools=[tool_one, tool_two, tool_three]
+)
 ```
 
 ## 类型安全
@@ -418,36 +445,42 @@ const dataProcessingServer = createSdkMcpServer('data-processing', {
 
 ### Python - 类型注解
 
-Python SDK 使用标准类型注解：
+Python SDK 使用 `@tool` 装饰器定义工具，支持简单类型映射或 JSON Schema：
 
 ```python
-from codebuddy_agent_sdk import create_sdk_mcp_server
-from typing import Optional, List, Dict, Any
-from enum import Enum
+from codebuddy_agent_sdk import create_sdk_mcp_server, tool
+from typing import Any
 
-class Theme(str, Enum):
-    LIGHT = 'light'
-    DARK = 'dark'
-    AUTO = 'auto'
-
-server = create_sdk_mcp_server('data-processing')
-
-@server.tool()
-def process_user_data(
-    user_id: int,
-    email: str,
-    tags: List[str],
-    notifications: bool = True,
-    theme: Theme = Theme.AUTO,
-) -> Dict[str, Any]:
-    """Process and validate user data"""
-    return {
-        'user_id': user_id,
-        'email': email,
-        'tag_count': len(tags),
-        'theme': theme.value,
-        'notifications': notifications,
+# 使用 JSON Schema 进行高级验证
+@tool(
+    "process_user_data",
+    "Process and validate user data",
+    {
+        "type": "object",
+        "properties": {
+            "user_id": {"type": "integer", "minimum": 1},
+            "email": {"type": "string", "format": "email"},
+            "tags": {"type": "array", "items": {"type": "string"}},
+            "notifications": {"type": "boolean", "default": True},
+            "theme": {"type": "string", "enum": ["light", "dark", "auto"], "default": "auto"}
+        },
+        "required": ["user_id", "email", "tags"]
     }
+)
+async def process_user_data(args: dict[str, Any]) -> dict[str, Any]:
+    return {
+        'user_id': args['user_id'],
+        'email': args['email'],
+        'tag_count': len(args['tags']),
+        'theme': args.get('theme', 'auto'),
+        'notifications': args.get('notifications', True),
+    }
+
+# 创建 MCP 服务器并注册工具
+server = create_sdk_mcp_server(
+    name='data-processing',
+    tools=[process_user_data]
+)
 ```
 
 ## 完整示例：数据库查询工具
@@ -541,26 +574,27 @@ const databaseServer = createSdkMcpServer('database', {
 ### Python
 
 ```python
-from codebuddy_agent_sdk import create_sdk_mcp_server
-from typing import List, Dict, Any, Optional
-
-server = create_sdk_mcp_server('database')
+from codebuddy_agent_sdk import create_sdk_mcp_server, tool
+from typing import Any
 
 class Database:
     """Simplified database wrapper"""
-    async def query(self, sql: str, params: List[Any] = None) -> Dict[str, Any]:
+    async def query(self, sql: str, params: list[Any] = None) -> dict[str, Any]:
         # 实现实际的数据库查询
         pass
 
 db = Database()
 
-@server.tool()
-async def execute_query(
-    sql: str,
-    params: List[Any] = None,
-) -> Dict[str, Any]:
-    """Execute a read-only SQL query"""
+@tool(
+    "execute_query",
+    "Execute a read-only SQL query",
+    {"sql": str, "params": list}
+)
+async def execute_query(args: dict[str, Any]) -> dict[str, Any]:
     try:
+        sql = args['sql']
+        params = args.get('params')
+        
         # 防止危险操作
         dangerous_keywords = ['DROP', 'DELETE', 'UPDATE', 'INSERT']
         if any(keyword in sql.upper() for keyword in dangerous_keywords):
@@ -581,10 +615,14 @@ async def execute_query(
             'error': str(e),
         }
 
-@server.tool()
-async def get_table_schema(table_name: str) -> Dict[str, Any]:
-    """Get the schema of a table"""
+@tool(
+    "get_table_schema",
+    "Get the schema of a table",
+    {"table_name": str}
+)
+async def get_table_schema(args: dict[str, Any]) -> dict[str, Any]:
     try:
+        table_name = args['table_name']
         result = await db.query(
             'SELECT column_name, data_type FROM information_schema.columns WHERE table_name = %s',
             [table_name]
@@ -599,6 +637,12 @@ async def get_table_schema(table_name: str) -> Dict[str, Any]:
             'success': False,
             'error': str(e),
         }
+
+# 创建 MCP 服务器并注册工具
+server = create_sdk_mcp_server(
+    name='database',
+    tools=[execute_query, get_table_schema]
+)
 ```
 
 ## 完整示例：API 集成工具
@@ -766,28 +810,26 @@ export default apiGatewayServer;
 ### Python
 
 ```python
-from codebuddy_agent_sdk import create_sdk_mcp_server
-from typing import Optional, List, Dict, Any
+from codebuddy_agent_sdk import create_sdk_mcp_server, tool
+from typing import Any
 import requests
 import os
 
-server = create_sdk_mcp_server('api-gateway')
-
-@server.tool()
-def stripe_create_payment(
-    amount: float,
-    currency: str = 'usd',
-    description: Optional[str] = None,
-) -> Dict[str, Any]:
-    """Create a payment through Stripe"""
+@tool(
+    "stripe_create_payment",
+    "Create a payment through Stripe",
+    {"amount": float, "currency": str, "description": str}
+)
+async def stripe_create_payment(args: dict[str, Any]) -> dict[str, Any]:
     try:
         headers = {
             'Authorization': f"Bearer {os.environ.get('STRIPE_API_KEY')}",
         }
         data = {
-            'amount': int(amount),
-            'currency': currency,
+            'amount': int(args['amount']),
+            'currency': args.get('currency', 'usd'),
         }
+        description = args.get('description')
         if description:
             data['description'] = description
         
@@ -804,12 +846,12 @@ def stripe_create_payment(
                 'error': error.get('message', 'Payment creation failed'),
             }
         
-        data = response.json()
+        resp_data = response.json()
         return {
             'success': True,
-            'payment_id': data['id'],
-            'status': data['status'],
-            'client_secret': data.get('client_secret'),
+            'payment_id': resp_data['id'],
+            'status': resp_data['status'],
+            'client_secret': resp_data.get('client_secret'),
         }
     except Exception as e:
         return {
@@ -817,14 +859,17 @@ def stripe_create_payment(
             'error': str(e),
         }
 
-@server.tool()
-def github_search_repos(
-    query: str,
-    language: Optional[str] = None,
-    sort: str = 'stars',
-) -> Dict[str, Any]:
-    """Search repositories on GitHub"""
+@tool(
+    "github_search_repos",
+    "Search repositories on GitHub",
+    {"query": str, "language": str, "sort": str}
+)
+async def github_search_repos(args: dict[str, Any]) -> dict[str, Any]:
     try:
+        query = args['query']
+        language = args.get('language')
+        sort = args.get('sort', 'stars')
+        
         search_query = f"{query} language:{language}" if language else query
         
         response = requests.get(
@@ -867,18 +912,18 @@ def github_search_repos(
             'error': str(e),
         }
 
-@server.tool()
-def slack_send_message(
-    channel: str,
-    text: str,
-    thread_ts: Optional[str] = None,
-) -> Dict[str, Any]:
-    """Send a message to a Slack channel"""
+@tool(
+    "slack_send_message",
+    "Send a message to a Slack channel",
+    {"channel": str, "text": str, "thread_ts": str}
+)
+async def slack_send_message(args: dict[str, Any]) -> dict[str, Any]:
     try:
         payload = {
-            'channel': channel,
-            'text': text,
+            'channel': args['channel'],
+            'text': args['text'],
         }
+        thread_ts = args.get('thread_ts')
         if thread_ts:
             payload['thread_ts'] = thread_ts
         
@@ -908,6 +953,12 @@ def slack_send_message(
             'success': False,
             'error': str(e),
         }
+
+# 创建 MCP 服务器并注册工具
+server = create_sdk_mcp_server(
+    name='api-gateway',
+    tools=[stripe_create_payment, github_search_repos, slack_send_message]
+)
 ```
 
 ## 选择性地允许工具
@@ -947,18 +998,25 @@ const result = query({
 from codebuddy_agent_sdk import query
 from api_gateway_server import server as api_gateway_server
 
-result = query(
-    prompt='Search for popular repositories and send a message to Slack',
-    options={
-        'mcp_servers': {
-            'api-gateway': api_gateway_server,
+async def main():
+    result = query(
+        prompt='Search for popular repositories and send a message to Slack',
+        options={
+            'mcp_servers': {
+                'api-gateway': api_gateway_server,
+            },
+            'can_use_tool': lambda tool_call: (
+                # 只允许 GitHub 搜索工具
+                tool_call.get('name') == 'mcp__api-gateway__github_search_repos'
+            ),
         },
-        'can_use_tool': lambda toolCall: (
-            # 只允许 GitHub 搜索工具
-            toolCall.get('name') == 'mcp__api-gateway__github_search_repos'
-        ),
-    },
-)
+    )
+    
+    async for message in result:
+        print(message)
+
+import asyncio
+asyncio.run(main())
 ```
 
 ## 错误处理
@@ -1012,19 +1070,20 @@ const apiServer = createSdkMcpServer('api-tools', {
 ### Python - API 调用错误处理
 
 ```python
-from codebuddy_agent_sdk import create_sdk_mcp_server
+from codebuddy_agent_sdk import create_sdk_mcp_server, tool
+from typing import Any
 import aiohttp
 import json
-from typing import Any
 
-server = create_sdk_mcp_server('api-tools')
-
-@server.tool()
-async def fetch_data(endpoint: str) -> dict[str, Any]:
-    """Fetch data from an API"""
+@tool(
+    "fetch_data",
+    "Fetch data from an API",
+    {"endpoint": str}
+)
+async def fetch_data(args: dict[str, Any]) -> dict[str, Any]:
     try:
         async with aiohttp.ClientSession() as session:
-            async with session.get(endpoint) as response:
+            async with session.get(args['endpoint']) as response:
                 if response.status != 200:
                     return {
                         'content': [{
@@ -1046,6 +1105,12 @@ async def fetch_data(endpoint: str) -> dict[str, Any]:
                 'text': f'Failed to fetch data: {str(e)}'
             }]
         }
+
+# 创建 MCP 服务器并注册工具
+server = create_sdk_mcp_server(
+    name='api-tools',
+    tools=[fetch_data]
+)
 ```
 
 ## 最佳实践
