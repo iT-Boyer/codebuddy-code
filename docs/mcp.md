@@ -161,8 +161,19 @@ local 作用域的配置实际上保存在 user 作用域的配置文件中，�
 
 ### 配置文件格式
 
-```json
+MCP 配置文件支持 **JSONC (JSON with Comments)** 格式，允许在配置中添加注释，提升可读性和可维护性。
+
+#### JSONC 支持的特性
+
+- **单行注释**：使用 `//` 添加行内或行尾注释
+- **多行注释**：使用 `/* */` 添加块注释
+- **尾随逗号**：数组和对象的最后一个元素后可以添加逗号
+
+#### 基础配置格式
+
+```jsonc
 {
+  // MCP 服务器配置
   "mcpServers": {
     "server-name": {
       "type": "stdio|sse|http",
@@ -178,7 +189,7 @@ local 作用域的配置实际上保存在 user 作用域的配置文件中，�
       "description": "服务器描述"
     }
   },
-  "//": "projects 字段仅在 user 作用域的文件里有效，用于识别 local 作用域的配置",
+  // projects 字段仅在 user 作用域的文件里有效，用于识别 local 作用域的配置
   "projects": {
     "/path/to/project": {
       "mcpServers": {
@@ -190,6 +201,54 @@ local 作用域的配置实际上保存在 user 作用域的配置文件中，�
     }
   }
 }
+```
+
+#### 带注释的完整示例
+
+```jsonc
+{
+  // MCP Server Configuration for CodeBuddy
+  // 这个文件配置了项目使用的 MCP 服务器
+  
+  "mcpServers": {
+    /*
+     * Filesystem Server
+     * 提供文件系统访问能力
+     * 文档: https://github.com/modelcontextprotocol/servers
+     */
+    "filesystem": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/path/to/workspace",  // 工作目录路径
+      ],
+      "env": {
+        "DEBUG": "true",  // 启用调试模式
+      },
+    },
+    
+    // HTTP API 服务器示例
+    "api-server": {
+      "type": "http",
+      "url": "http://localhost:3000/mcp",  // 本地开发服务器
+      "headers": {
+        "Authorization": "Bearer your-token",
+      },
+    },
+  },
+  
+  // 已禁用的服务器列表（供参考）
+  "disabledMcpServers": [
+    "deprecated-server",
+  ],
+}
+```
+
+**注意**：
+- 标准 JSON 格式文件仍然完全兼容
+- 解析错误时会提供清晰的错误提示
 ```
 
 **注意**：`type` 字段是可选的。如果未指定，系统会根据配置内容自动推断：
