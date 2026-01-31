@@ -389,7 +389,7 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 |----------|------|
 | `CODEBUDDY_CODE_DISABLE_NONESSENTIAL_TRAFFIC` | 等同于同时设置 `DISABLE_AUTOUPDATER`、`DISABLE_ERROR_REPORTING` 和 `DISABLE_TELEMETRY` ⚠️ *暂未支持* |
 | `DISABLE_ERROR_REPORTING` | 设置为 `1` 以禁用错误报告 ⚠️ *暂未支持* |
-| `DISABLE_TELEMETRY` | 设置为 `1` 以禁用遥测（遥测事件不包含用户数据如代码、文件路径或 bash 命令） ⚠️ *暂未支持* |
+| `DISABLE_TELEMETRY` | 设置为 `1` 以禁用遥测（遥测事件不包含用户数据如代码、文件路径或 bash 命令） |
 | `DISABLE_NON_ESSENTIAL_MODEL_CALLS` | 设置为 `1` 以禁用非关键路径的模型调用（如装饰性文本） ⚠️ *暂未支持* |
 | `DISABLE_BUG_COMMAND` | 设置为 `1` 以禁用 `/bug` 命令 ⚠️ *暂未支持* |
 
