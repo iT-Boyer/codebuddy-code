@@ -5,6 +5,16 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 我们遵循 [语义化版本](https://semver.org/spec/v2.0.0.html) 规范。
 
 
+## [2.42.3] - 2026-01-31
+
+### 🔧 功能改进
+
+- **会话摘要生成**：自动为会话生成 AI 摘要，在 resume 列表中展示更友好的描述
+- **会话主题持久化**：终端标题现在会保存到会话历史，便于后续查看
+- **非交互模式支持**：新增 `--enable-session-tracking` 参数，支持在非交互模式下启用会话追踪功能
+- **会话追踪配置拆分**：将 `--enable-session-tracking` 拆分为 `CODEBUDDY_INCLUDE_SUMMARY_MESSAGE` 和 `CODEBUDDY_INCLUDE_TOPIC_MESSAGE` 两个独立环境变量，支持更细粒度的控制
+- **SDK 版本更新**：同步更新 SDK-JS 至 0.3.34，SDK-Python 至 0.3.32
+
 ## [2.42.2] - 2026-01-31
 
 ### 🔧 功能改进
