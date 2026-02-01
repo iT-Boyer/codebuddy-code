@@ -366,6 +366,7 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 | `CODEBUDDY_CODE_SHELL` | 覆盖自动 shell 检测。支持的值：`bash`、`zsh`、`sh`、`powershell`、`cmd`。当登录 shell 与首选工作 shell 不同时很有用 |
 | `CODEBUDDY_CODE_SHELL_PREFIX` | 包装所有 shell 命令的命令前缀（例如用于日志或审计）。示例：`/path/to/logger.sh` 将执行 `/path/to/logger.sh '<command>'` |
 | `CODEBUDDY_CODE_GIT_BASH_PATH` | Windows 下显式指定 Git Bash 路径 |
+| `CODEBUDDY_ENV_FILE` | 在执行每个 shell 命令前自动 source 的环境文件路径。解决非登录 shell 无法加载 `/etc/profile`、`~/.bash_profile` 等配置的问题，适用于需要使用登录 shell 中定义的环境变量、别名或函数的场景。示例：`/etc/profile` |
 
 ### 模型配置
 
