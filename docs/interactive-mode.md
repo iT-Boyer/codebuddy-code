@@ -152,7 +152,7 @@ CodeBuddy Code 支持在后台运行 bash 命令，允许您在长时间运行�
 
 **主要功能：**
 
-* 输出被缓冲，CodeBuddy 可以使用 BashOutput 工具检索它
+* 输出被缓冲，CodeBuddy 可以使用 TaskOutput 工具检索它
 * 后台任务具有唯一 ID,用于跟踪和输出检索
 * CodeBuddy Code 退出时，后台任务会自动清理
 

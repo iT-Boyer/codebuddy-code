@@ -640,13 +640,13 @@ CodeBuddy Code 可以访问一组强大的工具，帮助它理解和修改您�
 |:-----|:-----|:---------|
 | **AskUserQuestion** | 向用户询问多选问题以收集信息或澄清歧义 | 否 |
 | **Bash** | 在您的环境中执行 shell 命令 | 是 |
-| **BashOutput** | 从后台 bash shell 检索输出 | 否 |
+| **TaskOutput** | 从正在运行或已完成的后台任务检索输出 | 否 |
 | **Edit** | 对特定文件进行有针对性的编辑 | 是 |
 | **MultiEdit** | 在单个操作中对单个文件进行多次编辑 | 是 |
 | **ExitPlanMode** | 提示用户退出计划模式并开始编码 | 是 |
 | **Glob** | 基于模式匹配查找文件 | 否 |
 | **Grep** | 在文件内容中搜索模式 | 否 |
-| **KillShell** | 通过 ID 终止正在运行的后台 bash shell | 否 |
+| **TaskStop** | 通过 ID 终止正在运行的后台任务 | 否 |
 | **LSP** | 与 LSP 服务器交互获取代码智能功能（跳转定义、查找引用、悬停信息等） | 否 |
 | **NotebookEdit** | 修改 Jupyter notebook 单元格 | 是 |
 | **Read** | 读取文件内容 | 否 |
@@ -654,7 +654,10 @@ CodeBuddy Code 可以访问一组强大的工具，帮助它理解和修改您�
 | **SlashCommand** | 运行[自定义斜杠命令](slash-commands.md#slashcommand-工具） | 是 |
 | **Task** | 运行子代理以处理复杂的多步骤任务 | 否 |
 | **TaskOutput** | 从正在运行或已完成的后台任务检索输出 | 否 |
-| **TodoWrite** | 创建和管理结构化任务列表 | 否 |
+| **TaskCreate** | 创建任务以跟踪工作进度 | 否 |
+| **TaskUpdate** | 更新任务状态（pending/in_progress/completed） | 否 |
+| **TaskList** | 列出当前任务 | 否 |
+| **TaskGet** | 获取特定任务详情 | 否 |
 | **WebFetch** | 从指定 URL 获取内容 | 是 |
 | **WebSearch** | 执行带域过滤的网络搜索 | 是 |
 | **Write** | 创建或覆盖文件 | 是 |
