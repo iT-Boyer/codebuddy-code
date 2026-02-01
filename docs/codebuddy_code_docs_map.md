@@ -3,7 +3,7 @@
 这是 CodeBuddy Code 所有文档页面及其标题的综合地图,便于 LLM 和用户快速导航。
 
 > **注意:** 本文件由自动化流程生成。请勿手动编辑。
-> 最后更新时间: 2026-01-25
+> 最后更新时间: 2026-02-02
 
 ## 文档结构
 
@@ -94,6 +94,49 @@
     * UI 实现
     * 错误诊断
     * 架构分析
+
+### [最佳实践](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/best-practices.md)
+
+* 核心原则：管理上下文窗口
+* 给 CodeBuddy 验证自己工作的方法
+* 先探索，再规划，后编码
+  * 1. 探索
+  * 2. 规划
+  * 3. 实现
+  * 4. 提交
+* 在提示中提供具体上下文
+  * 提供丰富内容
+* 配置您的环境
+  * 编写有效的 CODEBUDDY.md
+  * 配置权限
+  * 使用 CLI 工具
+  * 连接 MCP 服务器
+  * 设置 Hooks
+  * 创建 Skills
+  * 创建自定义子代理
+  * 安装插件
+* 有效沟通
+  * 询问代码库问题
+  * 让 CodeBuddy 采访您
+* 管理您的会话
+  * 及早并经常纠正
+  * 积极管理上下文
+  * 使用子代理进行调查
+  * 使用检查点回退
+  * 恢复对话
+* 自动化和扩展
+  * 运行无头模式
+  * 运行多个 CodeBuddy 会话
+  * 跨文件扇出
+  * 安全自主模式
+* 避免常见失败模式
+  * 1. 厨房水槽会话
+  * 2. 反复纠正
+  * 3. 过度指定的 CODEBUDDY.md
+  * 4. 信任然后验证的差距
+  * 5. 无限探索
+* 培养您的直觉
+* 相关资源
 
 ## 构建与扩展
 
@@ -357,10 +400,10 @@
 
 ### [TypeScript SDK 参考](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/sdk-typescript.md)
 
-* 目录
 * Requirements
 * Installation
   * 环境变量
+  * 认证配置
 * Functions
   * query()
   * Query 接口
@@ -370,6 +413,8 @@
   * unstable_v2_createSession()
   * unstable_v2_resumeSession()
   * unstable_v2_prompt()
+  * unstable_v2_authenticate()
+  * unstable_v2_logout()
   * Session 接口
   * SessionOptions
 * Types
@@ -379,6 +424,8 @@
   * PermissionResult
   * CanUseTool
   * AgentDefinition
+  * ModeInfo
+  * ModelInfo
   * McpServerConfig
   * HookEvent
   * HookCallback
@@ -579,39 +626,46 @@
 
 ### [设置配置](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/settings.md)
 
-* 配置层次结构
-  * 配置合并策略
-  * 配置文件位置
-  * 配置作用域说明
-* 配置选项参考
+* 配置文件
   * 完整配置示例
-  * 配置选项详细说明
-  * 环境变量配置
-  * 权限系统
-    * 权限配置选项
-    * 权限规则语法
-    * 权限模式
-    * 动态权限模式管理
-  * 状态行配置
-  * MCP 服务器管理
-  * 插件系统配置
+* 可用设置
+  * 权限设置
+  * Bash沙箱设置
+  * 设置优先级
+  * 配置系统要点
+  * 排除敏感文件
+* 子代理配置
+* 插件配置
+  * 插件设置
+  * 管理插件
 * 环境变量
   * 认证相关
   * 运行环境
-  * 代理配置
+  * Bash 工具配置
+  * 功能开关
+  * 其他配置
+  * mTLS 认证配置
+  * Shell 配置
+  * 模型配置
+  * 提示缓存配置
+  * 遥测和报告配置
+  * 界面配置
+  * 文件读取配置
+  * 其他环境变量（补充）
   * 使用示例
+* 状态行配置
 * 配置管理命令
   * 基本语法
   * 可用命令
   * 选项
   * 使用示例
-  * 支持的配置键
-  * 完整示例
+* CodeBuddy 可用的工具
+  * 使用 hooks 扩展工具
 * 常见配置场景
   * 团队协作配置
   * 安全配置
-  * 开发环境配置
-* 下一步
+  * 沙箱安全配置
+* 另见
 
 ### [模型配置](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/models.md)
 
@@ -839,7 +893,26 @@
 * 内置斜杠命令 (Built-in Slash Commands)
 * 自定义斜杠命令 (Custom Slash Commands)
   * 创建自定义命令
+    * 子目录中的命令命名
   * Frontmatter 与元数据
+  * 使用参数
+    * 方式一：位置参数 ($1, $2, $3, ...)
+    * 方式二：捕获所有参数 ($ARGUMENTS)
+  * 执行 Shell 命令
+  * 文件引用
+* 最佳实践
+  * 1. 描述要清晰明确
+  * 2. 使用细粒度的工具权限
+  * 3. 组织命令到子目录
+  * 4. 提供有用的上下文
+  * 5. 处理可选参数
+  * 6. 指定特定模型
+* 常见用法场景
+  * 场景1：代码审查工作流
+  * 场景2：自动化部署
+  * 场景3：项目诊断
+* 故障排除
+* 技巧与窍门
 
 ### [Hook 参考](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/hooks.md)
 
@@ -871,14 +944,13 @@
 
 ## 文档统计
 
-* **总计文档页面**: 102
-* **文档分类**: 6 个主要类别
-  * 快速开始 (4 个页面)
+* **总计文档页面**: 43
+* **文档分类**: 5 个主要类别
+  * 快速开始 (5 个页面)
   * 构建与扩展 (15 个页面)
   * SDK (8 个页面)
   * 配置 (10 个页面)
   * 参考 (5 个页面)
-  * 发布说明 (60 个页面)
 
 ---
 
