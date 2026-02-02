@@ -186,7 +186,7 @@ CODEBUDDY.md 可以放在多个位置：
 
 > **警告**：让 CodeBuddy Code 随意执行命令可能导致数据丢失、系统损坏，或通过提示注入泄露数据。`--dangerously-skip-permissions` 只应在没有网络的沙箱环境中使用。
 
-详细了解[配置权限](settings.md)和[启用沙箱](sandboxing.md)。
+详细了解[配置权限](settings.md)和[启用沙箱](bash-sandboxing.md)。
 
 ### 使用 CLI 工具
 
