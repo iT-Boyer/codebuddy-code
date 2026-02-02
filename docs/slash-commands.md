@@ -97,6 +97,7 @@ model: gemini-3.0-pro
 | `argument-hint` | 描述命令需要的参数,为用户提供输入提示。| `"[test-file]"` 或 `"[pr-number] [priority] [assignee]"` |
 | `model` | 指定执行该命令时使用的 AI 模型。| `gemini-3.0-pro` |
 | `allowed-tools` | 该命令可以使用的工具列表,支持工具细粒度权限控制。| `Bash(git:*), Read` |
+| `disable-model-invocation` | 设置为 `true` 时，命令不会出现在 Skill 工具中，只能通过 `/command-name` 手动触发。| `true` |
 
 > 💡 **注意**：如果指定了 `allowed-tools`,命令只能使用列出的工具。使用 `Bash(git:*)` 表示允许所有 git 命令,`Bash(git add:*)` 表示仅允许 `git add` 命令。
 

@@ -80,6 +80,7 @@ allowed-tools: Read, Write, Bash, WebFetch
 | `name` | 否 | Skill 名称,未指定时使用目录名 | `pdf` |
 | `description` | 否 | Skill 描述,帮助 AI 理解何时使用 | `PDF 文档处理专家 （project)` |
 | `allowed-tools` | 否 | 允许使用的工具白名单,逗号分隔 | `Read, Write, Bash` |
+| `disable-model-invocation` | 否 | 设置为 `true` 时，Skill 不会出现在 Skill 工具中，只能通过 `/skill-name` 手动触发 | `true` |
 
 ## 使用示例
 
