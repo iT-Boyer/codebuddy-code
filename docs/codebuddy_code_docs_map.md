@@ -622,6 +622,28 @@
 * 相关文档
 * 更多资源
 
+### [SDK 示例项目](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/sdk-demos.md)
+
+* 示例仓库
+* 示例概览
+* 环境准备
+  * 前置条件
+  * 安装 SDK
+  * 认证方式
+* 基础示例
+  * quick-start：SDK 入门
+  * multi-turn-session：多轮对话
+* 进阶示例
+  * research-assistant：多 Agent 协作
+  * profile-builder：信息收集与文档生成
+* Web 应用集成
+  * chat-demo：流式响应架构
+  * mail-assistant：MCP 工具扩展
+* 桌面应用集成
+  * spreadsheet-assistant：Electron 集成
+* Hooks 安全控制
+* 相关文档
+
 ## 配置
 
 ### [设置配置](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/settings.md)
@@ -948,7 +970,7 @@
 * **文档分类**: 5 个主要类别
   * 快速开始 (5 个页面)
   * 构建与扩展 (15 个页面)
-  * SDK (8 个页面)
+  * SDK (9 个页面)
   * 配置 (10 个页面)
   * 参考 (5 个页面)
 
