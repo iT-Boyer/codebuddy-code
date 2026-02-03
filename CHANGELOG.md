@@ -5,6 +5,39 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 我们遵循 [语义化版本](https://semver.org/spec/v2.0.0.html) 规范。
 
 
+## [2.45.0] - 2026-02-03
+
+### ✨ 新功能
+
+- **工具搜索**：新增 ToolSearch 和 DescribeTool 工具，支持通过自然语言搜索和按名称获取延迟加载的工具
+- **延迟加载**：MCP 服务器支持 defer_loading 配置，减少上下文消耗并提高工具选择准确性
+- **环境变量模型配置**：支持通过环境变量配置模型，方便在 CI/CD 环境和脚本中灵活控制模型选择
+  - `CODEBUDDY_MODEL`：覆盖默认代理模型
+  - `CODEBUDDY_SMALL_FAST_MODEL`：配置 lite 变体模型
+  - `CODEBUDDY_BIG_SLOW_MODEL`：配置 reasoning 变体模型
+  - `CODEBUDDY_CODE_SUBAGENT_MODEL`：配置子代理模型
+  - `MAX_THINKING_TOKENS`：启用扩展思考并设置 token 预算
+- **Commands 订阅**：SDK 新增 `getAvailableCommands()` 和 `subscribeToCommands()` 方法，支持获取和订阅 CLI 可用命令列表
+
+### 🔧 功能改进
+
+- **预发环境域名配置**：新增 staging.codebuddy.cn 等预发环境域名支持
+- **命令订阅频道**：支持 SDK 订阅命令列表变更通知，实时获取可用的自定义命令和 Skills
+- **Skill Fork 上下文**：支持在 Skill 中使用 `context: fork` 配置，使 Skill 在独立的子代理上下文中执行，不访问主对话历史
+- **Agent 类型指定**：新增 `agent` 字段，可指定执行 Skill 的子代理类型（如 Explore、Plan 等）
+- **模式命名简化**：将 "Plan Mode" 简化为 "Plan"，使界面文案更简洁
+- **图片粘贴**：增加剪贴板读取重试机制，提高第三方截图工具粘贴成功率
+- **图片格式支持**：扩展 macOS 剪贴板图片格式检测，支持更多截图工具
+- **快捷键提示**：macOS 下明确支持 Cmd + V 和 Ctrl + V 两种粘贴方式
+- **回退提示**：完善双击 Esc 回退功能的说明，包含代码回退
+- **错误恢复**：当模型返回无效工具名时，系统会提示模型检查并重试，而非直接停止会话
+- **SDK 版本更新**：同步更新 SDK-JS 至 0.3.39，SDK-Python 至 0.3.37
+
+### 🐛 问题修复
+
+- **ACP 多轮对话**：修复第二轮 prompt 直接返回结果、缺少 sessionUpdate 事件的问题
+- **插件加载去重**：修复插件 skills、agents、commands 在菜单中重复显示的问题
+
 ## [2.44.1] - 2026-02-03
 
 ### 🔧 功能改进
