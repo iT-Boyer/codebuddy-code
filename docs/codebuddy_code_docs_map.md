@@ -171,6 +171,9 @@
   * 目录结构
   * SKILL.md 格式
   * Frontmatter 字段
+* Context Fork
+  * 可用 Agent 类型
+  * 执行流程
 
 ### [插件市场](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/plugin-marketplaces.md)
 

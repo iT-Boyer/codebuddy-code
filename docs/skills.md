@@ -81,6 +81,44 @@ allowed-tools: Read, Write, Bash, WebFetch
 | `description` | 否 | Skill 描述,帮助 AI 理解何时使用 | `PDF 文档处理专家 （project)` |
 | `allowed-tools` | 否 | 允许使用的工具白名单,逗号分隔 | `Read, Write, Bash` |
 | `disable-model-invocation` | 否 | 设置为 `true` 时，Skill 不会出现在 Skill 工具中，只能通过 `/skill-name` 手动触发 | `true` |
+| `context` | 否 | 设置为 `fork` 时，Skill 在独立的 subagent 上下文中执行 | `fork` |
+| `agent` | 否 | 指定 subagent 类型，仅在 `context: fork` 时有效 | `Explore` |
+
+## Context Fork
+
+`context: fork` 使 Skill 在隔离的子代理上下文中运行，不访问对话历史。
+
+```yaml
+---
+name: deep-research
+description: 深入研究某个主题
+context: fork
+agent: Explore
+---
+
+研究 $ARGUMENTS：
+1. 使用 Glob 和 Grep 查找相关文件
+2. 读取并分析代码
+3. 总结发现并附加具体文件引用
+```
+
+### 可用 Agent 类型
+
+| 类型 | 说明 |
+|-----|------|
+| `general-purpose` | 通用（默认） |
+| `Explore` | 只读工具，优化代码库探索 |
+| `Plan` | 规划和分析 |
+| 自定义 | `.codebuddy/agents/` 中定义的 agent |
+
+### 执行流程
+
+1. 创建新的隔离上下文
+2. 子代理接收 Skill 内容作为提示
+3. `agent` 字段决定执行环境
+4. 结果返回主对话
+
+> **注意**：`context: fork` 只适用于包含明确任务的 Skill。仅有指导方针没有具体任务时，不会产生有意义的输出。
 
 ## 使用示例
 
