@@ -251,13 +251,19 @@ ln -s ~/company-standards/security.md .codebuddy/rules/security.md
 
 ## 设置语言偏好
 
-在用户级记忆中添加语言偏好：
+推荐使用 `/config` 命令配置首选响应语言（详见 [设置配置](settings.md#可用设置)），这是最简单直接的方式：
+
+```
+> /config
+# 选择 Language，输入您的首选语言，如"简体中文"
+```
+
+如果需要更细粒度的控制（如代码注释语言、提交信息语言），可以在记忆文件中添加：
 
 ```markdown
 ## CodeBuddy Added Memories
 
 ### 语言偏好
-- 请始终使用中文回答我的问题
 - 代码注释使用中文
 - 提交信息使用中文
 ```
@@ -271,14 +277,15 @@ ln -s ~/company-standards/security.md .codebuddy/rules/security.md
 ```markdown
 ## CodeBuddy Added Memories
 
-### 语言与工具
-- 请始终使用中文回答
+### 工具偏好
 - 使用 pnpm 而非 npm
 
 ### 代码偏好
 - 倾向函数式编程风格
 - 优先代码可读性
 ```
+
+> **提示**：响应语言推荐通过 `/config` 设置，而非在记忆文件中配置。
 
 ### 项目级记忆 (`./CODEBUDDY.md`)
 

@@ -88,6 +88,8 @@ codebuddy
 ```
 
 您将看到欢迎界面：
+
+> **提示**：如果您希望 CodeBuddy Code 始终使用特定语言回复（如简体中文），可以在启动后运行 `/config` 命令设置 Language 选项。
 ```
 🤖 CodeBuddy Code v1.0.0
 💡 输入 /help 查看可用命令

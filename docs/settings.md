@@ -15,6 +15,7 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 
 ```json
 {
+  "language": "简体中文",
   "permissions": {
     "allow": [
       "Bash(npm run lint)",
@@ -51,6 +52,7 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 
 | 配置键 | 描述 | 示例 |
 |:------|:-----|:-----|
+| `language` | 首选响应语言，设置后 CodeBuddy Code 将使用指定语言进行回复。留空则自动根据用户输入判断语言 | `"简体中文"` |
 | `apiKeyHelper` | 自定义脚本，在 `/bin/sh` 中执行，生成认证值。此值将作为模型请求的 `X-Api-Key` 和 `Authorization: Bearer` 头发送 | `/bin/generate_temp_api_key.sh` |
 | `textToImageModel` | 文生图功能使用的模型 ID | `"your-image-model"` |
 | `cleanupPeriodDays` | 根据最后活动日期本地保留聊天记录的时长(默认:30 天) | `20` |

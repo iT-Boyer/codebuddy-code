@@ -118,6 +118,25 @@ CodeBuddy Code 能推断意图，但不会读心。引用具体文件，说明�
 
 一些简单的配置步骤，就能让 CodeBuddy Code 在所有会话中更加高效。
 
+### 设置首选语言
+
+如果您希望 CodeBuddy Code 始终使用特定语言回复（如简体中文），可以通过 `/config` 命令设置 Language 选项：
+
+```
+> /config
+# 选择 Language，输入您的首选语言，如"简体中文"
+```
+
+或者直接在 `~/.codebuddy/settings.json` 中配置：
+
+```json
+{
+  "language": "简体中文"
+}
+```
+
+设置后，CodeBuddy Code 会使用指定语言进行所有回复和解释，技术术语和代码标识符保持原样。留空则自动根据您的输入语言判断。
+
 ### 编写有效的 CODEBUDDY.md
 
 > **核心建议**：运行 `/init` 基于当前项目结构生成初始 CODEBUDDY.md，然后逐步完善。
