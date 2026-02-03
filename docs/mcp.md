@@ -271,6 +271,8 @@ MCP 配置文件支持 **JSONC (JSON with Comments)** 格式，允许在配置�
 | `command` | string | 是 | 可执行文件路径或命令 |
 | `args` | Array&lt;string&gt; | 否 | 命令行参数列表 |
 | `env` | Object | 否 | 环境变量键值对 |
+| `defer_loading` | boolean | 否 | 是否延迟加载工具（默认 false）|
+| `tools` | Object | 否 | 工具级别配置，可覆盖服务器级别设置 |
 
 **示例**：
 ```json
@@ -294,6 +296,8 @@ MCP 配置文件支持 **JSONC (JSON with Comments)** 格式，允许在配置�
 | `type` | string | 是 | 固定值 `"sse"` |
 | `url` | string | 是 | SSE 服务端点 URL |
 | `headers` | Object | 否 | HTTP 请求头键值对 |
+| `defer_loading` | boolean | 否 | 是否延迟加载工具（默认 false）|
+| `tools` | Object | 否 | 工具级别配置，可覆盖服务器级别设置 |
 
 **示例**：
 ```json
@@ -316,6 +320,8 @@ MCP 配置文件支持 **JSONC (JSON with Comments)** 格式，允许在配置�
 | `type` | string | 是 | 固定值 `"http"` |
 | `url` | string | 是 | HTTP 服务端点 URL |
 | `headers` | Object | 否 | HTTP 请求头键值对 |
+| `defer_loading` | boolean | 否 | 是否延迟加载工具（默认 false）|
+| `tools` | Object | 否 | 工具级别配置，可覆盖服务器级别设置 |
 
 **示例**：
 ```json
@@ -328,6 +334,69 @@ MCP 配置文件支持 **JSONC (JSON with Comments)** 格式，允许在配置�
   }
 }
 ```
+
+### 延迟加载 (defer_loading)
+
+当 MCP 服务器提供大量工具时，可以使用 `defer_loading` 配置来延迟加载工具，减少上下文消耗并提高模型工具选择的准确性。
+
+#### 工作原理
+
+- 设置 `defer_loading: true` 的工具不会在初始请求时加载到模型上下文
+- 模型可以通过 `ToolSearch` 工具搜索这些延迟加载的工具
+- 搜索到的工具会被激活，并在后续请求中可用
+- 激活状态在当前会话中保持
+
+#### 服务器级别配置
+
+将服务器的所有工具设为延迟加载：
+
+```json
+{
+  "mcpServers": {
+    "my-server": {
+      "type": "stdio",
+      "command": "my-mcp-server",
+      "defer_loading": true
+    }
+  }
+}
+```
+
+#### 工具级别配置
+
+可以为单个工具覆盖服务器级别的设置：
+
+```json
+{
+  "mcpServers": {
+    "my-server": {
+      "type": "stdio",
+      "command": "my-mcp-server",
+      "defer_loading": true,
+      "tools": {
+        "frequently_used_tool": {
+          "defer_loading": false
+        }
+      }
+    }
+  }
+}
+```
+
+#### 继承规则
+
+| 服务器 defer_loading | 工具 defer_loading | 最终结果 |
+|---------------------|-------------------|---------|
+| true | 未设置 | true（继承） |
+| true | false | false（覆盖） |
+| false/未设置 | 未设置 | false |
+| false/未设置 | true | true（覆盖） |
+
+#### 使用场景
+
+- **工具数量多**：当 MCP 服务器提供超过 30 个工具时
+- **减少成本**：减少每次请求的 token 消耗
+- **提高准确性**：让模型在更少的工具中做出更准确的选择
 
 ## 命令行使用
 

@@ -331,6 +331,8 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 | 环境变量 | 描述 |
 |----------|------|
 | `CODEBUDDY_IMAGE_GEN_ENABLED` | 设置为 `false` 或 `0` 以禁用图片生成功能（ImageGen 工具） |
+| `CODEBUDDY_DEFER_TOOL_LOADING` | 设置为 `false` 或 `0` 以禁用 MCP 工具延迟加载功能。默认启用，工具按需加载以节省上下文空间 |
+| `CODEBUDDY_SHOW_ALL_DEFERRED_TOOLS` | 设置为 `true` 或 `1` 以在 ToolSearch 描述中显示所有延迟工具的完整描述（默认只显示前 50 个工具的描述） |
 
 ### 其他配置
 

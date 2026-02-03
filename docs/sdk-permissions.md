@@ -465,6 +465,7 @@ options = CodeBuddyAgentOptions(
 | `Task` | 子 Agent 任务 |
 | `WebFetch` | 获取网页内容 |
 | `WebSearch` | 网络搜索 |
+| `ToolSearch` | 搜索延迟加载的工具 |
 
 ## 最佳实践
 
