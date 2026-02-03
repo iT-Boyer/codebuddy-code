@@ -61,6 +61,7 @@
 | `Ctrl+K`                  | 删除从光标到行尾         | ✅ 支持        |
 | `Ctrl+U`                  | 删除从行首到光标         | ✅ 支持        |
 | `Ctrl+W`                  | 删除前一个单词           | ✅ 支持        |
+| `Ctrl+Y`                  | 复制最后一条 AI 回复到剪贴板 | ✅ 支持        |
 | `Alt/Option+Backspace`    | 删除前一个单词           | ✅ 支持        |
 | `Alt/Option+Delete`       | 删除下一个单词           | ✅ 支持        |
 | `Alt/Option+Left`         | 移动到上一个单词         | ✅ 支持        |
