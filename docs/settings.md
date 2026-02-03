@@ -372,11 +372,11 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 
 | 环境变量 | 描述 |
 |----------|------|
-| `CODEBUDDY_MODEL` | 模型设置名称 ⚠️ *暂未支持* 
-| `CODEBUDDY_SMALL_FAST_MODEL` | 后台任务使用的小型快速模型 ⚠️ *暂未支持* |
-| `CODEBUDDY_BIG_SLOW_MODEL` | 复杂推理任务使用的大型模型 ⚠️ *暂未支持* |
-| `CODEBUDDY_CODE_SUBAGENT_MODEL` | 子代理使用的模型 ⚠️ *暂未支持* |
-| `MAX_THINKING_TOKENS` | 启用扩展思考并设置思考过程的 token 预算。扩展思考可以提升复杂推理和编码任务的表现，但会影响提示缓存效率。默认禁用 ⚠️ *暂未支持* |
+| `CODEBUDDY_MODEL` | 覆盖默认代理模型。优先级高于 settings 中的 `model` 配置 |
+| `CODEBUDDY_SMALL_FAST_MODEL` | 后台任务使用的小型快速模型（lite variant） |
+| `CODEBUDDY_BIG_SLOW_MODEL` | 复杂推理任务使用的大型模型（reasoning variant） |
+| `CODEBUDDY_CODE_SUBAGENT_MODEL` | 子代理使用的模型，优先级高于 Task 工具的 model 参数 |
+| `MAX_THINKING_TOKENS` | 启用扩展思考并设置思考过程的 token 预算。扩展思考可以提升复杂推理和编码任务的表现，但会影响提示缓存效率。默认禁用 |
 
 ### 提示缓存配置
 
