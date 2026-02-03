@@ -77,10 +77,11 @@ allowed-tools: Read, Write, Bash, WebFetch
 
 | 字段 | 必填 | 说明 | 示例 |
 |-----|------|------|------|
-| `name` | 否 | Skill 名称,未指定时使用目录名 | `pdf` |
-| `description` | 否 | Skill 描述,帮助 AI 理解何时使用 | `PDF 文档处理专家 （project)` |
-| `allowed-tools` | 否 | 允许使用的工具白名单,逗号分隔 | `Read, Write, Bash` |
+| `name` | 否 | Skill 名称，未指定时使用目录名 | `pdf` |
+| `description` | 否 | Skill 描述，帮助 AI 理解何时使用 | `PDF 文档处理专家 （project)` |
+| `allowed-tools` | 否 | 允许使用的工具白名单，逗号分隔 | `Read, Write, Bash` |
 | `disable-model-invocation` | 否 | 设置为 `true` 时，Skill 不会出现在 Skill 工具中，只能通过 `/skill-name` 手动触发 | `true` |
+| `user-invocable` | 否 | 设置为 `false` 时，Skill 从 `/` 菜单中隐藏，仅供 AI 内部调用或其他 Skill 引用，默认 `true` | `false` |
 | `context` | 否 | 设置为 `fork` 时，Skill 在独立的 subagent 上下文中执行 | `fork` |
 | `agent` | 否 | 指定 subagent 类型，仅在 `context: fork` 时有效 | `Explore` |
 
@@ -110,6 +111,30 @@ agent: Explore
 | `Explore` | 只读工具，优化代码库探索 |
 | `Plan` | 规划和分析 |
 | 自定义 | `.codebuddy/agents/` 中定义的 agent |
+
+### 隐藏 Skill（user-invocable）
+
+`user-invocable: false` 使 Skill 从 `/` 菜单中隐藏，适用于：
+- 背景知识类 Skill（如项目规范、编码标准）
+- 仅供其他 Skill 或 AI 内部引用的辅助 Skill
+
+```yaml
+---
+name: project-guidelines
+description: 项目编码规范和最佳实践
+user-invocable: false
+---
+
+# 项目编码规范
+
+本项目遵循以下编码标准：
+- 使用 TypeScript 严格模式
+- 函数命名使用 camelCase
+- 组件命名使用 PascalCase
+...
+```
+
+这类 Skill 会被加载到 AI 的上下文中，但用户无法通过 `/` 菜单直接调用。
 
 ### 执行流程
 
