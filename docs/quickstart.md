@@ -52,6 +52,29 @@ irm https://copilot.tencent.com/cli/install.ps1 | iex
 codebuddy --version
 ```
 
+## 🔐 登录认证
+
+首次使用 CodeBuddy Code 时，您需要完成登录认证。启动后会显示登录方式选择界面：
+
+```
+Select login method:
+› Log in via Chinese Site
+  Log in via International Site
+  Log in via Enterprise Domain
+  Log in via iOA (Tencent only)
+```
+
+### 登录方式说明
+
+| 登录方式 | 适用场景 | 说明 |
+|---------|---------|------|
+| **Chinese Site** | 国内用户 | 通过腾讯云国内站 (copilot.tencent.com) 进行认证，支持国内主流模型 |
+| **International Site** | 海外用户 | 通过腾讯云国际站 (codebuddy.ai) 进行认证，支持海外主流模型 |
+| **Enterprise Domain** | 专享版/私有化部署 | 连接企业专享版或自建的 CodeBuddy 服务，需要输入企业提供的服务地址 |
+| **iOA** | 腾讯内部员工 | 通过腾讯 iOA 零信任系统进行认证，仅限腾讯内部员工使用 |
+
+使用 `↑↓` 键选择登录方式，按 `Enter` 确认后会自动打开浏览器完成认证。
+
 ## 🚀 首次体验
 
 ### 1. 进入项目目录
