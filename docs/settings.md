@@ -74,6 +74,7 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 | `envRouteMode` | 环境路由模式配置 | `"production"` |
 | `sandbox` | Bash 沙箱配置,见[Bash 沙箱设置](#bash 沙箱设置) | `{"enabled": true}` |
 | `promptSuggestionEnabled` | 启用 Prompt 建议功能，在 Agent 完成对话后自动预测下一步操作（默认：`true`） | `false` |
+| `memory` | [Experimental] 记忆功能配置，见[记忆功能配置](#记忆功能配置experimental) | `{"enabled": true}` |
 
 ### 权限设置
 
@@ -85,6 +86,38 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 | `additionalDirectories` | CodeBuddy 可以访问的额外[工作目录](iam.md#工作目录） | `[ "../docs/" ]` |
 | `defaultMode` | 打开 CodeBuddy Code 时的默认[权限模式](iam.md#权限模式） | `"acceptEdits"` |
 | `disableBypassPermissionsMode` | 设置为 `"disable"` 以防止激活 `bypassPermissions` 模式。这会禁用 `-y` 和 `--dangerously-skip-permissions` 命令行标志 | `"disable"` |
+
+### 记忆功能配置（Experimental）
+
+记忆功能允许 CodeBuddy Code 在会话之间保持持久化记忆，自动管理项目上下文和学习历史。
+
+| 配置键 | 描述 | 示例 |
+|:------|:-----|:-----|
+| `enabled` | 是否启用记忆功能（默认：`false`） | `true` |
+| `teamMemory.enabled` | 是否启用团队记忆模式（默认：`false`）。启用后，项目记忆存储在项目目录下，便于团队共享 | `true` |
+| `teamMemory.userId` | 团队用户 ID，用于隔离不同用户的记忆。默认自动获取（git user.name > 系统用户名） | `"yangsubo"` |
+
+**配置示例：**
+
+```json
+{
+  "memory": {
+    "enabled": true,
+    "teamMemory": {
+      "enabled": true,
+      "userId": "yangsubo"
+    }
+  }
+}
+```
+
+**记忆存储位置：**
+
+- **个人模式**（默认）：`~/.codebuddy/memories/{project-id}/`
+- **团队模式**：`{project}/.codebuddy/memories/@{user-id}/`
+- **全局记忆**：`~/.codebuddy/memories/global/`
+
+也可以通过 `/config` 命令在设置面板中启用此功能。
 
 ### Bash沙箱设置
 
@@ -335,6 +368,9 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 | `CODEBUDDY_IMAGE_GEN_ENABLED` | 设置为 `false` 或 `0` 以禁用图片生成功能（ImageGen 工具） |
 | `CODEBUDDY_DEFER_TOOL_LOADING` | 设置为 `false` 或 `0` 以禁用 MCP 工具延迟加载功能。默认启用，工具按需加载以节省上下文空间 |
 | `CODEBUDDY_SHOW_ALL_DEFERRED_TOOLS` | 设置为 `true` 或 `1` 以在 ToolSearch 描述中显示所有延迟工具的完整描述（默认只显示前 50 个工具的描述） |
+| `CODEBUDDY_MEMORY_ENABLED` | 设置为 `true` 或 `1` 以启用记忆功能（Experimental） |
+| `CODEBUDDY_TEAM_MEMORY_ENABLED` | 设置为 `true` 或 `1` 以启用团队记忆模式 |
+| `CODEBUDDY_USER_ID` | 团队记忆模式下的用户 ID |
 
 ### 其他配置
 
