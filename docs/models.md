@@ -64,10 +64,10 @@
 | `id` | string | ✓ | 模型唯一标识符 |
 | `name` | string | - | 模型显示名称 |
 | `vendor` | string | - | 模型供应商 （如 OpenAI, Google) |
-| `apiKey` | string | - | API 密钥（实际密钥值，非环境变量名） |
+| `apiKey` | string | - | API 密钥，支持环境变量引用（见下方安全配置说明） |
 | `maxInputTokens` | number | - | 最大输入 token 数 |
 | `maxOutputTokens` | number | - | 最大输出 token 数 |
-| `url` | string | - | API 端点 URL (必须是接口完整路径,一般以 `/chat/completions` 结尾） |
+| `url` | string | - | API 端点 URL，支持环境变量引用 (必须是接口完整路径,一般以 `/chat/completions` 结尾） |
 | `temperature` | number | - | 采样温度，范围 0-2，值越高输出越随机，值越低输出越确定 |
 | `supportsToolCall` | boolean | - | 是否支持工具调用 |
 | `supportsImages` | boolean | - | 是否支持图片输入 |
@@ -77,6 +77,57 @@
 - 目前仅支持 OpenAI 接口格式的 API
 - `url` 字段必须是接口完整路径,一般以 `/chat/completions` 结尾
 - 例如: `https://api.openai.com/v1/chat/completions` 或 `http://localhost:11434/v1/chat/completions`
+
+### 安全配置：使用环境变量引用
+
+为避免 API 密钥明文存储在配置文件中，`apiKey` 和 `url` 字段支持环境变量引用语法 `${VAR_NAME}`。
+
+**语法格式：**
+```
+${环境变量名}
+```
+
+**配置示例：**
+
+```json
+{
+  "models": [
+    {
+      "id": "gpt-4o",
+      "name": "GPT-4o",
+      "vendor": "OpenAI",
+      "apiKey": "${OPENAI_API_KEY}",
+      "url": "https://api.openai.com/v1/chat/completions"
+    }
+  ]
+}
+```
+
+**设置环境变量：**
+
+```bash
+# 在 ~/.zshrc 或 ~/.bashrc 中添加
+export OPENAI_API_KEY="sk-your-actual-api-key"
+
+# 或者在启动时临时设置
+OPENAI_API_KEY="sk-xxx" codebuddy
+```
+
+**使用系统 Keychain（macOS）：**
+
+```bash
+# 存储密钥到 Keychain
+security add-generic-password -a "$USER" -s "openai-api-key" -w "sk-xxx"
+
+# 在 ~/.zshrc 中配置自动导出
+export OPENAI_API_KEY=$(security find-generic-password -s "openai-api-key" -w 2>/dev/null)
+```
+
+**注意事项：**
+- 环境变量在 CLI 启动时解析
+- 如果环境变量不存在，将保留原始占位符（会导致 API 调用失败）
+- 建议将 `models.json` 文件权限设置为 `600`（仅所有者可读写）
+- 不要将包含实际密钥的配置文件提交到版本控制系统
 
 ### availableModels
 类型： `Array<string>`
