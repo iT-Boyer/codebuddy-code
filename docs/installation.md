@@ -135,6 +135,40 @@ export PATH="$HOME/.local/bin:$PATH"
 :::
 
 
+## 📁 配置目录
+
+CodeBuddy Code 默认将配置文件存储在以下目录:
+
+| 平台 | 默认配置目录 |
+|------|-------------|
+| macOS / Linux | `~/.codebuddy` |
+| Windows | `%USERPROFILE%\.codebuddy` |
+
+### 配置目录内容
+
+```
+~/.codebuddy/
+├── settings.json      # 用户设置
+├── mcp.json           # MCP 服务器配置
+├── .mcp.json          # MCP 服务器配置（备选位置）
+└── skills/            # 用户自定义 Skills
+```
+
+### 自定义配置目录
+
+通过设置环境变量 `CODEBUDDY_CONFIG_DIR` 可以自定义配置目录位置:
+
+```bash
+export CODEBUDDY_CONFIG_DIR="$HOME/.my-codebuddy-config"
+```
+
+这在以下场景中非常有用:
+
+- 多个 CodeBuddy 实例需要独立配置
+- 企业环境中需要统一管理配置位置
+- 与其他使用 CodeBuddy 引擎的应用（如 WorkBuddy）共存时避免配置冲突
+
+
 ## 🔄 更新
 
 ### 自动更新
@@ -253,3 +287,5 @@ rm -f ~/.local/bin/codebuddy
 rm -rf ~/.codebuddy
 rm -rf ~/.local/share/codebuddy
 ```
+
+> 💡 **提示:** 如果你使用了 `CODEBUDDY_CONFIG_DIR` 环境变量自定义了配置目录，请删除对应的目录。
