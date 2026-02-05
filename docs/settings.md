@@ -55,6 +55,7 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 | `language` | 首选响应语言，设置后 CodeBuddy Code 将使用指定语言进行回复。留空则自动根据用户输入判断语言 | `"简体中文"` |
 | `apiKeyHelper` | 自定义脚本，在 `/bin/sh` 中执行，生成认证值。此值将作为模型请求的 `X-Api-Key` 和 `Authorization: Bearer` 头发送 | `/bin/generate_temp_api_key.sh` |
 | `textToImageModel` | 文生图功能使用的模型 ID | `"your-image-model"` |
+| `imageToImageModel` | 图生图功能使用的模型 ID | `"your-edit-model"` |
 | `cleanupPeriodDays` | 根据最后活动日期本地保留聊天记录的时长(默认:30 天) | `20` |
 | `env` | 应用于每个会话的环境变量 | `{"FOO": "bar"}` |
 | `includeCoAuthoredBy` | 是否在 git 提交和拉取请求中包含 `co-authored-by CodeBuddy` 署名(默认:`true`） | `false` |
