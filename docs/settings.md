@@ -451,7 +451,7 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 
 | 环境变量 | 描述 |
 |----------|------|
-| `CODEBUDDY_CONFIG_DIR` | 自定义 CodeBuddy Code 存储配置和数据文件的位置 ⚠️ *暂未支持* |
+| `CODEBUDDY_CONFIG_DIR` | 自定义 CodeBuddy Code 存储配置和数据文件的位置。例如：`export CODEBUDDY_CONFIG_DIR="$HOME/.my-codebuddy-config"` |
 | `CODEBUDDY_INTERNET_ENVIROMENT` | `CODEBUDDY_INTERNET_ENVIRONMENT` 的旧拼写（兼容保留） |
 | `CODEBUDDY_CODE_DEBUG_LOGS_DIR` | 调试日志目录（覆盖默认目录） |
 | `CODEBUDDY_SANDBOX_IMAGE` | 容器沙箱镜像（默认：`node:20-alpine`） |

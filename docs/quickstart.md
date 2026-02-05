@@ -197,7 +197,7 @@ codebuddy -p "为 services 目录下的所有文件添加单元测试" -y
 #### 权限和模式
 | 快捷键 | 功能 |
 |--------|------|
-| `Shift+Tab` | 切换权限模式（default → bypass → accept → plan） |
+| `Shift+Tab` (macOS/Linux) 或 `Alt+M` (Windows) | 切换权限模式（default → bypass → accept → plan） |
 
 #### 编辑功能
 | 快捷键 | 功能 |

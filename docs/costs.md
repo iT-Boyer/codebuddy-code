@@ -149,7 +149,7 @@ When you are using compact, please focus on test output and code changes.
 
 对于较长或更复杂的工作，以下习惯有助于避免因走错方向而浪费 Token：
 
-* **复杂任务使用计划模式**：按 Shift+Tab 进入计划模式。CodeBuddy Code 会探索代码库并提出方案供你批准，避免初始方向错误时的昂贵返工。
+* **复杂任务使用计划模式**：按 Shift+Tab (macOS/Linux) 或 Alt+M (Windows) 进入计划模式。CodeBuddy Code 会探索代码库并提出方案供你批准，避免初始方向错误时的昂贵返工。
 * **尽早纠正方向**：如果 CodeBuddy Code 开始走错方向，按 Escape 立即停止。使用 `/rewind` 或双击 Escape 将对话和代码恢复到之前的检查点。
 * **提供验证目标**：在提示中包含测试用例、截图或预期输出。当 CodeBuddy Code 能够自我验证工作时，它可以在你需要请求修复之前发现问题。
 * **增量测试**：写一个文件，测试它，然后继续。这样可以在问题还容易修复时尽早发现。
