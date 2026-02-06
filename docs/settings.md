@@ -553,7 +553,7 @@ codebuddy
 
 ```bash
 # 使用 OpenRouter 服务，一行命令启动自定义模型
-CODEBUDDY_API_KEY=sk-or-v1-9a951951428092casdffs702bsdf2513c292680cd621b9d0e39cf \
+CODEBUDDY_API_KEY=sk-or-v1-your-openrouter-api-key \
 CODEBUDDY_BASE_URL=https://openrouter.ai/api/v1 \
 codebuddy --model openai/gpt-5-codex
 

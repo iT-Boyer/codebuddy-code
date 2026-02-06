@@ -46,7 +46,6 @@ CodeBuddy Code 只拥有您授予它的权限。您有责任在批准之前审�
 
 * 敏感信息的有限保留期
 * 限制访问用户会话数据
-* 用户控制数据训练偏好
 
 有关完整详情,请查看我们的[服务条款](https://cloud.tencent.com/document/product/301/106125)和[隐私政策](https://privacy.qq.com/document/preview/284d799a07164d09bfc7cedd0ec3e089)。
 

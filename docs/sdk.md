@@ -3,6 +3,12 @@
 > **版本要求**：本文档针对 CodeBuddy Agent SDK v0.1.0 及以上版本。
 > **功能状态**：SDK 当前处于 **Preview** 阶段，接口和行为可能在未来版本中调整。
 
+::: warning 重要：环境隔离
+SDK 默认**不加载任何文件系统配置**，包括 `settings.json`、`CODEBUDDY.md`、MCP 服务器、子代理、斜杠命令、Rules 和 Skills。这是与 CLI 直接使用的关键区别，确保 SDK 应用的行为完全由代码控制，具有可预测性和一致性。
+
+如需加载这些配置，请使用 `settingSources` 选项显式指定。详见 [环境隔离](#环境隔离settingsources) 章节。
+:::
+
 CodeBuddy Agent SDK 允许你在应用程序中以编程方式控制 CodeBuddy Agent。支持 TypeScript/JavaScript 和 Python，可实现自动化任务执行、自定义权限控制、构建 AI 驱动的开发工具等场景。
 
 ## 为什么使用 SDK
@@ -503,10 +509,22 @@ SDK 默认**不加载任何文件系统配置**，提供完全干净的运行环
 
 ### 默认行为对比
 
-| 场景 | Settings | Memory | MCP |
-|------|----------|--------|-----|
-| SDK 调用（默认） | ✗ 不加载 | ✗ 不加载 | ✗ 不加载 |
-| CLI 直接运行 | ✓ 加载全部 | ✓ 加载全部 | ✓ 加载全部 |
+| 场景 | Settings | Memory | MCP | Subagent | Commands | Rules | Skills |
+|------|----------|--------|-----|----------|----------|-------|--------|
+| SDK 调用（默认） | ✗ 不加载 | ✗ 不加载 | ✗ 不加载 | ✗ 不加载 | ✗ 不加载 | ✗ 不加载 | ✗ 不加载 |
+| CLI 直接运行 | ✓ 加载全部 | ✓ 加载全部 | ✓ 加载全部 | ✓ 加载全部 | ✓ 加载全部 | ✓ 加载全部 | ✓ 加载全部 |
+
+**配置文件位置参考**：
+
+| 配置类型 | 用户级位置 | 项目级位置 | 说明 |
+|----------|-----------|-----------|------|
+| Settings | `~/.codebuddy/settings.json` | `.codebuddy/settings.json` | 权限、hooks、环境变量等 |
+| Memory | `~/.codebuddy/CODEBUDDY.md` | `CODEBUDDY.md` | 项目指令和上下文 |
+| MCP | `~/.codebuddy/.mcp.json` | `.mcp.json` | MCP 服务器配置 |
+| Subagent | `~/.codebuddy/agents/` | `.codebuddy/agents/` | 自定义子代理 |
+| Commands | `~/.codebuddy/commands/` | `.codebuddy/commands/` | 自定义斜杠命令 |
+| Rules | `~/.codebuddy/rules/` | `.codebuddy/rules/` | 模块化规则文件 |
+| Skills | `~/.codebuddy/skills/` | `.codebuddy/skills/` | AI 自动调用的技能 |
 
 ### 显式加载配置
 
