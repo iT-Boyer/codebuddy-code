@@ -58,10 +58,10 @@ Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
   - 支持正则表达式： `Edit|Write` 或 `Web.*`
   - 使用 `*` 匹配所有工具。也可以使用空字符串(`""`)或留空匹配器。
 - **hooks**：当模式匹配时执行的 hooks 数组
-  - **type**: Hook 执行类型 - `"command"` 用于 bash 命令,或 `"prompt"` 用于基于 LLM 的评估（暂未支持）
-  - **command**: （对于 type: `"command"`) 要执行的 bash 命令（可以使用 `$CODEBUDDY_PROJECT_DIR` 环境变量）
-  - **prompt**: （对于 type: `"prompt"`) 发送给 LLM 进行评估的提示词（暂未支持）
-  - **timeout**: （可选） hook 运行多长时间（以秒为单位）后取消该特定 hook
+  - **type**: Hook 执行类型 - `"command"` 用于 bash 命令，或 `"prompt"` 用于基于 LLM 的评估
+  - **command**: （对于 type: `"command"`）要执行的 bash 命令（可以使用 `$CODEBUDDY_PROJECT_DIR` 环境变量）
+  - **prompt**: （对于 type: `"prompt"`）发送给 LLM 进行评估的提示词（仅支持 `Stop`、`UserPromptSubmit`、`PreToolUse` 事件）
+  - **timeout**: （可选）hook 运行多长时间（以秒为单位）后取消该特定 hook
 
 对于不使用匹配器的事件（如 UserPromptSubmit、Stop 和 SubagentStop)，你可以省略 matcher 字段：
 
@@ -139,17 +139,36 @@ Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
 
 ## 基于提示词的 Hooks
 
-**注：该功能暂未支持。**
+除了 bash 命令 hooks（`type: "command"`），CodeBuddy Code 还支持基于提示词的 hooks（`type: "prompt"`），使用 LLM 来评估是否允许或阻止某个操作。
 
-除了 bash 命令 hooks(`type: "command"`),CodeBuddy Code 还支持基于提示词的 hooks(`type: "prompt"`)，使用 LLM 来评估是否允许或阻止某个操作。
+> **支持的事件**：目前仅支持 `Stop`、`UserPromptSubmit` 和 `PreToolUse` 三种事件。
 
 ### 基于提示词的 hooks 如何工作
 
 基于提示词的 hooks 不是执行 bash 命令，而是：
 
-1. 将 hook 输入和你的提示词发送给快速 LLM
+1. 将 hook 输入和你的提示词发送给快速 LLM（Haiku）
 2. LLM 使用包含决策的结构化 JSON 响应
 3. CodeBuddy Code 自动处理决策
+
+### 支持的事件
+
+| 事件 | 用途 |
+| --- | --- |
+| `Stop` | 智能决定 CodeBuddy 是否应继续工作 |
+| `UserPromptSubmit` | 使用 LLM 协助验证用户提示 |
+| `PreToolUse` | 做出上下文感知的权限决策 |
+
+### 与 Command Hook 的比较
+
+| 特性 | Command Hooks | Prompt Hooks |
+| --- | --- | --- |
+| **执行方式** | 运行 bash 脚本 | 查询 LLM |
+| **决策逻辑** | 你在代码中实现 | LLM 评估上下文 |
+| **设置复杂性** | 需要脚本文件 | 只需配置提示词 |
+| **上下文感知** | 受脚本逻辑限制 | 自然语言理解 |
+| **性能** | 快速（本地执行） | 较慢（API 调用） |
+| **适用场景** | 确定性规则 | 上下文感知决策 |
 
 ### 配置
 
@@ -184,13 +203,82 @@ LLM 必须使用包含以下内容的 JSON 响应：
 
 ```jsonc
 {
-  "decision": "approve" | "block",
-  "reason": "Explanation for the decision",
-  "continue": false,  // 可选： 完全停止 CodeBuddy
-  "stopReason": "Message shown to user",  // 可选： 自定义停止消息
-  "systemMessage": "Warning or context"  // 可选： 显示给用户
+  "ok": true | false,
+  "reason": "Explanation for the decision"  // 当 ok 为 false 时必需
 }
 ```
+
+**响应字段：**
+
+- `ok`：`true` 允许操作，`false` 阻止操作
+- `reason`：当 `ok` 为 `false` 时必需，显示给 CodeBuddy 的解释
+
+### 示例：智能 Stop Hook
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "You are evaluating whether CodeBuddy should stop working. Context: $ARGUMENTS\n\nAnalyze the conversation and determine if:\n1. All user-requested tasks are complete\n2. Any errors need to be addressed\n3. Follow-up work is needed\n\nRespond with JSON: {\"ok\": true} to allow stopping, or {\"ok\": false, \"reason\": \"your explanation\"} to continue working.",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### 示例：UserPromptSubmit 验证
+
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Evaluate if this user prompt is safe and appropriate. Input: $ARGUMENTS\n\nCheck if:\n- The prompt contains sensitive information (passwords, secrets)\n- The request is clear and actionable\n- Any security concerns exist\n\nReturn: {\"ok\": true} to allow, or {\"ok\": false, \"reason\": \"explanation\"} to block."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### 示例：PreToolUse 权限决策
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Evaluate if this bash command should be allowed. Input: $ARGUMENTS\n\nCheck if:\n- The command is safe and non-destructive\n- It doesn't access sensitive files or directories\n- It aligns with the user's stated goals\n\nReturn: {\"ok\": true} to allow, or {\"ok\": false, \"reason\": \"explanation\"} to deny."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### 最佳实践
+
+- **在提示词中具体说明**：清楚描述你希望 LLM 评估的内容
+- **包含决策标准**：列出 LLM 应考虑的因素
+- **测试你的提示词**：验证 LLM 为你的用例做出正确的决策
+- **设置适当的超时**：默认为 30 秒，如果需要可调整
+- **用于复杂决策**：Command hooks 更适合简单的、确定性的规则
 
 ## Hook 事件
 
