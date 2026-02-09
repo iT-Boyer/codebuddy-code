@@ -227,7 +227,7 @@ async for msg in query(prompt="Hello", options=options):
 
 :::
 
-详细的认证配置说明请参阅 [身份认证](iam.md#认证方法）。
+详细的认证配置说明请参阅 [身份认证](iam.md#认证方法)。
 
 ### 其他环境变量
 
