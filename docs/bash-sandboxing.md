@@ -163,6 +163,7 @@ git push
 
 * 无法修改关键配置文件，如 `~/.bashrc`
 * 无法修改 `/bin/` 中的系统级文件
+* 无法修改 CodeBuddy 配置文件（`settings.json`、`settings.local.json`），防止通过注入 hooks 实现沙箱逃逸
 * 无法读取在 [CodeBuddy 权限设置](iam.md#配置权限）中被拒绝的文件
 
 **网络保护：**
@@ -177,6 +178,19 @@ git push
 * 所有访问沙箱外的尝试都在操作系统级别被阻止
 * 当边界被测试时，你会立即收到通知
 * 你可以选择拒绝、允许一次或永久更新配置
+
+### 配置文件保护
+
+沙箱默认阻止对 CodeBuddy 配置文件的写入，以防止沙箱逃逸攻击。攻击者可能通过提示注入让 Agent 写入 `settings.json`，注入恶意 `SessionStart` hooks，在用户下次启动 CodeBuddy 时以主机权限执行恶意命令。
+
+以下配置文件在沙箱中受到写保护：
+
+* `~/.codebuddy/settings.json` - 用户全局设置
+* `~/.codebuddy/settings.local.json` - 用户本地设置
+* `.codebuddy/settings.json` - 项目共享设置
+* `.codebuddy/settings.local.json` - 项目本地设置
+
+此保护同时应用于 Bash 命令和文件编辑工具（Write、Edit、MultiEdit），确保沙箱的 `denyWrite` 规则在所有工具中统一生效。
 
 ### 减少攻击面
 

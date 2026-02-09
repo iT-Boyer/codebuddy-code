@@ -168,6 +168,8 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 * Edit allow 规则允许文件写入（除默认值外，如当前工作目录）
 * Edit deny 规则阻止允许路径内的写入
 
+> **注意**：沙箱默认将 CodeBuddy 配置文件（`settings.json`、`settings.local.json`）加入写保护列表，防止沙箱内的命令或工具篡改配置。详见 [Bash 沙箱 - 配置文件保护](bash-sandboxing.md#配置文件保护)。
+
 **网络访问**通过 WebFetch 权限控制：
 
 * WebFetch allow 规则允许网络域
