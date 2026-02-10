@@ -374,6 +374,7 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 | `CODEBUDDY_MEMORY_ENABLED` | 设置为 `true` 或 `1` 以启用记忆功能（Experimental） |
 | `CODEBUDDY_TEAM_MEMORY_ENABLED` | 设置为 `true` 或 `1` 以启用团队记忆模式 |
 | `CODEBUDDY_USER_ID` | 团队记忆模式下的用户 ID |
+| `CODEBUDDY_TASK_LIST_ID` | 设置后使用 `~/.codebuddy/tasks/{CODEBUDDY_TASK_LIST_ID}/` 存储任务列表，实现跨会话共享任务。示例：`CODEBUDDY_TASK_LIST_ID=my-project codebuddy` |
 
 ### 其他配置
 
