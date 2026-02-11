@@ -29,9 +29,16 @@ CodeBuddy Agent SDK 支持三种 MCP 服务器通信方式：
 
 ## 配置 MCP 服务器
 
-### TypeScript
+`mcpServers` 支持两种配置方式：
+
+1. **对象格式**：直接在代码中定义服务器配置
+2. **文件路径字符串**：指向一个 MCP 配置文件（JSON 格式）
+
+### 对象格式
 
 使用 `mcpServers` 选项配置 MCP 服务器。配置支持 STDIO、HTTP 和 SSE 传输类型。
+
+**TypeScript**：
 
 ```typescript
 import { query } from '@tencent-ai/agent-sdk';
@@ -67,7 +74,7 @@ const result = query({
 });
 ```
 
-### Python
+**Python**：
 
 ```python
 from codebuddy_agent_sdk import query
@@ -102,6 +109,52 @@ result = query(
     }
 )
 ```
+
+### 文件路径格式
+
+也可以传入一个 MCP 配置文件路径。配置文件为 JSON 格式，结构与 CLI `--mcp-config` 参数一致。
+
+**TypeScript**：
+
+```typescript
+import { query } from '@tencent-ai/agent-sdk';
+
+const result = query({
+  prompt: 'Analyze my project structure',
+  options: {
+    mcpServers: './mcp-config.json'
+  }
+});
+```
+
+**Python**：
+
+```python
+from codebuddy_agent_sdk import query
+
+result = query(
+    prompt='Analyze my project structure',
+    options={
+        'mcp_servers': './mcp-config.json'
+    }
+)
+```
+
+配置文件格式示例（`mcp-config.json`）：
+
+```json
+{
+  "mcpServers": {
+    "my-tools": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["./mcp-server.js"]
+    }
+  }
+}
+```
+
+> **注意**：使用文件路径格式时，不支持 SDK MCP 类型（`type: 'sdk'`）的服务器配置。SDK MCP 服务器仅在对象格式中可用。
 
 ## 服务器配置详解
 
