@@ -5,6 +5,16 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 我们遵循 [语义化版本](https://semver.org/spec/v2.0.0.html) 规范。
 
 
+## [2.49.6] - 2026-02-11
+
+### 🔧 功能改进
+
+- **CI 配置优化**：为 bot 配置添加 npcName 参数支持
+- **ACP SDK 升级**：升级 ACP SDK 至 0.14.1 版本，修复终端输出字节限制参数类型兼容性问题
+- **SDK MCP 初始化时序**：修复 SDK 模式下 MCP 服务器注册与 prompt 处理的竞态问题，确保 MCP 工具在 prompt 处理前就绪
+- **Headless 模式检测**：改进 headless 模式识别逻辑，支持 ACP 模式和非 TTY 环境
+- **MCP 配置文件路径**：SDK 的 mcpServers 参数新增支持文件路径字符串格式
+
 ## [2.49.5] - 2026-02-11
 
 ### 🔧 功能改进
