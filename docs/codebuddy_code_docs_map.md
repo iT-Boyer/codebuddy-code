@@ -173,6 +173,8 @@
   * 目录结构
   * SKILL.md 格式
   * Frontmatter 字段
+* 执行 Shell 命令
+  * 支持的特性
 * Context Fork
   * 可用 Agent 类型
   * 执行流程
