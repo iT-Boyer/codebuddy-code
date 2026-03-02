@@ -85,7 +85,7 @@ CodeBuddy Code 支持斜杠命令，允许您在聊天中执行特殊操作、�
 description: "为我的项目运行单元测试并报告结果。"
 argument-hint: "[test-file]"
 allowed-tools: Bash(npm run:*)
-model: gemini-3.0-pro
+model: gemini-3.1-pro
 ---
 
 请为我运行 `npm run test -- $1` 命令，并总结测试结果。如果未提供测试文件，则运行所有测试。
@@ -97,7 +97,7 @@ model: gemini-3.0-pro
 |------|------|------|
 | `description` | 命令的简短描述,会在自动补全提示中显示。| `"运行单元测试"` |
 | `argument-hint` | 描述命令需要的参数,为用户提供输入提示。| `"[test-file]"` 或 `"[pr-number] [priority] [assignee]"` |
-| `model` | 指定执行该命令时使用的 AI 模型。| `gemini-3.0-pro` |
+| `model` | 指定执行该命令时使用的 AI 模型。| `gemini-3.1-pro` |
 | `allowed-tools` | 该命令可以使用的工具列表,支持工具细粒度权限控制。| `Bash(git:*), Read` |
 | `disable-model-invocation` | 设置为 `true` 时，命令不会出现在 Skill 工具中，只能通过 `/command-name` 手动触发。| `true` |
 
@@ -318,7 +318,7 @@ $1 为空时将运行所有测试，否则运行指定的测试文件。
 ```markdown
 ---
 description: "代码复杂性分析"
-model: gemini-3.0-pro
+model: gemini-3.1-pro
 ---
 
 分析这段代码的复杂性...

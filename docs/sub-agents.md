@@ -145,7 +145,7 @@ skills: skill1, skill2  # 可选 - 自动加载的技能
 
 `model` 字段允许您控制子代理使用的 [AI 模型](models.md)：
 
-* **模型别名**：使用可用别名之一，如 `gpt-5.1-codex`、`gemini-3.0-flash`、`gemini-3.0-pro`、`gpt-5.1-codex` 等
+* **模型别名**：使用可用别名之一，如 `gpt-5.1-codex`、`gemini-3.0-flash`、`gemini-3.1-pro`、`gpt-5.1-codex` 等
 * **`'inherit'`**：使用与主对话相同的模型（对于一致性很有用）
 * **省略**：如果未指定，使用为子代理配置的默认模型
 
