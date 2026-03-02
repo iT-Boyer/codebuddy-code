@@ -376,6 +376,13 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 | `CODEBUDDY_USER_ID` | 团队记忆模式下的用户 ID |
 | `CODEBUDDY_TASK_LIST_ID` | 设置后使用 `~/.codebuddy/tasks/{CODEBUDDY_TASK_LIST_ID}/` 存储任务列表，实现跨会话共享任务。示例：`CODEBUDDY_TASK_LIST_ID=my-project codebuddy` |
 
+### 流式请求超时配置
+
+| 环境变量 | 描述 |
+|----------|------|
+| `CODEBUDDY_STREAM_TIMEOUT_MS` | 流式响应过程中，两个数据块之间允许的最大静默时间（毫秒）。超过此时间未收到任何数据，连接将被主动断开并自动重试（默认：30000） |
+| `CODEBUDDY_FIRST_TOKEN_TIMEOUT_MS` | 流式请求发出后，等待第一个数据块到达的最大时间（毫秒）。超过此时间未收到任何数据，请求将被主动断开并自动重试（默认：30000） |
+
 ### 其他配置
 
 | 环境变量 | 描述 |
