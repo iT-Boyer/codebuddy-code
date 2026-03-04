@@ -29,6 +29,8 @@ CodeBuddy Code hooks 存储在你的设置文件中：
 | 项目本地 | `<项目根>/.codebuddy/settings.local.json` | 本地未提交配置 |
 | 企业策略 | 集成发布的策略文件 | 受企业统一管理 |
 
+**配置合并规则**：来自不同作用域的 hooks 会**合并**而非覆盖。同一事件的所有匹配 hooks 都会并行执行。
+
 ## 结构
 
 Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
@@ -53,10 +55,14 @@ Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
 
 **关键字段：**
 
-- **matcher**：用于匹配工具名称的模式，区分大小写（仅适用于 PreToolUse 和 PostToolUse)
-  - 简单字符串精确匹配： `Write` 仅匹配 Write 工具
-  - 支持正则表达式： `Edit|Write` 或 `Web.*`
-  - 使用 `*` 匹配所有工具。也可以使用空字符串(`""`)或留空匹配器。
+- **matcher**：用于匹配工具名称的正则表达式模式，区分大小写（仅适用于 PreToolUse 和 PostToolUse)
+  - 简单字符串匹配：`Write` 会匹配任何包含 "Write" 的工具名（如 `Write`、`NotebookWrite`）
+  - 精确匹配：使用 `^Write$` 仅匹配 Write 工具
+  - 多工具匹配：`Edit|Write` 或 `Web.*`
+  - 匹配所有工具：以下三种方式等效
+    - 使用 `*` 字符
+    - 使用空字符串 `""`
+    - 省略 matcher 字段
 - **hooks**：当模式匹配时执行的 hooks 数组
   - **type**: Hook 执行类型 - `"command"` 用于 bash 命令，或 `"prompt"` 用于基于 LLM 的评估
   - **command**: （对于 type: `"command"`）要执行的 bash 命令（可以使用 `$CODEBUDDY_PROJECT_DIR` 环境变量）
@@ -193,8 +199,8 @@ Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
 
 - **type**：必须为 `"prompt"`
 - **prompt**：发送给 LLM 的提示词文本
-  - 使用 `$ARGUMENTS` 作为 hook 输入 JSON 的占位符
-  - 如果不存在 `$ARGUMENTS`，输入 JSON 会附加到提示词后
+  - 使用 `$ARGUMENTS` 作为 hook 输入 JSON 的占位符，会被直接替换
+  - 如果不存在 `$ARGUMENTS`，输入 JSON 会以 `\n\nARGUMENTS:\n{JSON}` 格式追加到提示词末尾
 - **timeout**: （可选） 超时时间（秒）（默认： 30 秒）
 
 ### 响应模式
@@ -396,7 +402,7 @@ LLM 必须使用包含以下内容的 JSON 响应：
 - `clear` - 使用 `/clear` 命令清除会话
 - `logout` - 用户注销
 - `prompt_input_exit` - 用户在提示词输入可见时退出
-- `other` - 其他退出原因
+- `other` - 其他退出原因（包括正常退出）
 
 ## Hook 输入
 
@@ -488,7 +494,7 @@ Hooks 通过 stdin 接收包含会话信息和事件特定数据的 JSON 数据�
 ```json
 {
   "session_id": "abc123",
-  "transcript_path": "~/.codebuddy/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl",
+  "transcript_path": "/Users/xxx/.codebuddy/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl",
   "permission_mode": "default",
   "hook_event_name": "Stop",
   "stop_hook_active": true
@@ -502,7 +508,7 @@ Hooks 通过 stdin 接收包含会话信息和事件特定数据的 JSON 数据�
 ```json
 {
   "session_id": "abc123",
-  "transcript_path": "~/.codebuddy/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl",
+  "transcript_path": "/Users/xxx/.codebuddy/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl",
   "permission_mode": "default",
   "hook_event_name": "PreCompact",
   "trigger": "manual",
@@ -515,7 +521,7 @@ Hooks 通过 stdin 接收包含会话信息和事件特定数据的 JSON 数据�
 ```json
 {
   "session_id": "abc123",
-  "transcript_path": "~/.codebuddy/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl",
+  "transcript_path": "/Users/xxx/.codebuddy/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl",
   "permission_mode": "default",
   "hook_event_name": "SessionStart",
   "source": "startup"
@@ -527,11 +533,11 @@ Hooks 通过 stdin 接收包含会话信息和事件特定数据的 JSON 数据�
 ```json
 {
   "session_id": "abc123",
-  "transcript_path": "~/.codebuddy/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl",
+  "transcript_path": "/Users/xxx/.codebuddy/projects/.../00893aaf-19fa-41d2-8238-13269b9b3ca0.jsonl",
   "cwd": "/Users/...",
   "permission_mode": "default",
   "hook_event_name": "SessionEnd",
-  "reason": "exit"
+  "reason": "other"
 }
 ```
 
@@ -544,22 +550,24 @@ Hooks 有两种方式将输出返回给 CodeBuddy Code。
 Hooks 通过退出代码、stdout 和 stderr 传达状态：
 
 - **退出代码 0**：成功。stdout 在 transcript 模式(CTRL-R)中显示给用户，但 UserPromptSubmit 和 SessionStart 除外，其中 stdout 会添加到上下文中。
-- **退出代码 2**：阻塞错误。stderr 自动反馈给 CodeBuddy 处理。
+- **退出代码 2**：阻塞错误。消息来源优先级：stdout（JSON 的 `reason`/`stopReason` 字段或纯文本）> stderr。即 **stderr 仅作为 fallback**，只有当 stdout 没有输出任何内容时才会传递给 CodeBuddy。因此调试日志可以安全地写入 stderr，不会污染给 Agent 的反馈消息。
 - **其他退出代码**：非阻塞错误。stderr 显示给用户，执行继续。
 
 #### 退出代码 2 的行为
 
+> **注意**：下表中"显示消息"指的是按优先级从 stdout 或 stderr 获取的消息（参见上文 fallback 说明）。
+
 | Hook 事件 | 行为 |
 |------------|----------|
-| PreToolUse | 阻止工具调用，向 CodeBuddy 显示 stderr |
-| PostToolUse | 向 CodeBuddy 显示 stderr（工具已运行） |
-| Notification | N/A，仅向用户显示 stderr |
-| UserPromptSubmit | 阻止提示词处理，清除提示词，仅向用户显示 stderr |
-| Stop | 阻止停止，向 CodeBuddy 显示 stderr |
-| SubagentStop | 阻止停止，向 CodeBuddy 子代理显示 stderr |
-| PreCompact | N/A，仅向用户显示 stderr |
-| SessionStart | N/A，仅向用户显示 stderr |
-| SessionEnd | N/A，仅向用户显示 stderr |
+| PreToolUse | 阻止工具调用，向 CodeBuddy 显示消息 |
+| PostToolUse | 向 CodeBuddy 显示消息（工具已运行，用于补充上下文） |
+| Notification | N/A，仅向用户显示消息 |
+| UserPromptSubmit | 阻止提示词处理，清除提示词，仅向用户显示消息 |
+| Stop | 阻止停止，向 CodeBuddy 显示消息并继续对话 |
+| SubagentStop | 阻止停止，向 CodeBuddy 子代理显示消息并继续执行 |
+| PreCompact | 阻止压缩操作，仅向用户显示消息 |
+| SessionStart | N/A，仅向用户显示消息 |
+| SessionEnd | N/A，仅向用户显示消息 |
 
 ### 高级方式： JSON 输出
 
@@ -572,12 +580,17 @@ Hooks 可以在 stdout 中返回结构化 JSON 以实现更复杂的控制。
 ```jsonc
 {
   "continue": true, // CodeBuddy 在 hook 执行后是否继续（默认： true)
-  "stopReason": "string", // 当 continue 为 false 时显示的消息
+  "stopReason": "string", // 当 continue 为 false 时显示给 CodeBuddy 的消息
+  "reason": "string", // stopReason 的别名，两者等效
 
   "suppressOutput": true, // 在 transcript 模式中隐藏 stdout（默认： false)
-  "systemMessage": "string" // 显示给用户的可选警告消息
+  "systemMessage": "string" // 显示给用户的可选警告消息（不传给 Agent）
 }
 ```
+
+**消息字段说明**：
+- `stopReason` / `reason`：传递给 CodeBuddy Agent 的消息，用于解释为什么阻止操作
+- `systemMessage`：仅显示给用户的警告信息，不会传给 Agent
 
 #### PreToolUse 决策控制
 
@@ -588,53 +601,59 @@ PreToolUse hooks 可以控制工具调用是否继续。
   "hookSpecificOutput": {
     "hookEventName": "PreToolUse",
     "permissionDecision": "allow" | "deny" | "ask",
-    "permissionDecisionReason": "My reason here",
-    "updatedInput": {
+    "permissionDecisionReason": "显示在权限对话框中的原因说明",
+    "modifiedInput": {
       "field_to_modify": "new value"
     }
   }
 }
 ```
 
-- `"allow"` 绕过权限系统
-- `"deny"` 阻止工具调用执行
-- `"ask"` 要求用户在 UI 中确认工具调用
-- `updatedInput` 允许你在执行前修改工具的输入参数
+- `"allow"` 绕过权限系统，直接执行工具
+- `"deny"` 阻止工具调用执行，`permissionDecisionReason` 会传递给 Agent
+- `"ask"` 要求用户在 UI 中确认工具调用，`permissionDecisionReason` 会显示在确认对话框中
+- `modifiedInput` 允许你在执行前修改工具的输入参数（部分字段覆盖）
 
-#### PostToolUse 决策控制
+#### PostToolUse 上下文注入
+
+PostToolUse 在工具执行**完成后**触发，无法阻止已执行的操作，但可以向 Agent 注入额外上下文信息。
 
 ```jsonc
 {
-  "decision": "block" | undefined,
-  "reason": "Explanation for decision",
   "hookSpecificOutput": {
     "hookEventName": "PostToolUse",
-    "additionalContext": "Additional information for CodeBuddy"
+    "additionalContext": "补充给 CodeBuddy 的额外信息，如代码规范检查结果"
   }
 }
 ```
+
+> **注意**：`decision: "block"` 字段已废弃。由于工具已执行完成，此时无法真正"阻止"操作。
 
 #### UserPromptSubmit 决策控制
 
 ```jsonc
 {
-  "decision": "block" | undefined,
-  "reason": "Explanation for decision",
+  "continue": false, // 设为 false 阻止提示词处理
+  "reason": "阻止原因（仅显示给用户）",
   "hookSpecificOutput": {
     "hookEventName": "UserPromptSubmit",
-    "additionalContext": "My additional context here"
+    "additionalContext": "注入给 CodeBuddy 的额外上下文"
   }
 }
 ```
+
+> **注意**：`decision: "block"` 字段已废弃，请使用 `continue: false`。
 
 #### Stop/SubagentStop 决策控制
 
 ```jsonc
 {
-  "decision": "block" | undefined,
-  "reason": "Must be provided when CodeBuddy is blocked from stopping"
+  "continue": false, // 设为 false 阻止停止，让 Agent 继续工作
+  "reason": "告诉 Agent 为什么需要继续工作的原因"
 }
 ```
+
+> **注意**：`decision: "block"` 字段已废弃，请使用 `continue: false`。
 
 #### SessionStart 决策控制
 
