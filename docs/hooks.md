@@ -64,8 +64,8 @@ Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
     - 使用空字符串 `""`
     - 省略 matcher 字段
 - **hooks**：当模式匹配时执行的 hooks 数组
-  - **type**: Hook 执行类型 - `"command"` 用于 bash 命令，或 `"prompt"` 用于基于 LLM 的评估
-  - **command**: （对于 type: `"command"`）要执行的 bash 命令（可以使用 `$CODEBUDDY_PROJECT_DIR` 环境变量）
+  - **type**: Hook 执行类型 - `"command"` 用于 shell 命令，或 `"prompt"` 用于基于 LLM 的评估
+  - **command**: （对于 type: `"command"`）要执行的 shell 命令（可以使用 `$CODEBUDDY_PROJECT_DIR` 环境变量）。在 macOS/Linux 上使用用户默认 shell（`$SHELL`）执行，在 Windows 上**强制使用 Git Bash** 执行（不支持 cmd.exe 或 PowerShell），因此命令需兼容 bash 语法
   - **prompt**: （对于 type: `"prompt"`）发送给 LLM 进行评估的提示词（仅支持 `Stop`、`UserPromptSubmit`、`PreToolUse` 事件）
   - **timeout**: （可选）hook 运行多长时间（以秒为单位）后取消该特定 hook
 
@@ -79,7 +79,7 @@ Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
         "hooks": [
           {
             "type": "command",
-            "command": "/path/to/prompt-validator.py"
+            "command": "python3 /path/to/prompt-validator.py"
           }
         ]
       }
@@ -109,6 +109,11 @@ Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
   }
 }
 ```
+
+> **提示**：如果你的 hook 脚本是 Python 文件，请显式使用 `python3` 来调用，而不是直接执行 `.py` 文件。因为在 Windows 上即使脚本包含 shebang 行（`#!/usr/bin/env python3`），Git Bash 也不一定能正确识别：
+> ```json
+> "command": "python3 \"$CODEBUDDY_PROJECT_DIR\"/.codebuddy/hooks/my_hook.py"
+> ```
 
 ## 插件 Hooks
 
@@ -700,7 +705,7 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如：
         "hooks": [
           {
             "type": "command",
-            "command": "/home/user/scripts/validate-mcp-write.py"
+            "command": "python3 /home/user/scripts/validate-mcp-write.py"
           }
         ]
       }
@@ -743,6 +748,10 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如：
 - **超时**：默认 60 秒执行限制，可按命令配置
 - **并行化**：所有匹配的 hooks 并行运行
 - **去重**：多个相同的 hook 命令会自动去重
+- **执行 Shell**：
+  - **macOS/Linux**：使用用户默认 shell（`$SHELL` 环境变量，通常为 bash 或 zsh），回退到 `/bin/sh`
+  - **Windows**：**强制使用 Git Bash**（不支持 cmd.exe 或 PowerShell）。如果未找到 Git Bash，会报错提示安装 [Git for Windows](https://git-scm.com/download/win)。可通过 `CODEBUDDY_CODE_GIT_BASH_PATH` 环境变量指定 bash.exe 路径
+  - 可通过 `CODEBUDDY_CODE_SHELL` 环境变量覆盖默认 shell（仅支持 POSIX shell：bash、zsh、sh）
 - **环境**：在当前目录中使用 CodeBuddy Code 的环境运行
   - `CODEBUDDY_PROJECT_DIR` 环境变量包含项目根目录的绝对路径
 - **输入**：通过 stdin 的 JSON

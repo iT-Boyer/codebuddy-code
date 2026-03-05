@@ -9,6 +9,8 @@
 
 CodeBuddy Code hooks 是用户定义的 shell 命令，在 CodeBuddy Code 生命周期的不同阶段执行。Hooks 提供了对 CodeBuddy Code 行为的确定性控制，确保特定操作始终发生，而不是依赖 LLM 选择执行它们。
 
+> **执行环境**：Hook 命令在 macOS/Linux 上使用用户默认 shell（`$SHELL`）执行，在 **Windows 上强制使用 Git Bash** 执行（不支持 cmd.exe 或 PowerShell）。因此请确保你的 hook 命令兼容 bash 语法。Windows 用户需要安装 [Git for Windows](https://git-scm.com/download/win)。详见 [Hook 参考指南](./hooks.md) 中的执行详情。
+
 关于 hooks 的参考文档，请参阅 [Hook 参考指南](./hooks.md)。
 
 Hooks 的示例用例包括：
@@ -146,7 +148,7 @@ ls ~ Lists files and directories
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CODEBUDDY_PROJECT_DIR\"/.codebuddy/hooks/markdown_formatter.py"
+            "command": "python3 \"$CODEBUDDY_PROJECT_DIR\"/.codebuddy/hooks/markdown_formatter.py"
           }
         ]
       }
@@ -249,6 +251,8 @@ except Exception as e:
 chmod +x .codebuddy/hooks/markdown_formatter.py
 ```
 
+> **注意**：虽然脚本包含 shebang 行（`#!/usr/bin/env python3`）并且已设置可执行权限，但在 Windows Git Bash 环境下直接执行 `.py` 文件可能无法正确识别 shebang。因此**建议始终在 command 中显式使用 `python3` 来调用 Python 脚本**，确保跨平台兼容性。
+
 此 hook 会自动：
 
 * 检测未标记代码块中的编程语言
@@ -314,6 +318,8 @@ Windows/macOS 需要替换为 `powershell` 或 `osascript` 的通知命令。
    * 结合 `/hooks` 面板的安全确认机制，确保所有 hook 均被审核运行。
 6. **与 MCP 工具配合**：MCP 工具名称形如 `mcp__<server>__<tool>`,可在 `matcher` 中通过正则整批控制,如 `mcp__github__.*`。
 7. **面板是权威入口**：任何外部文件修改都需要在面板确认后生效，务必完成该步骤。
+8. **Python 脚本调用**：始终使用 `python3 your_script.py` 而不是直接执行 `.py` 文件，因为 Windows Git Bash 环境下不一定能正确识别 Python 脚本的 shebang 行。
+9. **Windows 兼容性**：Hook 命令在 Windows 上通过 Git Bash 执行。请确保命令使用 bash 语法，且避免依赖 cmd.exe 或 PowerShell 特有的语法。
 
 ## 了解更多
 
