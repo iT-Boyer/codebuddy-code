@@ -28,6 +28,7 @@ codebuddy --worktree --tmux
 codebuddy --worktree "#123"                                    # GitHub PR 编号
 codebuddy --worktree "https://github.com/owner/repo/pull/123" # GitHub PR 链接
 codebuddy --worktree "https://gitlab.com/owner/repo/-/merge_requests/456" # GitLab MR 链接
+codebuddy --worktree "https://cnb.woa.com/owner/repo/-/pulls/789" # CNB PR 链接
 ```
 
 ### 在会话中创建
