@@ -205,6 +205,27 @@
   * 步骤 3: 添加 hook
   * 步骤 4: 保存配置
 
+### [Git Worktree 支持](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/worktree.md)
+
+* 概述
+* 快速开始
+* CLI 参数
+* 工作流程
+  * 创建 Worktree
+  * 退出时的选择
+  * 变更检测
+* 配置
+  * 配置项
+* Hooks 支持
+  * WorktreeCreate Hook
+  * WorktreeRemove Hook
+* tmux 集成
+  * tmux 要求
+  * 退出 tmux 会话
+* 目录结构
+* 注意事项
+* 相关文档
+
 ### [MCP 集成](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/mcp.md)
 
 * 概述
@@ -974,10 +995,10 @@
 
 ## 文档统计
 
-* **总计文档页面**: 43
+* **总计文档页面**: 44
 * **文档分类**: 5 个主要类别
   * 快速开始 (5 个页面)
-  * 构建与扩展 (15 个页面)
+  * 构建与扩展 (16 个页面)
   * SDK (9 个页面)
   * 配置 (10 个页面)
   * 参考 (5 个页面)
