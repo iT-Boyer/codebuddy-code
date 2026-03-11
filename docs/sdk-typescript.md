@@ -116,7 +116,9 @@ const HOOK_EVENTS: readonly [
   'SubagentStart',
   'SubagentStop',
   'PreCompact',
-  'PermissionRequest'
+  'PermissionRequest',
+  'WorktreeCreate',
+  'WorktreeRemove'
 ];
 
 // 所有退出原因
@@ -500,7 +502,9 @@ type HookEvent =
   | 'SubagentStart'
   | 'SubagentStop'
   | 'PreCompact'
-  | 'PermissionRequest';
+  | 'PermissionRequest'
+  | 'WorktreeCreate'
+  | 'WorktreeRemove';
 ```
 
 ### HookCallback

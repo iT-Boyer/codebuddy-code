@@ -432,6 +432,8 @@ HookEvent = (
     | Literal["Stop"]
     | Literal["SubagentStop"]
     | Literal["PreCompact"]
+    | Literal["WorktreeCreate"]
+    | Literal["WorktreeRemove"]
 )
 ```
 

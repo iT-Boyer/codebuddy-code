@@ -898,6 +898,8 @@ options = CodeBuddyAgentOptions(
 | `UserPromptSubmit` | 用户提交提示词 |
 | `SessionStart` | 会话开始 |
 | `SessionEnd` | 会话结束 |
+| `WorktreeCreate` | 创建隔离 `worktree` 时 |
+| `WorktreeRemove` | 删除隔离 `worktree` 时 |
 
 ## 扩展能力
 

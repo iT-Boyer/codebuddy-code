@@ -11,6 +11,7 @@ Git worktree 允许在同一仓库中同时拥有多个工作目录,每个目录
 - **零存储开销**:worktree 共享 Git 对象,不会复制整个仓库
 - **子代理隔离**:支持多个 AI 子代理在独立 worktree 中并行工作
 - **tmux 集成**:可选在独立的 tmux 会话中运行
+- **非 Git 支持**:通过 WorktreeCreate/WorktreeRemove hooks，SVN、Perforce 等项目也能使用 worktree 隔离
 
 ## 快速开始
 
@@ -20,6 +21,10 @@ codebuddy --worktree
 
 # 指定名称创建 worktree
 codebuddy --worktree feature-auth
+
+# 指定基础分支创建 worktree
+codebuddy --worktree --worktree-branch origin/develop  # 基于远程 develop 分支
+codebuddy --worktree --worktree-branch feature/foo     # 基于本地 feature/foo 分支
 
 # 在 tmux 会话中运行(推荐用于长时间任务)
 codebuddy --worktree --tmux
@@ -50,6 +55,7 @@ AI 会自动调用 `EnterWorktree` 工具创建隔离工作目录并切换过去
 | 参数 | 说明 | 示例 |
 |:-----|:-----|:-----|
 | `--worktree [name]` | 创建并进入 worktree | `--worktree` 或 `--worktree my-feature` |
+| `--worktree-branch <branch>` | 指定基础分支（需配合 `--worktree`） | `--worktree-branch origin/develop` 或 `--worktree-branch feature/foo` |
 | `--tmux` | 在 tmux 会话中运行（需要安装 tmux） | `--worktree --tmux` |
 | `--tmux-classic` | 使用传统 tmux 模式（不使用 popup） | `--worktree --tmux --tmux-classic` |
 
@@ -60,9 +66,17 @@ AI 会自动调用 `EnterWorktree` 工具创建隔离工作目录并切换过去
 当使用 `--worktree` 参数启动时:
 
 1. CodeBuddy 在 `.codebuddy/worktrees/` 目录下创建新的 worktree
-2. 自动创建对应的分支(如 `worktree-feature-auth`),基于远程默认分支(通常是 `main` 或 `master`)
-3. 将工作目录切换到 worktree
-4. 执行初始化(复制设置、创建符号链接、复制 `.worktreeinclude` 文件等)
+2. 确定基础分支:
+   - 如果指定了 `--worktree-branch origin/xxx`，基于远程分支 `origin/xxx`
+   - 如果指定了 `--worktree-branch xxx`，基于本地分支 `xxx`
+   - 如果未指定，默认基于远程默认分支（通常是 `origin/main` 或 `origin/master`）
+3. 自动创建对应的分支(如 `worktree-feature-auth`)
+4. 将工作目录切换到 worktree
+5. 执行初始化(复制设置、创建符号链接、复制 `.worktreeinclude` 文件等)
+
+**分支不存在时的行为**：
+- 如果指定的分支（远程或本地）不存在，会打印警告并自动降级到远程默认分支继续创建
+- 不会中断启动流程
 
 ### 退出时的选择
 
@@ -127,42 +141,219 @@ certs/localhost.pem
 
 > **提示**:`.worktreeinclude` 应该提交到 Git,这样团队成员都能受益。
 
-## Hooks 支持
+## Hook-based Worktree
 
-对于非 Git 版本控制系统或自定义需求，可以使用 hooks 来控制 worktree 的创建和删除：
+默认情况下，worktree 功能依赖 Git 内置的 `git worktree` 命令。对于使用 SVN、Perforce 或没有版本控制的项目，可以通过配置 **WorktreeCreate / WorktreeRemove hooks** 来使用 worktree 隔离功能。
 
-### WorktreeCreate Hook
+### 决策优先级
+
+```
+1. 配置了 WorktreeCreate hook？ → 使用 hook 创建（即使在 Git 仓库中也优先使用 hook）
+2. 在 Git 仓库中？              → 使用 git worktree
+3. 都不满足？                   → 报错并提示配置 hook
+```
+
+**核心规则**：
+- **Hook 优先于 Git**：配置了 WorktreeCreate hook 后，即使在 Git 仓库中也走 hook，不走 `git worktree`
+- **创建失败不降级**：WorktreeCreate hook 失败时不会回退到 git worktree，直接报错
+- **删除失败不阻塞**：WorktreeRemove hook 失败只记录警告，不阻止退出流程
+
+### 配置方式
+
+在 `.codebuddy/settings.json`（项目级）或 `~/.codebuddy/settings.json`（全局）中配置：
 
 ```json
 {
-  "hooks": {
-    "WorktreeCreate": [
-      {
-        "command": "/path/to/create-worktree.sh"
-      }
-    ]
-  }
+    "hooks": {
+        "WorktreeCreate": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "bash ~/.codebuddy/hooks/worktree-create.sh"
+                    }
+                ]
+            }
+        ],
+        "WorktreeRemove": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "bash ~/.codebuddy/hooks/worktree-remove.sh"
+                    }
+                ]
+            }
+        ]
+    }
 }
 ```
 
-**输入**：JSON 格式，包含 worktree 名称和会话信息
-**输出**：成功时在 stdout 输出 worktree 的绝对路径
+两个 hook 独立配置——可以只配 WorktreeCreate 不配 WorktreeRemove（此时退出时不会自动清理，会提示手动删除目录）。
 
-### WorktreeRemove Hook
+### 输入数据（stdin）
+
+Hook 脚本通过 **stdin** 接收 JSON 格式的上下文数据。
+
+**WorktreeCreate 输入**：
 
 ```json
 {
-  "hooks": {
-    "WorktreeRemove": [
-      {
-        "command": "/path/to/remove-worktree.sh"
-      }
-    ]
-  }
+    "hook_event_name": "WorktreeCreate",
+    "session_id": "abc123def456",
+    "cwd": "/Users/user/project",
+    "transcript_path": "/Users/user/.codebuddy/sessions/abc123/transcript.md",
+    "name": "feature-auth"
 }
 ```
 
-**输入**：JSON 格式，包含要删除的 worktree 路径
+| 字段 | 说明 |
+|:-----|:-----|
+| `name` | worktree 名称（用户指定或系统自动生成） |
+| `cwd` | 当前工作目录 |
+| `session_id` | 当前会话 ID |
+| `transcript_path` | 对话记录文件路径 |
+
+**WorktreeRemove 输入**：
+
+```json
+{
+    "hook_event_name": "WorktreeRemove",
+    "session_id": "abc123def456",
+    "cwd": "/Users/user/project",
+    "transcript_path": "/Users/user/.codebuddy/sessions/abc123/transcript.md",
+    "worktree_path": "/tmp/codebuddy-worktrees/feature-auth"
+}
+```
+
+| 字段 | 说明 |
+|:-----|:-----|
+| `worktree_path` | 要删除的 worktree 绝对路径 |
+
+### 输出与 Exit Code
+
+**WorktreeCreate**：
+
+- **stdout**：必须输出创建好的 worktree **绝对路径**（取最后一行非空行）
+- **stderr**：可输出日志，不影响路径解析
+- **exit code 0**：成功，解析 stdout 中的路径
+- **exit code 非 0**：创建失败，报错并退出（不降级到 git worktree）
+
+```bash
+# 正确示例：日志输出到 stderr，路径输出到 stdout
+echo "Initializing SVN checkout..." >&2
+echo "/home/user/.codebuddy/worktrees/feature-auth"
+```
+
+**WorktreeRemove**：
+
+- 没有决定控制：任何 exit code 都不会阻止退出流程
+- 失败仅记录警告日志
+
+### 退出行为差异
+
+与 Git worktree 不同，hook-based worktree 退出时**始终显示 keep/remove 菜单**，不做变更检测（因为非 Git 项目没有 `git status`）。
+
+### Hook 脚本模板
+
+**WorktreeCreate** (`~/.codebuddy/hooks/worktree-create.sh`):
+
+```bash
+#!/bin/bash
+set -e
+
+INPUT=$(cat)
+NAME=$(echo "$INPUT" | jq -r '.name')
+CWD=$(echo "$INPUT" | jq -r '.cwd')
+
+WORKTREE_PATH="$HOME/.codebuddy/worktrees/$NAME"
+mkdir -p "$WORKTREE_PATH"
+
+# 在这里添加 VCS 初始化逻辑（SVN checkout、P4 sync、目录复制等）
+cp -r "$CWD"/* "$WORKTREE_PATH/" 2>/dev/null || true
+
+# 最后一行输出绝对路径到 stdout（必需）
+echo "$WORKTREE_PATH"
+```
+
+**WorktreeRemove** (`~/.codebuddy/hooks/worktree-remove.sh`):
+
+```bash
+#!/bin/bash
+
+INPUT=$(cat)
+WORKTREE_PATH=$(echo "$INPUT" | jq -r '.worktree_path')
+
+# 安全检查：确保路径在预期范围内
+if [[ "$WORKTREE_PATH" != "$HOME/.codebuddy/worktrees/"* ]]; then
+    echo "Refusing to remove path outside worktrees directory: $WORKTREE_PATH" >&2
+    exit 1
+fi
+
+rm -rf "$WORKTREE_PATH"
+```
+
+> **提示**：脚本依赖 `jq` 解析 JSON。macOS：`brew install jq`，Linux：`apt install jq`。
+
+### 实战示例
+
+**SVN 项目**：
+
+```json
+{
+    "hooks": {
+        "WorktreeCreate": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "bash -c 'INPUT=$(cat); NAME=$(echo $INPUT | jq -r .name); DIR=\"$HOME/.codebuddy/worktrees/$NAME\"; svn checkout https://svn.example.com/repo/trunk \"$DIR\" >&2 && echo \"$DIR\"'"
+                    }
+                ]
+            }
+        ],
+        "WorktreeRemove": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "bash -c 'cat | jq -r .worktree_path | xargs rm -rf'"
+                    }
+                ]
+            }
+        ]
+    }
+}
+```
+
+**无 VCS 的项目（目录复制）**：
+
+```json
+{
+    "hooks": {
+        "WorktreeCreate": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "bash -c 'INPUT=$(cat); NAME=$(echo $INPUT | jq -r .name); CWD=$(echo $INPUT | jq -r .cwd); DIR=\"$HOME/.codebuddy/worktrees/$NAME\"; cp -r \"$CWD\" \"$DIR\" && echo \"$DIR\"'"
+                    }
+                ]
+            }
+        ],
+        "WorktreeRemove": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "bash -c 'cat | jq -r .worktree_path | xargs rm -rf'"
+                    }
+                ]
+            }
+        ]
+    }
+}
+```
 
 ## tmux 集成
 
@@ -301,7 +492,21 @@ ls .codebuddy/worktrees/agent-xxx/test.txt
 
 ## 典型使用场景
 
-### 场景一:并行处理紧急 Bug
+### 场景一:基于特定分支开发
+
+**问题**:需要在 develop 分支上开发新功能，而不是基于 main 分支。
+
+**解决方案**:
+
+```bash
+# 基于远程 develop 分支创建 worktree
+codebuddy --worktree feature-xxx --worktree-branch origin/develop
+
+# 基于本地分支创建（保留本地未推送的提交）
+codebuddy --worktree feature-yyy --worktree-branch my-local-branch
+```
+
+### 场景二:并行处理紧急 Bug
 
 **问题**:正在开发新功能,代码改了一半,突然需要修紧急 bug。
 
@@ -317,7 +522,7 @@ codebuddy --worktree hotfix-login-crash
 
 两个 worktree 同时打开,互不影响。bug 修完提交 PR,再回到功能开发。
 
-### 场景二:高风险重构
+### 场景三:高风险重构
 
 **问题**:想尝试大规模重构,但不确定能否成功,不想污染主仓库。
 
@@ -336,7 +541,7 @@ codebuddy --worktree refactor-esm
 - **成功**:提交,推 PR,合并
 - **失败**:退出时选择 "Remove worktree",所有改动一键丢弃
 
-### 场景三:审查 PR
+### 场景四:审查 PR
 
 **问题**:想在本地跑一下同事的 PR 代码,但不想污染工作目录。
 
@@ -354,7 +559,7 @@ codebuddy --worktree "#456"
 
 审查完直接退出,worktree 自动清理。
 
-### 场景四:并行任务
+### 场景五:并行任务
 
 **问题**:有多个独立任务(写文档、加测试、开发新接口),想分别推进。
 
@@ -368,7 +573,7 @@ codebuddy --worktree task-new-api --tmux
 
 每个 worktree 让 AI 专注做一件事,配合 tmux 实现真正并行工作。
 
-### 场景五:子代理协作
+### 场景六:子代理协作
 
 **问题**:大型任务需要多个 AI 并行处理不同模块。
 
@@ -386,6 +591,14 @@ codebuddy --worktree task-new-api --tmux
 三个子代理各自在独立 worktree 中工作,即使修改了共享文件也不会冲突。
 
 ## 常见问题
+
+**Q: `--worktree-branch` 应该传远程分支还是本地分支？**
+
+严格区分：
+- `--worktree-branch origin/xxx` → 使用远程分支（会先 fetch 最新代码）
+- `--worktree-branch xxx` → 使用本地分支（保留本地未推送的提交）
+
+如果指定的分支不存在，会打印警告并降级到远程默认分支，不会中断启动。
 
 **Q:worktree 会占用很多磁盘空间吗?**
 
@@ -422,9 +635,25 @@ git branch -D worktree-<名称>
 
 不是。子代理在文件层面隔离,但权限与主 Agent 相同,理论上可操作 worktree 之外的文件。这个功能的目的是防止多个 Agent 之间的**文件冲突**,而非安全限制。
 
+**Q：配置了 WorktreeCreate hook 后还能用 Git Worktree 吗？**
+
+不能同时使用。Hook 优先级高于 Git——一旦配置了 WorktreeCreate hook，所有 worktree 操作都走 hook，即使在 Git 仓库中也是如此。要恢复使用 git worktree，删除 settings.json 中的 WorktreeCreate 配置即可。
+
+**Q：只配了 WorktreeCreate 没配 WorktreeRemove 会怎样？**
+
+创建正常工作，但退出时不会自动清理。系统会提示 worktree 目录保留在哪里，需要手动删除。
+
+**Q：Hook 脚本执行失败了怎么办？**
+
+WorktreeCreate 失败会直接报错，不会降级到 git worktree，检查脚本的 stderr 输出排查问题。WorktreeRemove 失败只记录警告，不影响退出流程。
+
+**Q：在非 Git 项目中使用 hook-based worktree，退出时为什么没有自动清理？**
+
+hook-based worktree 退出时始终显示 keep/remove 菜单，不进行变更检测（因为非 Git 项目没有 `git status`）。需要手动选择是否删除。
+
 ## 注意事项
 
-- **Git 仓库要求**：`--worktree` 参数仅在 Git 仓库中有效
+- **Git 仓库或 Hook**：`--worktree` 需要 Git 仓库或配置 WorktreeCreate hook（非 Git 项目如 SVN、Perforce 可通过 hook 支持）
 - **分支命名**：自动创建的分支以 `worktree-` 为前缀
 - **清理**：长时间未使用的 worktree 不会自动清理，需要手动删除或使用 `/rewind` 命令
 - **符号链接**：某些工具可能不支持符号链接的目录，请根据项目需求配置

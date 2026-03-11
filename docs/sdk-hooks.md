@@ -12,6 +12,7 @@ Hook 允许你在 CodeBuddy 的会话生命周期内插入自定义逻辑，实�
 - 工具执行后的日志记录
 - 用户提交内容的审查
 - 会话开始/结束时的初始化和清理
+- `worktree` 创建与清理时的自定义流程
 
 ### 支持的事件
 
@@ -23,6 +24,8 @@ Hook 允许你在 CodeBuddy 的会话生命周期内插入自定义逻辑，实�
 | `Stop` | 主 Agent 响应结束时 |
 | `SubagentStop` | 子 Agent 结束时 |
 | `PreCompact` | 上下文压缩前 |
+| `WorktreeCreate` | 创建隔离 `worktree` 时 |
+| `WorktreeRemove` | 删除隔离 `worktree` 时 |
 | `unstable_Checkpoint` | 文件修改后自动创建检查点时 |
 
 ## Hook 配置
@@ -401,6 +404,30 @@ Hook 回调接收的输入结构因事件类型而异。
 ```json
 {
   "stop_hook_active": false
+}
+```
+
+**WorktreeCreate 输入示例**：
+
+```json
+{
+  "hook_event_name": "WorktreeCreate",
+  "session_id": "abc123",
+  "cwd": "/path/to/project",
+  "transcript_path": "/path/to/transcript.jsonl",
+  "name": "feature-auth"
+}
+```
+
+**WorktreeRemove 输入示例**：
+
+```json
+{
+  "hook_event_name": "WorktreeRemove",
+  "session_id": "abc123",
+  "cwd": "/path/to/project",
+  "transcript_path": "/path/to/transcript.jsonl",
+  "worktree_path": "/tmp/codebuddy-worktrees/feature-auth"
 }
 ```
 
