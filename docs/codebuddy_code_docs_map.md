@@ -508,11 +508,18 @@
   * query()
   * receive_response()
   * receive_messages()
+  * mcp_server_status()
   * disconnect()
 * Unstable API
   * interrupt()
   * set_permission_mode()
   * set_model()
+* Authentication
+  * authenticate()
+  * AuthFlow
+    * wait()
+    * cancel()
+  * logout()
 * Types
   * CodeBuddyAgentOptions
   * PermissionMode
@@ -543,6 +550,13 @@
   * CLINotFoundError
   * CLIJSONDecodeError
   * ProcessError
+  * CLIStartupError
+  * ExecutionError
+  * AuthenticationError
+* Auth Types
+  * AuthenticateResponse
+  * UserInfo
+  * McpServerStatus
 * 相关文档
 
 ### [SDK 会话管理](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/sdk-sessions.md)

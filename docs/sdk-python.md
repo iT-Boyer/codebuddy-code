@@ -152,6 +152,119 @@ async with CodeBuddySDKClient() as client:
         print(msg)
 ```
 
+#### mcp_server_status()
+
+获取 MCP 服务器连接状态。
+
+```python
+async def mcp_server_status(self) -> list[McpServerStatus]:
+```
+
+## Authentication
+
+SDK 提供独立的认证 API，采用 **two-phase** 设计：先获取登录 URL，再等待用户完成认证。
+
+### authenticate()
+
+启动认证流程，返回 `AuthFlow` 对象。
+
+```python
+async def authenticate(
+    *,
+    method_id: str = "external",
+    environment: str | None = None,
+    endpoint: str | None = None,
+    codebuddy_code_path: str | None = None,
+    env: dict[str, str] | None = None,
+    timeout: float = 300.0,
+) -> AuthFlow:
+```
+
+**参数**：
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `method_id` | `str` | 认证方法标识（默认 `"external"`） |
+| `environment` | `str \| None` | 预定义环境名 |
+| `endpoint` | `str \| None` | 自定义端点 URL（与 environment 互斥） |
+| `codebuddy_code_path` | `str \| None` | CLI 可执行文件路径 |
+| `env` | `dict[str, str] \| None` | 额外环境变量 |
+| `timeout` | `float` | 用户完成登录的超时时间（秒，默认 300） |
+
+**返回值**：`AuthFlow` — 携带登录 URL 的可等待对象
+
+**示例**：
+
+```python
+from codebuddy_agent_sdk import authenticate
+
+# Two-phase: 获取 URL → 展示给用户 → 等待完成
+auth = await authenticate()
+if auth.auth_url:
+    print(f"请访问: {auth.auth_url}")
+result = await auth
+print(f"欢迎, {result.userinfo.user_name}")
+
+# 已登录时 auth.auth_url 为空，await 立即返回
+auth = await authenticate()
+result = await auth  # 已登录则立即返回
+
+# 自定义超时
+auth = await authenticate()
+result = await auth.wait(timeout=60)
+```
+
+### AuthFlow
+
+认证流程对象，由 `authenticate()` 返回。实现了 `__await__` 协议，可直接 `await`。
+
+**属性**：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `auth_url` | `str` | 登录 URL（已登录时为空字符串） |
+| `method_id` | `str \| None` | 认证方法标识 |
+
+**方法**：
+
+#### wait()
+
+等待用户完成认证。
+
+```python
+async def wait(self, timeout: float | None = None) -> AuthenticateResponse:
+```
+
+#### cancel()
+
+取消认证流程并释放资源。
+
+```python
+async def cancel(self) -> None:
+```
+
+### logout()
+
+登出并清除缓存的认证令牌。
+
+```python
+async def logout(
+    *,
+    environment: str | None = None,
+    endpoint: str | None = None,
+    codebuddy_code_path: str | None = None,
+    env: dict[str, str] | None = None,
+) -> None:
+```
+
+**示例**：
+
+```python
+from codebuddy_agent_sdk import logout
+
+await logout()
+```
+
 ## Unstable API
 
 > **警告**：以下 API 处于实验阶段，接口可能在未来版本中变更。
@@ -570,6 +683,91 @@ class CLIJSONDecodeError(CodeBuddySDKError):
 ```python
 class ProcessError(CodeBuddySDKError):
     pass
+```
+
+### CLIStartupError
+
+当 CLI 进程在启动阶段崩溃或未产生任何输出时抛出。
+
+```python
+class CLIStartupError(CodeBuddySDKError):
+    def __init__(
+        self,
+        message: str,
+        stderr: str = "",
+        exit_code: int | None = None,
+    ): ...
+```
+
+**属性**：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `stderr` | `str` | CLI 进程的 stderr 输出 |
+| `exit_code` | `int \| None` | 进程退出码 |
+
+### ExecutionError
+
+当执行失败时抛出（如认证错误、API 错误）。包含 ResultMessage 中的 errors 数组。
+
+```python
+class ExecutionError(CodeBuddySDKError):
+    def __init__(self, errors: list[str], subtype: str): ...
+```
+
+**属性**：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `errors` | `list[str]` | 错误消息列表 |
+| `subtype` | `str` | 错误子类型 |
+
+### AuthenticationError
+
+当认证失败时抛出。
+
+```python
+class AuthenticationError(CodeBuddySDKError):
+    def __init__(self, error_type: str, message: str): ...
+```
+
+**属性**：
+
+| 属性 | 类型 | 说明 |
+|------|------|------|
+| `error_type` | `str` | 错误类型（如 `"timeout"`, `"auth_failed"`） |
+
+## Auth Types
+
+### AuthenticateResponse
+
+```python
+@dataclass(slots=True)
+class AuthenticateResponse:
+    userinfo: UserInfo
+```
+
+### UserInfo
+
+```python
+@dataclass(slots=True)
+class UserInfo:
+    user_id: str
+    user_name: str = ""
+    user_nickname: str = ""
+    token: str = ""
+    enterprise_id: str | None = None
+    enterprise: str | None = None
+```
+
+### McpServerStatus
+
+```python
+@dataclass(slots=True)
+class McpServerStatus:
+    name: str
+    status: Literal["connected", "failed", "needs-auth", "pending"]
+    server_info: dict[str, Any] | None = None
 ```
 
 ## 相关文档
