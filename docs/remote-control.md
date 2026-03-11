@@ -209,14 +209,36 @@ Gateway 提供了 Webhook 端点，支持接入企业通讯平台机器人：
 - Gateway 仅在本地启动 HTTP 服务，不会在您的机器上打开入站端口
 - 公网访问通过 Cloudflare Tunnel 的出站连接实现
 - 所有 Tunnel 流量通过 Cloudflare 的 TLS 加密传输
-- 每次启动 Quick Tunnel 会分配新的随机域名
+- 使用固定端口启动时，Quick Tunnel 域名可跨 CLI 重启保持不变（参见[保持 Tunnel 域名稳定](#保持-tunnel-域名稳定)）
 
 ## 限制
 
 - **每个会话一个 Gateway**：每个 CodeBuddy Code 实例同时只支持一个 Gateway 服务
 - **终端需保持运行**：Gateway 作为本地进程运行。关闭终端或停止 CodeBuddy Code 进程后，远程连接会断开。使用 `/gateway` 重新启动
-- **Quick Tunnel 域名临时性**：每次启动 Quick Tunnel 会分配不同的域名。如需固定域名，可使用 Named Tunnel（需要 Cloudflare 账号）
+- **Quick Tunnel 域名临时性**：Quick Tunnel 域名在 cloudflared 进程存活期间保持不变。使用固定端口启动可以跨 CLI 重启复用 cloudflared 进程（参见[保持 Tunnel 域名稳定](#保持-tunnel-域名稳定)）。如果 cloudflared 进程退出（如机器重启），域名将重新分配。如需永久固定域名，可使用 Named Tunnel（需要 Cloudflare 账号）
 - **局域网模式限制**：未安装 `cloudflared` 时仅限同一网络内的设备访问
+
+## 保持 Tunnel 域名稳定
+
+Quick Tunnel 默认每次启动 cloudflared 都会分配一个新的随机域名。通过指定固定端口，可以让域名在多次 CLI 重启之间保持不变。
+
+### 使用固定端口
+
+使用 `--port` 参数指定固定端口启动 CLI：
+
+```bash
+codebuddy --port 8321
+```
+
+这样每次启动都使用相同端口，`/gateway` 会自动复用上一次的 cloudflared 进程和域名。
+
+> 如果不指定 `--port`，系统会随机分配端口，每次端口不同导致无法匹配已有的 cloudflared 进程。
+
+### 停止 Tunnel
+
+执行 `/gateway stop` 会终止 cloudflared 进程并清理状态。下次启动将分配新域名。
+
+如果只是退出 CLI（Ctrl+C 或 `/exit`），cloudflared 进程会继续运行，等待下次 CLI 启动时复用。
 
 ## 相关文档
 
