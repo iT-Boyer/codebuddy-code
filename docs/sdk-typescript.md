@@ -321,7 +321,9 @@ type SessionOptions = {
 | `env` | `Record<string, string \| undefined>` | 环境变量 |
 | `model` | `string` | 指定模型 |
 | `fallbackModel` | `string` | 备用模型 |
-| `maxThinkingTokens` | `number` | 最大思考 token 数 |
+| `maxThinkingTokens` | `number` | 最大思考 token 数（已废弃，请使用 `thinking`） |
+| `thinking` | `ThinkingConfig` | 思考模式配置：`{ type: 'adaptive' }`、`{ type: 'enabled', budgetTokens: N }` 或 `{ type: 'disabled' }` |
+| `effort` | `'low' \| 'medium' \| 'high' \| 'xhigh'` | 模型推理努力程度 |
 | `allowedTools` | `string[]` | 允许的工具白名单 |
 | `disallowedTools` | `string[]` | 禁止的工具黑名单 |
 | `canUseTool` | `CanUseTool` | 权限回调函数 |

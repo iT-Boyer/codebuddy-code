@@ -348,6 +348,9 @@ class CodeBuddyAgentOptions:
 | `agents` | `dict[str, AgentDefinition]` | 自定义 Agent |
 | `setting_sources` | `list[SettingSource]` | 设置来源 |
 | `can_use_tool` | `CanUseTool` | 权限回调函数 |
+| `max_thinking_tokens` | `int` | 最大思考 token 数（已废弃，请使用 `thinking`） |
+| `thinking` | `ThinkingConfig` | 思考模式配置：`{"type": "adaptive"}`、`{"type": "enabled", "budget_tokens": N}` 或 `{"type": "disabled"}` |
+| `effort` | `'low' \| 'medium' \| 'high' \| 'xhigh'` | 模型推理努力程度 |
 
 ### PermissionMode
 
