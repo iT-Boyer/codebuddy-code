@@ -96,6 +96,8 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 | 配置键 | 描述 | 示例 |
 |:------|:-----|:-----|
 | `enabled` | 是否启用记忆功能（默认：`false`） | `true` |
+| `autoMemoryEnabled` | 是否启用 Auto Memory 功能（默认：`true`）。Auto Memory 允许 CodeBuddy 自动管理跨会话的持久化记忆，存储在 `~/.codebuddy/memories/` 目录 | `true` |
+| `typedMemory` | [Experimental] 是否启用 Typed Memory 模式（默认：`false`）。启用后使用 4 种记忆类型（user/feedback/project/reference）+ YAML frontmatter 格式管理记忆 | `true` |
 | `teamMemory.enabled` | 是否启用团队记忆模式（默认：`false`）。启用后，项目记忆存储在项目目录下，便于团队共享 | `true` |
 | `teamMemory.userId` | 团队用户 ID，用于隔离不同用户的记忆。默认自动获取（git user.name > 系统用户名） | `"yangsubo"` |
 
@@ -105,6 +107,8 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 {
   "memory": {
     "enabled": true,
+    "autoMemoryEnabled": true,
+    "typedMemory": false,
     "teamMemory": {
       "enabled": true,
       "userId": "yangsubo"
@@ -373,6 +377,8 @@ CodeBuddy Code 支持以下环境变量来控制其行为：
 | `CODEBUDDY_DEFER_TOOL_LOADING` | 设置为 `false` 或 `0` 以禁用 MCP 工具延迟加载功能。默认启用，工具按需加载以节省上下文空间 |
 | `CODEBUDDY_SHOW_ALL_DEFERRED_TOOLS` | 设置为 `true` 或 `1` 以在 ToolSearch 描述中显示所有延迟工具的完整描述（默认只显示前 50 个工具的描述） |
 | `CODEBUDDY_MEMORY_ENABLED` | 设置为 `true` 或 `1` 以启用记忆功能（Experimental） |
+| `CODEBUDDY_DISABLE_AUTO_MEMORY` | 设置为 `1` 以禁用 Auto Memory 功能，设置为 `0` 以启用。优先级高于 `CODEBUDDY_MEMORY_ENABLED` |
+| `CODEBUDDY_TYPED_MEMORY_ENABLED` | 设置为 `true` 或 `1` 以启用 Typed Memory 模式（4 种类型：user/feedback/project/reference） |
 | `CODEBUDDY_TEAM_MEMORY_ENABLED` | 设置为 `true` 或 `1` 以启用团队记忆模式 |
 | `CODEBUDDY_USER_ID` | 团队记忆模式下的用户 ID |
 | `CODEBUDDY_TASK_LIST_ID` | 设置后使用 `~/.codebuddy/tasks/{CODEBUDDY_TASK_LIST_ID}/` 存储任务列表，实现跨会话共享任务。示例：`CODEBUDDY_TASK_LIST_ID=my-project codebuddy` |

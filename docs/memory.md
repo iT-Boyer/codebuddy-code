@@ -58,9 +58,13 @@ CodeBuddy Code 递归读取记忆：从当前工作目录开始，CodeBuddy Code
 
 CodeBuddy 还会发现当前工作目录下子树中嵌套的 CODEBUDDY.md。这些文件不会在启动时加载，只有当 CodeBuddy 读取这些子树中的文件时才会包含。
 
-## 使用 `/memory` 直接编辑记忆
+## 使用 `/memory` 管理记忆
 
-在会话中使用 `/memory` 斜杠命令，可以在系统编辑器中打开任何记忆文件进行更广泛的添加或整理。
+在会话中使用 `/memory` 斜杠命令，打开记忆管理面板。在该面板中你可以：
+
+- 打开 Auto Memory 目录
+- 打开 `MEMORY.md` 索引文件
+- 切换 Auto Memory 开关
 
 ## 设置项目记忆
 
@@ -312,6 +316,57 @@ ln -s ~/company-standards/security.md .codebuddy/rules/security.md
 - 使用 debug 模式
 - 跳过 CI 快速测试
 ```
+
+## Auto Memory 系统
+
+Auto Memory 是 CodeBuddy Code 的自动记忆系统，允许 CodeBuddy 在会话之间自动保存和检索持久化记忆。与 CODEBUDDY.md 的静态记忆不同，Auto Memory 由 CodeBuddy 在工作过程中自主决定保存什么内容。
+
+### 存储位置
+
+- **项目记忆**：`~/.codebuddy/memories/{project-id}/`
+- **全局记忆**：`~/.codebuddy/memories/global/`
+
+每个项目都有一个 `MEMORY.md` 索引文件，其前 200 行会自动加载到会话上下文。详细的记忆内容应存储在独立的主题文件中（如 `preferences.md`、`decisions.md`），并从 MEMORY.md 链接引用。
+
+### 启用与禁用
+
+- 通过 `/config` 面板切换 Auto Memory 开关
+- 通过 `/memory` 命令面板切换
+- 通过 `settings.json` 配置：`"memory": { "autoMemoryEnabled": false }`
+- 通过环境变量：`CODEBUDDY_DISABLE_AUTO_MEMORY=1`
+
+### Typed Memory 模式（Experimental）
+
+Typed Memory 是 Auto Memory 的增强版本，提供结构化的记忆类型系统。启用后，记忆文件使用 YAML frontmatter 和 4 种类型进行管理。
+
+**4 种记忆类型：**
+
+| 类型 | 用途 | 示例 |
+|------|------|------|
+| `user` | 用户的角色、目标、偏好和知识背景 | “用户是高级后端工程师，擅长 Go” |
+| `feedback` | 用户对 CodeBuddy 行为的纠正和指导 | “不要在测试中 mock 数据库” |
+| `project` | 项目进行中的工作、目标和决策 | “下周三起冻结非关键合并” |
+| `reference` | 外部系统和资源的指引 | “bug 跟踪在 Linear 项目 INGEST 中” |
+
+**记忆文件格式：**
+
+```markdown
+---
+name: 用户角色
+description: 用户的职业背景和技术专长
+type: user
+---
+
+用户是资深后端工程师，拥有 10 年 Go 语言经验，但首次接触项目的 React 前端部分。
+```
+
+**启用方式：**
+
+- 通过 `/config` 面板启用 `[Experimental] Typed Memory`
+- 通过 `settings.json` 配置：`"memory": { "typedMemory": true }`
+- 通过环境变量：`CODEBUDDY_TYPED_MEMORY_ENABLED=true`
+
+> **提示**：Typed Memory 关闭时，Auto Memory 会使用简化的通用格式，无类型系统和 YAML frontmatter。
 
 ## 缓存与重载
 
