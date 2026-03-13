@@ -10,7 +10,7 @@
 
 ## 企业微信 AI Bot（长连接）
 
-通过 `/wecom-bot` 命令接入企业微信 AI Bot。采用 **WebSocket 长连接主动建立**，不需要公网 IP，也不需要 Cloudflare Tunnel 或 Webhook 回调配置。
+通过 `/remote-control` 面板接入企业微信 AI Bot。采用 **WebSocket 长连接主动建立**，不需要公网 IP，也不需要 Cloudflare Tunnel 或 Webhook 回调配置。
 
 > 如需通过企业微信自建应用或微信客服接入，请参阅 [gateway-wechat-setup.md](./gateway-wechat-setup.md)。
 
@@ -91,37 +91,44 @@ export CODEBUDDY_WECOM_BOT_SECRET="<你的 Bot Secret>"
 codebuddy
 ```
 
-### 3.2 执行 /wecom-bot 命令
+### 3.2 通过 /remote-control 面板连接
 
 进入交互模式后，执行：
 
 ```
-/wecom-bot
+/remote-control
 ```
 
-连接成功后，终端会输出类似如下信息：
+此命令会打开远程控制面板，列出所有可用的连接方式。使用上下方向键选择 `wecom-bot`，按 Enter 发起连接：
 
 ```
-WeChat Work AI Bot connected
+Remote Control
 
-  ├─ Status    connected
-  ├─ Type      WebSocket Long Connection
-  └─ Endpoint  wss://openws.work.weixin.qq.com
+  Select a client to connect or disconnect.
+
+  1. • wecom-bot  [disconnected]  (Enter to connect)
+  2. Cancel
 ```
 
-此时，AI Bot 已通过 WebSocket 长连接与企业微信服务器建立连接，可以开始接收用户消息。
+连接成功后面板会自动关闭。如果环境变量未配置，面板会停留并显示具体的错误信息，例如：
+
+```
+Error: WeChat Work AI Bot is not configured. Missing environment variables: CODEBUDDY_WECOM_BOT_ID, CODEBUDDY_WECOM_BOT_SECRET
+```
+
+再次执行 `/remote-control` 可查看连接状态（`connected` 表示已连接），或选择对应条目断开连接。
 
 ---
 
-## 4. 子命令说明
+## 4. /remote-control 面板说明
 
-`/wecom-bot` 支持以下子命令：
+`/remote-control` 打开交互式面板，支持以下操作：
 
-| 命令 | 说明 |
+| 操作 | 说明 |
 |------|------|
-| `/wecom-bot` 或 `/wecom-bot start` | 建立 WebSocket 长连接 |
-| `/wecom-bot stop` | 断开连接 |
-| `/wecom-bot status` | 查看当前连接状态 |
+| 上下方向键 / `j` `k` | 选择客户端条目 |
+| Enter | 连接（`disconnected` 状态）或断开（`connected`/`connecting` 状态） |
+| Esc | 退出面板（操作进行中时不响应） |
 
 ---
 
@@ -175,7 +182,7 @@ CodeBuddy Agent 处理消息，生成回复
 | 连接方式 | CLI 主动建立 WebSocket 长连接 | 企业微信推送 HTTP 回调 |
 | 网络要求 | 无需公网 IP | 企业微信自建应用方式需要公网固定 IP |
 | 配置复杂度 | 简单，仅需 2 个环境变量 | 较复杂，需配置回调 URL 和签名验证 |
-| 启动方式 | 手动执行 `/wecom-bot` 启动 | 执行 `/gateway` 启动 |
+| 启动方式 | 执行 `/remote-control` 选择 `wecom-bot` | 执行 `/gateway` 启动 |
 | 适用场景 | 企业微信 AI Bot 场景 | 企业微信自建应用 / 微信客服场景 |
 | 消息通道 | WebSocket 长连接实时推送 | HTTP 回调 + Tunnel 转发 |
 
@@ -185,18 +192,13 @@ CodeBuddy Agent 处理消息，生成回复
 
 ### 环境变量未配置时的提示
 
-如果未设置必需的环境变量，执行 `/wecom-bot` 后会提示：
+如果未设置必需的环境变量，在 `/remote-control` 面板中选择 `wecom-bot` 后，面板会停留并显示错误：
 
 ```
-WeChat Work AI Bot is not configured.
-
-Required environment variables:
-  CODEBUDDY_WECOM_BOT_ID        AI Bot ID
-  CODEBUDDY_WECOM_BOT_SECRET    AI Bot Secret
-
-Optional:
-  CODEBUDDY_WECOM_BOT_WS_URL    WebSocket URL (default: wss://openws.work.weixin.qq.com)
+Error: WeChat Work AI Bot is not configured. Missing environment variables: CODEBUDDY_WECOM_BOT_ID, CODEBUDDY_WECOM_BOT_SECRET
 ```
+
+配置好环境变量后重新选择即可。
 
 ### 连接失败
 
@@ -207,7 +209,7 @@ Optional:
 
 ### CLI 重启后需要重新连接
 
-`/wecom-bot` 连接状态不会持久化。每次重启 CodeBuddy CLI 后，需要重新执行 `/wecom-bot` 建立连接。
+`/remote-control` 连接状态不会持久化。每次重启 CodeBuddy CLI 后，需要重新执行 `/remote-control` 并选择 `wecom-bot` 建立连接。
 
 如需每次启动自动连接，可将环境变量和启动命令写入 shell 启动脚本：
 
@@ -219,6 +221,6 @@ export CODEBUDDY_WECOM_BOT_SECRET="<你的 Bot Secret>"
 
 ### 消息无响应
 
-- 执行 `/wecom-bot status` 确认连接状态为 `connected`
-- 如状态为 `disconnected`，重新执行 `/wecom-bot` 重连
+- 执行 `/remote-control` 确认 `wecom-bot` 状态为 `connected`
+- 如状态为 `disconnected`，选择 `wecom-bot` 重新连接
 - 检查 CLI 终端日志是否有错误信息
