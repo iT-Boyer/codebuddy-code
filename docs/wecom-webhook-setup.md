@@ -1,9 +1,20 @@
-# Gateway 企业微信接入配置指南
+# 企业微信智能机器人接入指南 - Webhook 方式
 
-本文档介绍如何通过 CodeBuddy CLI 的 `/gateway` 功能，将 CodeBuddy Agent 接入企业微信生态。支持两种接入方式：
+通过 `/gateway` 命令，您可以将 CodeBuddy Code 接入企业微信生态。采用 **HTTP Webhook 回调** 方式，通过 Cloudflare Tunnel 暴露本地服务，接收企业微信推送的消息并自动回复。
 
-- **方式 A：腾讯客服（微信客服）** — 通过微信客服账号对外提供 AI 服务
-- **方式 B：企业微信自建应用** — 在企业微信内部通过自建应用提供 AI 服务
+支持两种接入方式：
+
+- **方式 A：腾讯客服（微信客服）** — 通过微信客服账号对外提供 AI 服务，无需固定公网 IP
+- **方式 B：企业微信自建应用** — 在企业微信内部通过自建应用提供 AI 服务，需要公网固定 IP
+
+> 如需更简便的接入方式（无需 Webhook 和 Tunnel），请参阅 [企业微信智能机器人接入指南](./wecom-bot-setup.md)（WebSocket 长连接方式）。
+
+## 前置条件
+
+- 已注册企业微信账户
+- CodeBuddy Code 已安装：`codebuddy --version`
+- 已完成登录认证：`codebuddy` 后执行 `/login`
+- （Tunnel 模式）已安装 [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)（可选，未安装时回退到局域网模式）
 
 ---
 
@@ -280,6 +291,16 @@ https://xxx-yyy.trycloudflare.com/gateway/webhook/wecom
 
 每次执行 `/gateway` 会生成新的 Tunnel 地址（使用 Cloudflare Quick Tunnel），需要重新更新回调 URL。如需固定域名，可考虑使用 Cloudflare Named Tunnel 或自行配置反向代理。
 
+> 使用 `--port` 参数指定固定端口（如 `codebuddy --port 8321`）可以在多次 CLI 重启之间保持 Tunnel 域名不变。详见 [Remote Control 文档](./remote-control.md#保持-tunnel-域名稳定)。
+
 ### Gateway 默认端口
 
-Gateway 默认监听 `8321` 端口。如需修改，可在启动时通过参数指定。
+Gateway 默认监听 `8321` 端口。如需修改，可在启动时通过 `--port` 参数指定。
+
+---
+
+## 相关文档
+
+- [企业微信智能机器人接入指南](./wecom-bot-setup.md) - WebSocket 长连接方式，配置更简洁
+- [Remote Control（远程控制）](./remote-control.md) - Gateway 完整功能和配置说明
+- [设置配置](./settings.md) - 了解 Gateway 相关配置选项
