@@ -591,7 +591,7 @@ CodeBuddy Code 根据上下文智能地选择子代理。使您的 `description`
 
 **程序化用法：**
 
-如果您使用 Agent SDK 或直接与 Task 工具交互，可以传递 `run_in_background` 参数：
+如果您使用 Agent SDK 或直接与 Agent 工具交互，可以传递 `run_in_background` 参数：
 
 ```typescript
 {

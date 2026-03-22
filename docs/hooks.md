@@ -376,7 +376,7 @@ LLM 必须使用包含以下内容的 JSON 响应：
 
 ### SubagentStop
 
-在 CodeBuddy Code 子代理(Task 工具调用）完成响应时运行。
+在 CodeBuddy Code 子代理(Agent 工具调用）完成响应时运行。
 
 ### PreCompact
 
