@@ -1,8 +1,6 @@
 # Agent Teams：多智能体协作
 
-> 协调多个 CodeBuddy Code 实例组成团队协作，通过共享任务列表、成员间消息通信和集中式管理完成复杂任务。
-
-> **实验性功能**：Agent Teams 默认开启。可通过 `/config` 中的 `[Experimental] Agent Teams` 开关关闭，或设置环境变量 `CODEBUDDY_CODE_EXPERIMENTAL_AGENT_TEAMS=0`。该功能目前存在[已知限制](#已知限制)。
+> Agent Teams 让你协调多个 CodeBuddy Code 实例组成团队协作，通过共享任务列表、成员间消息通信和集中式管理完成复杂任务。该功能目前存在[已知限制](#已知限制)。
 
 Agent Teams 让你协调多个 CodeBuddy Code 实例共同工作。一个会话作为团队领导（team-lead），负责协调工作、分配任务和汇总成果；其余成员（teammates）各自独立工作，拥有自己的上下文窗口，并通过消息系统直接相互沟通。
 
@@ -31,40 +29,6 @@ Agent Teams 会带来额外的协调开销，Token 消耗也显著高于单会�
 | **Token 消耗** | 较低：结果汇总回主上下文 | 较高：每个成员是独立实例 |
 
 简单来说：需要快速执行的独立子任务用子代理，需要成员之间相互沟通和协调的复杂任务用 Agent Teams。
-
-## 禁用 Agent Teams
-
-Agent Teams 默认开启。如需关闭，有以下方式：
-
-### 方式一：通过 /config 开关（推荐）
-
-在交互会话中输入 `/config`，找到 `[Experimental] Agent Teams` 选项，按回车切换为 `false`。
-
-### 方式二：通过环境变量
-
-```bash
-export CODEBUDDY_CODE_EXPERIMENTAL_AGENT_TEAMS=0
-```
-
-也可以在 `settings.json` 中设置：
-
-```json
-{
-  "env": {
-    "CODEBUDDY_CODE_EXPERIMENTAL_AGENT_TEAMS": "0"
-  }
-}
-```
-
-或直接使用配置项：
-
-```json
-{
-  "agentTeam": {
-    "enabled": false
-  }
-}
-```
 
 ## 创建你的第一个团队
 
