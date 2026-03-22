@@ -65,11 +65,12 @@ cbc "帮我优化这个函数的性能"
 
 ### 🔧 配置和扩展
 - [MCP 集成](mcp.md) - 模型上下文协议集成
+- [环境变量参考](env-vars.md) - 完整的环境变量配置指南
 - [斜杠命令](slash-commands.md) - 内置命令参考
 - [插件系统](plugins.md) - 扩展 CodeBuddy 功能，管理插件市场
 - [插件参考文档](plugins-reference.md) - 插件开发完整技术规范
 - [Skills 技能系统](skills.md) - 扩展 AI 专业能力
-- [设置配置](settings.md) - 配置文件、环境变量、工具设置
+- [设置配置](settings.md) - 配置文件、工具设置
 
 ### 🚀 高级用法
 - [GitLab CI/CD 集成](gitlab-ci-cd.md) - 在 GitLab CI/CD 流水线中使用 CodeBuddy

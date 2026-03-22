@@ -336,278 +336,59 @@ CodeBuddy Code 支持插件系统，允许您使用自定义命令、代理、ho
 
 ## 环境变量
 
-CodeBuddy Code 支持以下环境变量来控制其行为：
+CodeBuddy Code 支持通过环境变量来控制其行为。所有环境变量也可以在 [`settings.json`](#可用设置) 的 `env` 字段中配置，这样可以自动为每个会话应用，或为整个团队推出配置。
 
-> **注意**：所有环境变量也可以在 [`settings.json`](#可用设置） 中配置。这对于自动为每个会话设置环境变量，或为整个团队或组织推出一组环境变量很有用。
+完整的环境变量参考文档请参见 [**环境变量参考**](./env-vars.md)。
 
-### 认证相关
+### 快速入门
 
-| 环境变量 | 描述 |
-|----------|------|
-| `CODEBUDDY_API_KEY` | **推荐使用**。API 密钥，可以是 CodeBuddy 平台的 API Key，也可以是第三方模型提供商（如 OpenRouter）的 API Key。仅用于模型接口调用，大部分情况下配置此项即可 |
-| `CODEBUDDY_AUTH_TOKEN` | CodeBuddy 平台认证令牌，用于所有 CodeBuddy 平台接口调用（包括模型接口、Token 刷新接口、计费接口、配置下发接口、admin 管控接口等）。如果希望获得与本地登录认证后使用 CLI 等价的完整功能，可以配置此项 |
-| `CODEBUDDY_CUSTOM_HEADERS` | 自定义 HTTP 请求头。多个 header 使用 `\n` 或换行符分隔,格式:`Header1: value1\nHeader2: value2` |
-
-**使用场景说明**：
-- **CODEBUDDY_API_KEY**：大部分场景推荐使用，仅用于模型接口调用，不会调用 Token 刷新、计费查询等其他平台接口。可以配置 CodeBuddy 平台的 API Key，也可以配合 `CODEBUDDY_BASE_URL` 使用第三方模型服务
-- **CODEBUDDY_AUTH_TOKEN**：如果需要 CodeBuddy 平台的完整功能（Token 刷新、计费查询、配置下发、admin 管控等），可以使用此环境变量，效果等价于本地登录认证后使用 CLI。配置的必须是 CodeBuddy 平台的 API Key
-
-### 运行环境
-
-| 环境变量 | 描述 |
-|----------|------|
-| `CODEBUDDY_BASE_URL` | 自定义模型服务的基础 URL 地址,通常与 `CODEBUDDY_API_KEY` 配合使用。要求：兼容 OpenAI 接口协议 |
-| `CODEBUDDY_INTERNET_ENVIRONMENT` | 网络环境配置（`internal` 用于中国版,`iOA` 用于 iOA 账号） |
-| `ENV_PRODUCT_CLI_ACCOUNT_TYPE` | CLI 账户类型 |
-
-### Bash 工具配置
-
-| 环境变量 | 描述 |
-|----------|------|
-| `BASH_DEFAULT_TIMEOUT_MS` | 长时间运行的 bash 命令的默认超时（默认：120000） |
-| `BASH_MAX_OUTPUT_LENGTH` | bash 输出在中间截断之前的最大字符数（默认：20000，最大：100000） |
-| `BASH_MAX_TIMEOUT_MS` | 模型可以为长时间运行的 bash 命令设置的最大超时（默认：600000） |
-| `CODEBUDDY_BASH_MAINTAIN_PROJECT_WORKING_DIR` | 每个 Bash 命令后返回原始工作目录 ⚠️ *暂未支持* |
-
-### 功能开关
-
-| 环境变量 | 描述 |
-|----------|------|
-| `CODEBUDDY_DISABLE_HOT_RELOAD` | 设置为 `1` 以完全禁用热更新系统。默认启用，系统会自动监听 Skills、Commands、Agents、Rules、Memory、Settings 等文件变化并重新加载。在低文件描述符限制的环境中（≤2048 FD）会自动优化性能 |
-| `CODEBUDDY_SKIP_BUILTIN_MARKETPLACE` | 设置为 `1` 以跳过内置插件市场的加载。默认会加载内置市场中的默认插件 |
-| `CODEBUDDY_IMAGE_GEN_ENABLED` | 设置为 `false` 或 `0` 以禁用图片生成功能（ImageGen 工具） |
-| `CODEBUDDY_DEFER_TOOL_LOADING` | 设置为 `false` 或 `0` 以禁用 MCP 工具延迟加载功能。默认启用，工具按需加载以节省上下文空间 |
-| `CODEBUDDY_SHOW_ALL_DEFERRED_TOOLS` | 设置为 `true` 或 `1` 以在 ToolSearch 描述中显示所有延迟工具的完整描述（默认只显示前 50 个工具的描述） |
-| `CODEBUDDY_MEMORY_ENABLED` | 设置为 `true` 或 `1` 以启用记忆功能（Experimental） |
-| `CODEBUDDY_DISABLE_AUTO_MEMORY` | 设置为 `1` 以禁用 Auto Memory 功能，设置为 `0` 以启用。优先级高于 `CODEBUDDY_MEMORY_ENABLED` |
-| `CODEBUDDY_TYPED_MEMORY_ENABLED` | 设置为 `true` 或 `1` 以启用 Typed Memory 模式（4 种类型：user/feedback/project/reference） |
-| `CODEBUDDY_TEAM_MEMORY_ENABLED` | 设置为 `true` 或 `1` 以启用团队记忆模式 |
-| `CODEBUDDY_USER_ID` | 团队记忆模式下的用户 ID |
-| `CODEBUDDY_TASK_LIST_ID` | 设置后使用 `~/.codebuddy/tasks/{CODEBUDDY_TASK_LIST_ID}/` 存储任务列表，实现跨会话共享任务。示例：`CODEBUDDY_TASK_LIST_ID=my-project codebuddy` |
-
-### 流式请求超时配置
-
-| 环境变量 | 描述 |
-|----------|------|
-| `CODEBUDDY_STREAM_TIMEOUT_MS` | 流式响应过程中，两个数据块之间允许的最大静默时间（毫秒）。超过此时间未收到任何数据，连接将被主动断开并自动重试（默认：120000） |
-| `CODEBUDDY_FIRST_TOKEN_TIMEOUT_MS` | 流式请求发出后，等待第一个有意义的模型输出到达的最大时间（毫秒）。超过此时间未收到任何数据，请求将被主动断开并自动重试（默认：120000） |
-
-### 其他配置
-
-| 环境变量 | 描述 |
-|----------|------|
-| `CODEBUDDY_CODE_API_KEY_HELPER_TTL_MS` | 刷新凭据的间隔（毫秒）（使用 `apiKeyHelper` 时）（默认：300000） |
-| `CODEBUDDY_CODE_DISABLE_TERMINAL_TITLE` | 设置为 `1` 以禁用基于对话上下文的自动终端标题更新 |
-| `CODEBUDDY_CODE_IDE_SKIP_AUTO_INSTALL` | 跳过 IDE 扩展的自动安装 ⚠️ *暂未支持* |
-| `CODEBUDDY_CODE_MAX_OUTPUT_TOKENS` | 设置大多数请求的最大输出 token 数 |
-| `DISABLE_AUTOUPDATER` | 设置为 `1` 以禁用自动更新 |
-| `DISABLE_COST_WARNINGS` | 设置为 `1` 以禁用成本警告消息 ⚠️ *暂未支持* |
-| `HTTP_PROXY` / `http_proxy` | HTTP 代理服务器地址（例如：`http://proxy.example.com:8080`） |
-| `HTTPS_PROXY` / `https_proxy` | HTTPS 代理服务器地址（例如：`https://proxy.example.com:8080`） |
-| `MAX_MCP_OUTPUT_TOKENS` | MCP 工具响应中允许的最大 token 数（默认：20000）。图片内容不受此限制 |
-| `MCP_TIMEOUT` | MCP 服务器连接的超时时间（毫秒）。适用于所有传输类型（stdio/sse/http） |
-| `MCP_TOOL_TIMEOUT` | MCP 工具执行的超时（毫秒） |
-| `NO_PROXY` / `no_proxy` | 将直接发出请求的域和 IP 列表,绕过代理(支持逗号分隔,如:`localhost,.example.com`） |
-| `SLASH_COMMAND_TOOL_CHAR_BUDGET` | 显示给 [SlashCommand 工具](slash-commands.md#slashcommand-工具）的斜杠命令元数据的最大字符数（默认：15000） |
-| `USE_BUILTIN_RIPGREP` | 设置为 `0` 以使用系统安装的 `rg` 而不是 CodeBuddy Code 附带的 `rg` |
-
-### mTLS 认证配置
-
-| 环境变量 | 描述 |
-|----------|------|
-| `CODEBUDDY_CODE_CLIENT_CERT` | mTLS 客户端证书文件路径 ⚠️ *暂未支持* |
-| `CODEBUDDY_CODE_CLIENT_KEY` | mTLS 客户端私钥文件路径 ⚠️ *暂未支持* |
-| `CODEBUDDY_CODE_CLIENT_KEY_PASSPHRASE` | mTLS 加密私钥的密码（可选） ⚠️ *暂未支持* |
-
-### Shell 配置
-
-| 环境变量 | 描述 |
-|----------|------|
-| `CODEBUDDY_CODE_SHELL` | 覆盖自动 shell 检测。支持的值：`bash`、`zsh`、`sh`、`powershell`、`cmd`。当登录 shell 与首选工作 shell 不同时很有用 |
-| `CODEBUDDY_CODE_SHELL_PREFIX` | 包装所有 shell 命令的命令前缀（例如用于日志或审计）。示例：`/path/to/logger.sh` 将执行 `/path/to/logger.sh '<command>'` |
-| `CODEBUDDY_CODE_GIT_BASH_PATH` | Windows 下显式指定 Git Bash 路径 |
-| `CODEBUDDY_ENV_FILE` | 在执行每个 shell 命令前自动 source 的环境文件路径。解决非登录 shell 无法加载 `/etc/profile`、`~/.bash_profile` 等配置的问题，适用于需要使用登录 shell 中定义的环境变量、别名或函数的场景。示例：`/etc/profile` |
-
-### 模型配置
-
-| 环境变量 | 描述 |
-|----------|------|
-| `CODEBUDDY_MODEL` | 覆盖默认代理模型。优先级高于 settings 中的 `model` 配置 |
-| `CODEBUDDY_SMALL_FAST_MODEL` | 后台任务使用的小型快速模型（lite variant） |
-| `CODEBUDDY_BIG_SLOW_MODEL` | 复杂推理任务使用的大型模型（reasoning variant） |
-| `CODEBUDDY_CODE_SUBAGENT_MODEL` | 子代理使用的模型，优先级高于 Task 工具的 model 参数 |
-| `MAX_THINKING_TOKENS` | 启用扩展思考并设置思考过程的 token 预算。扩展思考可以提升复杂推理和编码任务的表现，但会影响提示缓存效率。默认禁用 |
-
-### 提示缓存配置
-
-| 环境变量 | 描述 |
-|----------|------|
-| `DISABLE_PROMPT_CACHING` | 设置为 `1` 以禁用所有模型的提示缓存（优先于单个模型设置） ⚠️ *暂未支持* |
-
-### 遥测和报告配置
-
-| 环境变量 | 描述 |
-|----------|------|
-| `CODEBUDDY_CODE_DISABLE_NONESSENTIAL_TRAFFIC` | 等同于同时设置 `DISABLE_AUTOUPDATER`、`DISABLE_ERROR_REPORTING` 和 `DISABLE_TELEMETRY` ⚠️ *暂未支持* |
-| `DISABLE_ERROR_REPORTING` | 设置为 `1` 以禁用错误报告 ⚠️ *暂未支持* |
-| `DISABLE_TELEMETRY` | 设置为 `1` 以禁用遥测（遥测事件不包含用户数据如代码、文件路径或 bash 命令） |
-| `DISABLE_NON_ESSENTIAL_MODEL_CALLS` | 设置为 `1` 以禁用非关键路径的模型调用（如装饰性文本） ⚠️ *暂未支持* |
-| `DISABLE_BUG_COMMAND` | 设置为 `1` 以禁用 `/bug` 命令 ⚠️ *暂未支持* |
-
-### 界面配置
-
-| 环境变量 | 描述 |
-|----------|------|
-| `CODEBUDDY_CODE_HIDE_ACCOUNT_INFO` | 设置为 `1` 以在 CodeBuddy Code 界面中隐藏您的邮箱地址和组织名称。在直播或录屏时很有用 ⚠️ *暂未支持* |
-
-### 文件读取配置
-
-| 环境变量 | 描述 |
-|----------|------|
-| `CODEBUDDY_CODE_FILE_READ_MAX_OUTPUT_TOKENS` | 覆盖文件读取的默认 token 限制（默认：20000）。图片文件不受此限制 |
-
-### 其他环境变量（补充）
-
-| 环境变量 | 描述 |
-|----------|------|
-| `CODEBUDDY_CONFIG_DIR` | 自定义 CodeBuddy Code 存储配置和数据文件的位置。例如：`export CODEBUDDY_CONFIG_DIR="$HOME/.my-codebuddy-config"` |
-| `CODEBUDDY_INTERNET_ENVIROMENT` | `CODEBUDDY_INTERNET_ENVIRONMENT` 的旧拼写（兼容保留） |
-| `CODEBUDDY_CODE_DEBUG_LOGS_DIR` | 调试日志目录（覆盖默认目录） |
-| `CODEBUDDY_SANDBOX_IMAGE` | 容器沙箱镜像（默认：`node:20-alpine`） |
-| `SERVER__HOST` | `--serve` 模式监听地址（默认：`127.0.0.1`） |
-| `SERVER__PORT` | `--serve` 模式监听端口 |
-
-### 使用示例
-
-#### 基础认证配置
+**基础认证配置**：
 
 ```bash
-# 设置认证令牌
-export CODEBUDDY_AUTH_TOKEN="your-auth-token"
-
-# 设置 API 密钥
+# 使用 API 密钥
 export CODEBUDDY_API_KEY="your-api-key"
+codebuddy
 
-# 设置代理服务器（支持大小写格式）
-export HTTP_PROXY="http://proxy.example.com:8080"
+# 或使用授权令牌
+export CODEBUDDY_AUTH_TOKEN="your-token"
+codebuddy
+```
+
+**设置代理**：
+
+```bash
 export HTTPS_PROXY="https://proxy.example.com:8080"
-
-# 设置代理绕过列表（可选）
-export NO_PROXY="localhost,127.0.0.1,.internal.example.com"
-
-# 设置自定义请求头（多个 header 使用 \n 分隔）
-export CODEBUDDY_CUSTOM_HEADERS="X-Custom-Header: value1\nX-Another-Header: value2"
-
-# 启动 CodeBuddy
+export NO_PROXY="localhost,127.0.0.1"
 codebuddy
 ```
 
-#### 海外版使用 API KEY
-
-海外版用户可以直接使用 API KEY 方式使用 CodeBuddy Code,无需设置 `CODEBUDDY_INTERNET_ENVIRONMENT` 变量：
+**启用高级功能**：
 
 ```bash
-# 设置 API KEY （推荐方式，大部分情况下配置此项即可）
-export CODEBUDDY_API_KEY="your-api-key"
+# 扩展思考
+export MAX_THINKING_TOKENS="10000"
 
-# 启动 CodeBuddy
-codebuddy
+# 自动内存
+export CODEBUDDY_DISABLE_AUTO_MEMORY="0"
+
+codebuddy -p "你的查询"
 ```
 
-> **获取 API KEY**: 海外版用户可以访问 <https://www.codebuddy.ai/profile/keys> 获取 API KEY。
+### 在 settings.json 中配置
 
-#### 中国版使用 API KEY
+环境变量也可以在 `settings.json` 的 `env` 字段中设置：
 
-中国版用户需要配置 `CODEBUDDY_INTERNET_ENVIRONMENT=internal` 环境变量：
-
-```bash
-# 设置中国版环境标识
-export CODEBUDDY_INTERNET_ENVIRONMENT=internal
-
-# 设置 API KEY （推荐方式，大部分情况下配置此项即可）
-export CODEBUDDY_API_KEY="your-api-key"
-
-# 启动 CodeBuddy
-codebuddy
+```json
+{
+  "env": {
+    "CODEBUDDY_API_KEY": "your-api-key",
+    "HTTPS_PROXY": "https://proxy.example.com:8080",
+    "MAX_THINKING_TOKENS": "10000"
+  }
+}
 ```
 
-也可以在一行命令中完成配置：
-
-```bash
-CODEBUDDY_INTERNET_ENVIRONMENT=internal \
-CODEBUDDY_API_KEY="your-api-key" \
-codebuddy
-```
-
-> **获取 API KEY**: 中国版用户可以访问 https://copilot.tencent.com/profile/ 获取 API KEY。
-
-#### iOA 账号使用 API KEY
-
-iOA 账号用户可以通过 API KEY 方式使用 CodeBuddy Code,需要配置以下环境变量：
-
-```bash
-# 设置 iOA 环境标识
-export CODEBUDDY_INTERNET_ENVIRONMENT=iOA
-
-# 设置 API KEY
-export CODEBUDDY_API_KEY="your-api-key"
-
-# 启动 CodeBuddy
-codebuddy
-```
-
-也可以在一行命令中完成配置：
-
-```bash
-CODEBUDDY_INTERNET_ENVIRONMENT=iOA \
-CODEBUDDY_API_KEY="your-api-key" \
-codebuddy
-```
-
-> **获取 API KEY**: iOA 账号用户可以访问 <https://tencent.sso.copilot.tencent.com/profile/keys> 获取 API KEY。
-> 
-> **注意**：请妥善保管您的 API KEY,不要在代码仓库或公开场所泄露。
-
-#### 使用 OpenRouter 自定义模型
-
-```bash
-# 使用 OpenRouter 服务，一行命令启动自定义模型
-CODEBUDDY_API_KEY=sk-or-v1-your-openrouter-api-key \
-CODEBUDDY_BASE_URL=https://openrouter.ai/api/v1 \
-codebuddy --model openai/gpt-5-codex
-
-# 或者先设置环境变量
-export CODEBUDDY_API_KEY="sk-or-v1-your-openrouter-api-key"
-export CODEBUDDY_BASE_URL="https://openrouter.ai/api/v1"
-codebuddy --model openai/gpt-5-codex
-```
-
-> **说明**：当配置 `CODEBUDDY_API_KEY` 后：
-> - 仅会用于模型接口调用
-> - 不再调用 Token 刷新接口、计费接口等其他服务接口
-> - 可以配置 CodeBuddy 平台的 API Key,也可以配合 `CODEBUDDY_BASE_URL` 使用第三方模型服务
-> - `CODEBUDDY_BASE_URL` 配置的模型服务需兼容 OpenAI 接口协议
-
-#### 使用 DeepSeek 模型
-
-```bash
-# 使用 DeepSeek Chat 模型（标准对话模型）
-CODEBUDDY_API_KEY=sk-your-deepseek-api-key \
-CODEBUDDY_BASE_URL=https://api.deepseek.com/v1 \
-CODEBUDDY_CODE_MAX_OUTPUT_TOKENS=8000 \
-codebuddy --model deepseek-chat
-
-# 使用 DeepSeek Reasoner 模型（推理模型，支持更长输出）
-CODEBUDDY_API_KEY=sk-your-deepseek-api-key \
-CODEBUDDY_BASE_URL=https://api.deepseek.com/v1 \
-CODEBUDDY_CODE_MAX_OUTPUT_TOKENS=64000 \
-codebuddy --model deepseek-reasoner
-```
-
-> **说明**：
-> - `CODEBUDDY_CODE_MAX_OUTPUT_TOKENS` 用于设置最大输出 token 数，不同模型支持的最大值不同
-> - DeepSeek Chat 建议设置为 8000
-> - DeepSeek Reasoner 作为推理模型，支持更长输出，可设置为 64000
+更多配置示例和高级用法，请参见 [**环境变量参考**](./env-vars.md) 和 [**使用示例**](./env-vars.md#使用示例)。
 
 ## 状态行配置
 

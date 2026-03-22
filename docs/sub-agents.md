@@ -506,10 +506,25 @@ CodeBuddy Code 根据上下文智能地选择子代理。使您的 `description`
 
 **技术细节：**
 
-* 代理记录存储在您的项目目录中
+* 子代理的对话历史和工具结果存储在父 session 的 `subagents/` 子目录中
 * 在恢复期间禁用记录以避免重复消息
 * 同步代理和[后台代理](#后台代理）都可以被恢复
 * `resume` 参数接受来自之前执行的代理 ID
+
+**运行时数据存储目录：**
+
+```
+~/.codebuddy/projects/{projectDir}/
+  └── {parentSessionId}/
+      ├── tool-results/                          ← 主 session 的工具输出文件
+      └── subagents/                             ← 子代理数据
+          ├── agent-{agentId}.jsonl              ← 子代理对话历史
+          └── agent-{agentId}/
+              └── tool-results/                  ← 子代理的工具输出文件
+                  └── {callId}.txt
+```
+
+> **说明**：当工具输出过大时，完整输出会保存到 `tool-results/` 目录中的文件，模型收到的是截断内容和文件路径指针，可以按需读取完整内容。详见[环境变量参考](env-vars.md#工具输出外部化机制)。
 
 **程序化用法：**
 
