@@ -84,6 +84,37 @@ JetBrains 终端对 ESC 键处理不同，改用 `Ctrl+ESC` 或 `Shift+ESC`。
 /status             # 查看当前模型
 ```
 
+### --serve 模式网络访问问题
+
+#### 局域网 IP 访问报 `ERR_EMPTY_RESPONSE`
+
+**症状**：使用 `codebuddy --serve` 启动后，通过局域网 IP（如 `http://10.31.110.26:52477`）访问时，浏览器报 `ERR_EMPTY_RESPONSE`（未发送任何数据）。
+
+**原因**：HTTP 服务默认监听 `127.0.0.1`（本地回环地址），只接受本机连接。使用局域网 IP 访问时，请求到达了机器但被服务拒绝。
+
+**解决方案**：启动时添加 `--host 0.0.0.0` 参数，使服务监听所有网络接口：
+
+```bash
+codebuddy --serve --host 0.0.0.0 --port 8080
+```
+
+> 非回环地址启动时会自动启用密码认证，密码在控制台输出中可见。
+
+#### 确认服务监听状态
+
+可以通过以下命令检查服务是否正确监听：
+
+```bash
+# macOS / Linux
+lsof -i :PORT_NUMBER
+
+# 或
+netstat -an | grep PORT_NUMBER
+```
+
+- 若显示 `127.0.0.1:PORT` — 只接受本机连接
+- 若显示 `0.0.0.0:PORT` 或 `*:PORT` — 接受所有网络连接
+
 ---
 
 ## 更新
