@@ -754,6 +754,32 @@
   * 沙箱安全配置
 * 另见
 
+### [环境变量参考](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/env-vars.md)
+
+* 认证相关
+* API 端点和代理
+* 模型配置
+* Bash 工具配置
+* 工具输出外部化
+* 工具和功能开关
+* 上下文和内存
+* MCP (Model Context Protocol)
+* 性能和输出
+* 文件系统和配置
+* Shell 配置
+* UI 和交互
+* 安全和认证
+* 遥测和报告
+* 任务和后台工作
+* Agent 执行控制
+* Gateway 和远程访问
+* 企业微信集成
+* 调试和诊断
+* 其他
+* 使用示例
+* 在 settings.json 中配置
+* 工具输出外部化机制
+
 ### [模型配置](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/models.md)
 
 * 概述
@@ -1013,12 +1039,12 @@
 
 ## 文档统计
 
-* **总计文档页面**: 45
+* **总计文档页面**: 46
 * **文档分类**: 5 个主要类别
   * 快速开始 (6 个页面)
   * 构建与扩展 (16 个页面)
   * SDK (9 个页面)
-  * 配置 (9 个页面)
+  * 配置 (10 个页面)
   * 参考 (5 个页面)
 
 ---

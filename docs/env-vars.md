@@ -137,6 +137,13 @@ CodeBuddy Code 支持通过环境变量来控制其行为。这些变量可以�
 |---------|------|
 | `CODEBUDDY_DISABLE_BACKGROUND_TASKS` | 设置为 `1` 禁用所有后台任务功能 |
 
+## Agent 执行控制
+
+| 环境变量 | 说明 |
+|---------|------|
+| `CODEBUDDY_CODE_MAX_TURNS` | 主 Agent 的最大执行轮次。优先级：CLI `--max-turns` > 此环境变量 > 默认值 (500) |
+| `CODEBUDDY_CODE_SUBAGENT_MAX_TURNS` | 子 Agent 的最大执行轮次。优先级：CLI `--max-turns` > 此环境变量 > 模型动态传入的 `max_turns` > 默认值 (500) |
+
 ## Gateway 和远程访问
 
 | 环境变量 | 说明 |
