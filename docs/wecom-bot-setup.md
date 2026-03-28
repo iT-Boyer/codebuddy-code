@@ -2,24 +2,6 @@
 
 通过 `/remote-control` 命令，您可以将 CodeBuddy Code 快速接入企业微信智能机器人，实现远程消息驱动。采用 **WebSocket 长连接** 主动连接方式，无需公网 IP，配置最为简洁。
 
-> 如需通过企业微信自建应用或微信客服接入，请参阅[企业微信智能机器人接入指南 - Webhook 方式](./wecom-webhook-setup.md)。
-
-## 对比：长连接 vs Gateway 方案
-
-在选择接入方式前，了解两种方案的差异：
-
-| 对比项 | `/remote-control`（长连接） | `/gateway`（Webhook 回调） |
-|-------|------------------------|------------------------|
-| 连接方式 | CLI 主动建立 WebSocket | 企业微信推送 HTTP 回调 |
-| 网络要求 | 无需公网 IP，仅需出站连接 | 企业微信自建应用需要公网固定 IP |
-| 配置复杂度 | 简单（2 个环境变量） | 较复杂（需配置 Webhook + 签名验证） |
-| 启动命令 | `/remote-control` | `/gateway` |
-| 适用场景 | 企业微信 AI Bot 场景 | 企业微信自建应用 / 微信客服场景 |
-| 响应延迟 | WebSocket 实时推送 | HTTP 回调 + 网络延迟 |
-| 消息通道 | 双向实时 | 单向回调 + 主动消息 |
-
----
-
 ## 前置条件
 
 - 已注册企业微信账户
@@ -333,6 +315,5 @@ alias cbc-wecom='codebuddy -c "/remote-control"'
 ## 相关文档
 
 - [Remote Control（远程控制）](./remote-control.md) - 了解 Remote Control 的完整功能和其他客户端
-- [企业微信智能机器人接入指南 - Webhook 方式](./wecom-webhook-setup.md) - 通过 Webhook 回调接入（自建应用 / 微信客服）
 - [斜杠命令](./slash-commands.md) - 掌握所有内置命令
 - [设置配置](./settings.md) - 了解 CodeBuddy 配置选项
