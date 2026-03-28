@@ -103,7 +103,7 @@ fakechat 是官方支持的演示 channel，在 localhost 上运行一个聊天 
 codebuddy --channels plugin:fakechat@claude-plugins-official
 ```
 
-打开 [http://localhost:8787](http://localhost:8787) 即可开始聊天。
+打开 `http://localhost:8787` 即可开始聊天。
 
 ## 快速开始
 
