@@ -307,10 +307,18 @@
 
 ### [HTTP API](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/http-api.md)
 
-* 启动 HTTP 服务
-* API 基础信息
-* API 端点列表
-  * 1. Agent 接口
+* 快速开始（启动服务、Swagger UI 文档地址）
+* API 分层（公开 REST API、ACP 协议、内部 RPC）
+* 认证
+* 响应格式
+* 端点概览
+  * 系统（health、info）
+  * 认证（auth/status、auth/login）
+  * Runs（Agent 执行）
+  * Webhooks（第三方平台接入）
+  * 会话、PTY、实例、Channels、工作区、文件、任务模板
+* 使用示例
+* 错误码
 
 ### [ACP 协议集成](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/acp.md)
 
