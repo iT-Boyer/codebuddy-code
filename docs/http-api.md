@@ -5,7 +5,7 @@
 CodeBuddy Code 提供两套公开接口，面向开发者构建 Agent 应用：
 
 - **REST API** (`/api/v1/*`) — 无状态 HTTP 请求/响应，适合 Webhook 接入、管理操作、简单查询
-- **ACP** (`/acp`) — 有状态流式协议（JSON-RPC over SSE），适合构建完整 Agent 客户端应用
+- **ACP** (`/api/v1/acp`) — 有状态流式协议（JSON-RPC over SSE），适合构建完整 Agent 客户端应用
 
 ## 快速开始
 
@@ -36,7 +36,7 @@ curl http://127.0.0.1:8080/api/v1/health
 | 层级 | 路由前缀 | 兼容性承诺 | 说明 |
 |------|---------|-----------|------|
 | **公开 REST API** | `/api/v1/*` | 语义化版本，不做破坏性变更 | 本文档覆盖的内容 |
-| **公开 ACP 协议** | `/acp` | 遵循 ACP 规范 | 完整对话能力，参见 [ACP 文档](https://agentclientprotocol.com) |
+| **公开 ACP 协议** | `/api/v1/acp` | 遵循 ACP 规范 | 完整对话能力，参见 [ACP 文档](https://agentclientprotocol.com) |
 | **内部 RPC** | `/internal/*` | 不保证兼容性 | CLI 内部使用，不对外开放 |
 
 ## 认证
@@ -160,6 +160,15 @@ curl http://host:port/api/v1/sessions?password=YOUR_PASSWORD
 |------|------|------|
 | GET | `/api/v1/files?path=...` | 本地图片文件服务 |
 | GET | `/api/v1/files/suggest?query=...` | 文件路径补全 |
+
+### ACP（Agent Client Protocol）
+
+| 方法 | 端点 | 说明 |
+|------|------|------|
+| POST | `/api/v1/acp/connect` | 建立 ACP 连接，返回 connectionId 和 sessionToken |
+| GET | `/api/v1/acp` | SSE 通知订阅（需要 acp-connection-id Header） |
+| POST | `/api/v1/acp` | 发送 JSON-RPC 请求（newSession、prompt、cancelRun 等） |
+| DELETE | `/api/v1/acp` | 断开连接 |
 
 ### 任务模板
 
