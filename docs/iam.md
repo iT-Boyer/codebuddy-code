@@ -236,7 +236,7 @@ export CODEBUDDY_AUTH_TOKEN="eyJhbGciOiJSUzI1NiIs..."
 vault read -field=api_key secret/codebuddy/api-key
 ```
 
-详细的认证配置请参考[设置文档 - 环境变量](settings.md#环境变量）。
+详细的认证配置请参考[设置文档 - 环境变量](settings.md#环境变量)。
 
 ## 访问控制和权限
 
@@ -268,7 +268,7 @@ CodeBuddy Code 使用分层权限系统来平衡功能和安全性：
 
 #### 权限模式
 
-CodeBuddy Code 支持几种权限模式，可以在[设置文件](settings.md#配置文件）中设置为 `defaultMode`:
+CodeBuddy Code 支持几种权限模式，可以在[设置文件](settings.md#配置文件)中设置为 `defaultMode`:
 
 | 模式 | 描述 |
 |:----|:-----|
@@ -287,7 +287,7 @@ CodeBuddy Code 支持几种权限模式，可以在[设置文件](settings.md#�
 
 * **启动时**：使用 `--add-dir <path>` CLI 参数
 * **会话期间**：使用 `/add-dir` 斜杠命令
-* **持久配置**：添加到[设置文件](settings.md#配置文件）的 `additionalDirectories`
+* **持久配置**：添加到[设置文件](settings.md#配置文件)的 `additionalDirectories`
 
 附加目录中的文件遵循与原始工作目录相同的权限规则 - 它们可以无提示读取，文件编辑权限遵循当前权限模式。
 

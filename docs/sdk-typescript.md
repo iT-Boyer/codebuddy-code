@@ -37,7 +37,7 @@ pnpm add @tencent-ai/agent-sdk
 
 ### 认证配置
 
-SDK 支持使用已有登录凭据、API Key 或 OAuth Client Credentials 认证，详见 [SDK 概览 - 认证配置](sdk.md#认证配置）。
+SDK 支持使用已有登录凭据、API Key 或 OAuth Client Credentials 认证，详见 [SDK 概览 - 认证配置](sdk.md#认证配置)。
 
 ## Functions
 

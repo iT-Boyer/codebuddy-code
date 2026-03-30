@@ -38,7 +38,7 @@ CodeBuddy Code 只拥有您授予它的权限。您有责任在批准之前审�
 * **权限系统**：敏感操作需要明确批准
 * **上下文感知分析**：通过分析完整请求检测潜在有害指令
 * **输入清理**：通过处理用户输入防止命令注入
-* **命令阻止列表**：默认阻止从网络获取任意内容的风险命令，如 `curl` 和 `wget`。当明确允许时，请注意[权限模式限制](iam.md#工具特定的权限规则）
+* **命令阻止列表**：默认阻止从网络获取任意内容的风险命令，如 `curl` 和 `wget`。当明确允许时，请注意[权限模式限制](iam.md#工具特定的权限规则)
 
 ### 隐私保护
 
@@ -58,7 +58,7 @@ CodeBuddy Code 只拥有您授予它的权限。您有责任在批准之前审�
 * **命令注入检测**：可疑的 bash 命令即使之前已加入白名单也需要手动批准
 * **失败关闭匹配**：不匹配的命令默认需要手动批准
 * **自然语言描述**：复杂的 bash 命令包含解释以便用户理解
-* **安全凭据存储**: API 密钥和令牌经过加密。参见[凭据管理](iam.md#凭据管理）
+* **安全凭据存储**: API 密钥和令牌经过加密。参见[凭据管理](iam.md#凭据管理)
 
 <Warning>
   **Windows WebDAV 安全风险**: 在 Windows 上运行 CodeBuddy Code 时,我们建议不要启用 WebDAV 或允许 CodeBuddy Code 访问可能包含 WebDAV 子目录的路径,如 `\\*`。[WebDAV 已被 Microsoft 弃用](https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features#:~:text=The%20Webclient%20\(WebDAV\)%20service%20is%20deprecated)由于安全风险。启用 WebDAV 可能允许 CodeBuddy Code 触发对远程主机的网络请求,绕过权限系统。

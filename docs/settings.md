@@ -85,8 +85,8 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 | `allow` | [权限规则](iam.md#配置权限)数组,允许工具使用。**注意:** Bash 规则使用前缀匹配,不是正则表达式 | `[ "Bash(git diff:*)" ]` |
 | `ask` | [权限规则](iam.md#配置权限)数组,在工具使用时询问确认 | `[ "Bash(git push:*)" ]` |
 | `deny` | [权限规则](iam.md#配置权限)数组,拒绝工具使用。用于排除 CodeBuddy Code 访问敏感文件。**注意:** Bash 模式是前缀匹配,可以被绕过(参见 [Bash 权限限制](iam.md#工具特定的权限规则)) | `[ "WebFetch", "Bash(curl:*)", "Read(./.env)", "Read(./secrets/**)" ]` |
-| `additionalDirectories` | CodeBuddy 可以访问的额外[工作目录](iam.md#工作目录） | `[ "../docs/" ]` |
-| `defaultMode` | 打开 CodeBuddy Code 时的默认[权限模式](iam.md#权限模式） | `"acceptEdits"` |
+| `additionalDirectories` | CodeBuddy 可以访问的额外[工作目录](iam.md#工作目录) | `[ "../docs/" ]` |
+| `defaultMode` | 打开 CodeBuddy Code 时的默认[权限模式](iam.md#权限模式) | `"acceptEdits"` |
 | `disableBypassPermissionsMode` | 设置为 `"disable"` 以防止激活 `bypassPermissions` 模式。这会禁用 `-y` 和 `--dangerously-skip-permissions` 命令行标志 | `"disable"` |
 
 ### 记忆功能配置（Experimental）
@@ -492,7 +492,7 @@ CodeBuddy Code 可以访问一组强大的工具，帮助它理解和修改您�
 | **NotebookEdit** | 修改 Jupyter notebook 单元格 | 是 |
 | **Read** | 读取文件内容 | 否 |
 | **Skill** | 在主对话中执行技能 | 是 |
-| **SlashCommand** | 运行[自定义斜杠命令](slash-commands.md#slashcommand-工具） | 是 |
+| **SlashCommand** | 运行[自定义斜杠命令](slash-commands.md#slashcommand-工具) | 是 |
 | **Task** | 运行子代理以处理复杂的多步骤任务 | 否 |
 | **TaskOutput** | 从正在运行或已完成的后台任务检索输出 | 否 |
 | **TaskCreate** | 创建任务以跟踪工作进度 | 否 |
@@ -503,7 +503,7 @@ CodeBuddy Code 可以访问一组强大的工具，帮助它理解和修改您�
 | **WebSearch** | 执行带域过滤的网络搜索 | 是 |
 | **Write** | 创建或覆盖文件 | 是 |
 
-权限规则可以使用 `/permissions` 或在[权限设置](#权限设置）中配置。另见[工具特定的权限规则](iam.md#工具特定的权限规则）。
+权限规则可以使用 `/permissions` 或在[权限设置](#权限设置)中配置。另见[工具特定的权限规则](iam.md#工具特定的权限规则)。
 
 ### 使用 hooks 扩展工具
 
@@ -593,7 +593,7 @@ CodeBuddy Code 可以访问一组强大的工具，帮助它理解和修改您�
 
 ## 另见
 
-* [身份和访问管理](iam.md#配置权限） - 了解 CodeBuddy Code 的权限系统
+* [身份和访问管理](iam.md#配置权限) - 了解 CodeBuddy Code 的权限系统
 * [Bash 沙箱](bash-sandboxing.md) - 了解沙箱隔离功能
 * [故障排除](troubleshooting.md) - 常见配置问题的解决方案
 

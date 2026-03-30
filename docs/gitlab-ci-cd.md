@@ -262,7 +262,7 @@ CodeBuddy 定位 Bug,实现修复，并更新分支或创建新的 MR。
 - 验证 API 密钥是否有效且未过期
 - 确认复制 API 密钥时没有包含额外的空格或换行符
 - 检查 API 密钥的权限范围是否足够
-- 查看 [设置配置文档](settings.md#认证配置） 了解详细配置方法
+- 查看 [设置配置文档](settings.md#认证配置) 了解详细配置方法
 
 **API 连接失败：**
 - 检查 `CODEBUDDY_BASE_URL` 是否配置正确（如使用自定义端点）
@@ -308,7 +308,7 @@ CodeBuddy Code 在 CI/CD 环境中使用以下环境变量：
 - `AI_FLOW_CONTEXT`：上下文信息（如 Issue ID、MR ID 等）
 - `AI_FLOW_EVENT`：触发事件类型（如 note、issue、merge_request）
 
-> 📖 关于各环境变量的详细说明和配置示例，请参考 [设置配置文档](settings.md#环境变量）
+> 📖 关于各环境变量的详细说明和配置示例，请参考 [设置配置文档](settings.md#环境变量)
 
 **命令行参数：**
 

@@ -70,7 +70,7 @@ CodeBuddy Code 具有原生沙箱功能，为智能体执行提供更安全的�
 
 ### 配置沙箱
 
-通过 `settings.json` 文件自定义沙箱行为。完整的配置参考请参阅[设置](settings.md#bash沙箱设置）。
+通过 `settings.json` 文件自定义沙箱行为。完整的配置参考请参阅[设置](settings.md#bash沙箱设置)。
 
 <Tip>
   并非所有命令都能开箱即用地与沙箱兼容。以下一些注意事项可能帮助你充分利用沙箱：
@@ -83,7 +83,7 @@ CodeBuddy Code 具有原生沙箱功能，为智能体执行提供更安全的�
 <Note>
   CodeBuddy Code 包含一个有意设置的逃生舱机制，允许在必要时在沙箱外运行命令。当命令因沙箱限制（如网络连接问题或不兼容的工具）而失败时，CodeBuddy 会被提示分析失败，并可能使用 `dangerouslyDisableSandbox` 参数重试命令。使用此参数的命令会经过正常的 CodeBuddy Code 权限流程，需要用户权限才能执行。这允许 CodeBuddy Code 处理某些工具或网络操作无法在沙箱约束内运行的边缘情况。
 
-  你可以通过在[沙箱设置](settings.md#bash沙箱设置）中设置 `"allowUnsandboxedCommands": false` 来禁用此逃生舱。禁用后,`dangerouslyDisableSandbox` 参数会被完全忽略,所有命令必须在沙箱中运行或明确列在 `excludedCommands` 中。
+  你可以通过在[沙箱设置](settings.md#bash沙箱设置)中设置 `"allowUnsandboxedCommands": false` 来禁用此逃生舱。禁用后,`dangerouslyDisableSandbox` 参数会被完全忽略,所有命令必须在沙箱中运行或明确列在 `excludedCommands` 中。
 </Note>
 
 ## 沙箱自动批准
@@ -164,7 +164,7 @@ git push
 * 无法修改关键配置文件，如 `~/.bashrc`
 * 无法修改 `/bin/` 中的系统级文件
 * 无法修改 CodeBuddy 配置文件（`settings.json`、`settings.local.json`），防止通过注入 hooks 实现沙箱逃逸
-* 无法读取在 [CodeBuddy 权限设置](iam.md#配置权限）中被拒绝的文件
+* 无法读取在 [CodeBuddy 权限设置](iam.md#配置权限)中被拒绝的文件
 
 **网络保护：**
 
@@ -252,7 +252,7 @@ git push
 
 * **IAM 策略**：与[权限设置](iam.md)结合使用以实现深度防御
 * **开发容器**：与 devcontainers 一起使用以实现额外隔离
-* **企业策略**：通过[管理设置](settings.md#设置优先级）强制执行沙箱配置
+* **企业策略**：通过[管理设置](settings.md#设置优先级)强制执行沙箱配置
 
 ## 最佳实践
 
