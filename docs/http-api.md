@@ -85,6 +85,8 @@ curl http://host:port/api/v1/sessions?password=YOUR_PASSWORD
 |------|------|------|
 | GET | `/api/v1/health` | 健康检查 |
 | GET | `/api/v1/info` | 环境信息（版本、OS、CWD 等） |
+| GET | `/api/v1/metrics` | 系统资源指标（对齐 E2B envd） |
+| GET | `/api/v1/envs` | 环境变量（对齐 E2B envd） |
 
 ### 认证
 
@@ -127,7 +129,10 @@ curl http://host:port/api/v1/sessions?password=YOUR_PASSWORD
 | GET | `/api/v1/pty` | 列出 PTY 会话 |
 | GET | `/api/v1/pty/:id` | 查询 PTY 会话 |
 | DELETE | `/api/v1/pty/:id` | 销毁 PTY 会话 |
-| WebSocket | `/api/v1/pty/:id/ws` | PTY 双向数据传输 |
+| GET | `/api/v1/pty/:id/output` | SSE 流式获取 PTY 输出（替代 WebSocket） |
+| POST | `/api/v1/pty/:id/input/send` | 发送 PTY 输入（对齐 E2B Process.SendInput） |
+| POST | `/api/v1/pty/:id/resize` | 调整 PTY 大小（对齐 E2B Process.Update） |
+| WebSocket | `/api/v1/pty/:id/ws` | PTY 双向数据传输（兼容保留） |
 
 ### 实例
 
@@ -147,19 +152,55 @@ curl http://host:port/api/v1/sessions?password=YOUR_PASSWORD
 | POST | `/api/v1/channels/wechat` | 创建微信实例 |
 | POST | `/api/v1/channels/wecom` | 创建企微实例 |
 
-### 工作区
+### 文件系统（E2B 兼容）
+
+文件内容操作（对齐 E2B envd HTTP 端点）：
 
 | 方法 | 端点 | 说明 |
 |------|------|------|
-| GET | `/api/v1/workspace/browse` | 浏览目录 |
-| POST | `/api/v1/workspace/switch` | 切换工作目录 |
+| GET | `/api/v1/files/download?path=...` | 下载文件（对齐 E2B envd GET /files） |
+| POST | `/api/v1/files/upload?path=...` | 上传文件（对齐 E2B envd POST /files） |
+| POST | `/api/v1/files/compose` | 合并多文件（对齐 E2B envd POST /files/compose） |
 
-### 文件
+文件操作（对齐 E2B filesystem.proto）：
 
 | 方法 | 端点 | 说明 |
 |------|------|------|
-| GET | `/api/v1/files?path=...` | 本地图片文件服务 |
-| GET | `/api/v1/files/suggest?query=...` | 文件路径补全 |
+| POST | `/api/v1/fs/stat` | 获取文件/目录信息（对齐 Filesystem.Stat） |
+| POST | `/api/v1/fs/list` | 列出目录内容（对齐 Filesystem.ListDir） |
+| POST | `/api/v1/fs/mkdir` | 创建目录（对齐 Filesystem.MakeDir） |
+| POST | `/api/v1/fs/remove` | 删除文件/目录（对齐 Filesystem.Remove） |
+| POST | `/api/v1/fs/move` | 移动/重命名（对齐 Filesystem.Move） |
+
+文件监听（对齐 E2B filesystem.proto）：
+
+| 方法 | 端点 | 说明 |
+|------|------|------|
+| POST | `/api/v1/fs/watch` | 流式目录监听 SSE（对齐 Filesystem.WatchDir） |
+| POST | `/api/v1/fs/watcher/create` | 创建监听器（对齐 Filesystem.CreateWatcher） |
+| POST | `/api/v1/fs/watcher/events` | 获取监听事件（对齐 Filesystem.GetWatcherEvents） |
+| POST | `/api/v1/fs/watcher/remove` | 删除监听器（对齐 Filesystem.RemoveWatcher） |
+
+CBC 增强：
+
+| 方法 | 端点 | 说明 |
+|------|------|------|
+| GET | `/api/v1/fs/search?query=...` | 文件模糊搜索（基于 ripgrep，E2B 无对应接口） |
+
+### 进程管理（E2B 兼容）
+
+对齐 E2B process.proto，将 gRPC 方法映射为 REST 端点：
+
+| 方法 | 端点 | 说明 |
+|------|------|------|
+| POST | `/api/v1/process/start` | 启动进程（对齐 Process.Start，支持 SSE/JSON） |
+| GET | `/api/v1/process/list` | 列出运行中进程（对齐 Process.List） |
+| POST | `/api/v1/process/connect` | 连接到进程 SSE 流（对齐 Process.Connect） |
+| POST | `/api/v1/process/input/send` | 发送 stdin（对齐 Process.SendInput） |
+| POST | `/api/v1/process/input/stream` | 流式发送 stdin（对齐 Process.StreamInput） |
+| POST | `/api/v1/process/signal/send` | 发送信号（对齐 Process.SendSignal） |
+| POST | `/api/v1/process/stdin/close` | 关闭 stdin（对齐 Process.CloseStdin） |
+| POST | `/api/v1/process/update` | 更新进程配置如 PTY resize（对齐 Process.Update） |
 
 ### ACP（Agent Client Protocol）
 
@@ -210,8 +251,82 @@ curl -X POST http://127.0.0.1:8080/api/v1/pty \
 # 列出终端
 curl http://127.0.0.1:8080/api/v1/pty
 
+# SSE 流式获取输出（替代 WebSocket）
+curl http://127.0.0.1:8080/api/v1/pty/SESSION_ID/output
+
+# 发送输入
+curl -X POST http://127.0.0.1:8080/api/v1/pty/SESSION_ID/input/send \
+  -H "Content-Type: application/json" \
+  -d '{"data": "ls -la\n"}'
+
+# 调整大小
+curl -X POST http://127.0.0.1:8080/api/v1/pty/SESSION_ID/resize \
+  -H "Content-Type: application/json" \
+  -d '{"cols": 200, "rows": 50}'
+
 # 销毁终端
 curl -X DELETE http://127.0.0.1:8080/api/v1/pty/SESSION_ID
+```
+
+### 文件系统操作（E2B 兼容）
+
+```bash
+# 下载文件
+curl "http://127.0.0.1:8080/api/v1/files/download?path=/tmp/test.txt"
+
+# 上传文件
+curl -X POST "http://127.0.0.1:8080/api/v1/files/upload?path=/tmp/upload.txt" \
+  -H "Content-Type: application/octet-stream" \
+  --data-binary @local-file.txt
+
+# 获取文件信息
+curl -X POST http://127.0.0.1:8080/api/v1/fs/stat \
+  -H "Content-Type: application/json" \
+  -d '{"path": "/tmp"}'
+
+# 列出目录
+curl -X POST http://127.0.0.1:8080/api/v1/fs/list \
+  -H "Content-Type: application/json" \
+  -d '{"path": "/tmp", "depth": 2}'
+
+# 创建目录
+curl -X POST http://127.0.0.1:8080/api/v1/fs/mkdir \
+  -H "Content-Type: application/json" \
+  -d '{"path": "/tmp/new-dir"}'
+
+# 文件模糊搜索（CBC 增强）
+curl "http://127.0.0.1:8080/api/v1/fs/search?query=component&limit=10"
+```
+
+### 进程管理（E2B 兼容）
+
+```bash
+# 启动进程（JSON 模式）
+curl -X POST http://127.0.0.1:8080/api/v1/process/start \
+  -H "Content-Type: application/json" \
+  -d '{"process": {"cmd": "python3", "args": ["script.py"]}, "tag": "my-script"}'
+
+# 启动进程（SSE 流式输出）
+curl -X POST http://127.0.0.1:8080/api/v1/process/start \
+  -H "Content-Type: application/json" \
+  -H "Accept: text/event-stream" \
+  -d '{"process": {"cmd": "python3", "args": ["script.py"]}}'
+
+# 列出运行中进程
+curl http://127.0.0.1:8080/api/v1/process/list
+
+# 发送 stdin
+curl -X POST http://127.0.0.1:8080/api/v1/process/input/send \
+  -H "Content-Type: application/json" \
+  -d '{"process": {"pid": 12345}, "input": {"stdin": "hello\n"}}'
+
+# 发送信号（SIGTERM）
+curl -X POST http://127.0.0.1:8080/api/v1/process/signal/send \
+  -H "Content-Type: application/json" \
+  -d '{"process": {"tag": "my-script"}, "signal": 15}'
+
+# 系统指标
+curl http://127.0.0.1:8080/api/v1/metrics
 ```
 
 ### 会话管理
@@ -240,6 +355,10 @@ curl -X POST http://127.0.0.1:8080/api/v1/sessions/SESSION_ID/rename \
 | `SESSION_NOT_FOUND` | 404 | 会话不存在 |
 | `SESSION_DELETE_CURRENT` | 400 | 不能删除当前会话 |
 | `TERMINAL_NOT_FOUND` | 404 | PTY 不存在 |
+| `PROCESS_NOT_FOUND` | 404 | 进程不存在 |
+| `PATH_REQUIRED` | 400 | 缺少 path 参数 |
+| `PATH_NOT_DIRECTORY` | 400 | 路径不是目录 |
+| `INSUFFICIENT_STORAGE` | 507 | 磁盘空间不足 |
 | `RUN_NOT_FOUND` | 404 | 执行不存在 |
 | `PLATFORM_UNSUPPORTED` | 400 | 不支持的 Webhook 平台 |
 | `SIGNATURE_INVALID` | 403 | 签名验证失败 |
