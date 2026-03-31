@@ -94,7 +94,7 @@ winget install Cloudflare.cloudflared
 当 `cloudflared` 未安装或 Tunnel 启动失败时，Gateway 自动回退到局域网模式。此模式下，仅同一网络中的设备可以访问。
 
 - 默认监听端口：`8321`
-- 监听地址：`0.0.0.0`（所有网络接口）
+- 监听地址：默认 `127.0.0.1`（仅本机），可通过 `--host 0.0.0.0` 监听所有网络接口
 
 ## 安全机制
 
@@ -172,7 +172,7 @@ Web UI 基于 ACP（Agent Client Protocol）与本地 Agent 通信，保证了�
 
 | 环境变量 | 说明 |
 |:---------|:-----|
-| `CODEBUDDY_CORS_ORIGINS` | 额外的 CORS 允许来源（逗号分隔） |
+| `CODEBUDDY_CODE_CORS_ORIGINS` | 额外的 CORS 允许来源（逗号分隔） |
 
 ## 实例管理
 
