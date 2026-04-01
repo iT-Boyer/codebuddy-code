@@ -211,6 +211,39 @@ CBC 增强：
 | POST | `/api/v1/acp` | 发送 JSON-RPC 请求（newSession、prompt、cancelRun 等） |
 | DELETE | `/api/v1/acp` | 断开连接 |
 
+### 文件变更（Checkpoint）
+
+| 方法 | 端点 | 说明 |
+|------|------|------|
+| GET | `/api/v1/file-changes/diff?path=...` | 获取单个文件的 diff 内容 |
+| GET | `/api/v1/file-changes/checkpoints` | 列出可回退的 checkpoint |
+| POST | `/api/v1/file-changes/revert` | 撤回文件变更或回退到 checkpoint |
+
+### 插件管理
+
+| 方法 | 端点 | 说明 |
+|------|------|------|
+| GET | `/api/v1/plugins` | 列出已安装插件 |
+| POST | `/api/v1/plugins` | 安装插件 |
+| POST | `/api/v1/plugins/validate` | 验证插件/市场清单文件 |
+| POST | `/api/v1/plugins/enable` | 启用插件 |
+| POST | `/api/v1/plugins/disable` | 禁用插件 |
+| POST | `/api/v1/plugins/uninstall` | 卸载插件 |
+| GET | `/api/v1/plugins/marketplaces` | 列出已配置的插件市场 |
+| POST | `/api/v1/plugins/marketplaces` | 添加插件市场 |
+| POST | `/api/v1/plugins/marketplaces/browse` | 浏览市场中的可用插件 |
+| DELETE | `/api/v1/plugins/marketplaces/:name` | 删除插件市场 |
+
+### 配置管理
+
+| 方法 | 端点 | 说明 |
+|------|------|------|
+| GET | `/api/v1/settings` | 列出所有配置 |
+| GET | `/api/v1/settings/:key` | 获取单个配置值 |
+| PUT | `/api/v1/settings/:key` | 设置配置值 |
+| POST | `/api/v1/settings/:key/items` | 向数组类配置追加值 |
+| POST | `/api/v1/settings/:key/remove` | 从数组类配置移除值 |
+
 ### 任务模板
 
 | 方法 | 端点 | 说明 |
@@ -339,6 +372,106 @@ curl http://127.0.0.1:8080/api/v1/sessions
 curl -X POST http://127.0.0.1:8080/api/v1/sessions/SESSION_ID/rename \
   -H "Content-Type: application/json" \
   -d '{"name": "性能优化讨论"}'
+```
+
+### 文件变更管理
+
+```bash
+# 获取文件 diff（需要文件在 checkpoint 中被跟踪）
+curl "http://127.0.0.1:8080/api/v1/file-changes/diff?path=/path/to/file.ts"
+# 响应: {"path": "/path/to/file.ts", "oldText": "...", "newText": "..."}
+
+# 列出可回退的 checkpoint
+curl http://127.0.0.1:8080/api/v1/file-changes/checkpoints
+# 响应: {"checkpoints": [{"id": "xxx", "label": "...", "createdAt": 1234567890, "files": [...], "additions": 5, "deletions": 2}]}
+
+# 按文件撤回变更
+curl -X POST http://127.0.0.1:8080/api/v1/file-changes/revert \
+  -H "Content-Type: application/json" \
+  -d '{"paths": ["/path/to/file.ts"]}'
+# 响应: {"success": true, "revertedFiles": ["/path/to/file.ts"]}
+
+# 回退到指定 checkpoint
+curl -X POST http://127.0.0.1:8080/api/v1/file-changes/revert \
+  -H "Content-Type: application/json" \
+  -d '{"checkpointId": "checkpoint-uuid", "scope": "CodeAndConversation"}'
+# scope 可选值: "Code"（仅回退文件）, "Conversation"（仅回退对话）, "CodeAndConversation"（全部回退）
+
+# 撤回全部变更（回退到最早的 checkpoint）
+curl -X POST http://127.0.0.1:8080/api/v1/file-changes/revert \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+### 插件管理
+
+```bash
+# 列出已安装插件
+curl http://127.0.0.1:8080/api/v1/plugins
+
+# 安装插件（"name@marketplace" 格式）
+curl -X POST http://127.0.0.1:8080/api/v1/plugins \
+  -H "Content-Type: application/json" \
+  -d '{"plugin": "my-plugin@my-marketplace"}'
+
+# 启用插件
+curl -X POST http://127.0.0.1:8080/api/v1/plugins/enable \
+  -H "Content-Type: application/json" \
+  -d '{"plugin": "my-plugin@my-marketplace"}'
+
+# 禁用插件
+curl -X POST http://127.0.0.1:8080/api/v1/plugins/disable \
+  -H "Content-Type: application/json" \
+  -d '{"plugin": "my-plugin@my-marketplace"}'
+
+# 卸载插件
+curl -X POST http://127.0.0.1:8080/api/v1/plugins/uninstall \
+  -H "Content-Type: application/json" \
+  -d '{"plugin": "my-plugin@my-marketplace"}'
+
+# 列出插件市场
+curl http://127.0.0.1:8080/api/v1/plugins/marketplaces
+
+# 添加插件市场
+curl -X POST http://127.0.0.1:8080/api/v1/plugins/marketplaces \
+  -H "Content-Type: application/json" \
+  -d '{"source": "https://example.com/marketplace", "name": "my-marketplace"}'
+
+# 浏览市场中的插件
+curl -X POST http://127.0.0.1:8080/api/v1/plugins/marketplaces/browse \
+  -H "Content-Type: application/json" \
+  -d '{"marketplace": "my-marketplace"}'
+
+# 删除插件市场
+curl -X DELETE http://127.0.0.1:8080/api/v1/plugins/marketplaces/my-marketplace
+```
+
+### 配置管理
+
+```bash
+# 列出所有配置
+curl http://127.0.0.1:8080/api/v1/settings
+
+# 按作用域列出配置
+curl "http://127.0.0.1:8080/api/v1/settings?scope=user"
+
+# 获取单个配置
+curl http://127.0.0.1:8080/api/v1/settings/model
+
+# 设置配置值
+curl -X PUT http://127.0.0.1:8080/api/v1/settings/theme \
+  -H "Content-Type: application/json" \
+  -d '{"value": "dark"}'
+
+# 向数组类配置追加值
+curl -X POST http://127.0.0.1:8080/api/v1/settings/permissions/items \
+  -H "Content-Type: application/json" \
+  -d '{"values": ["Allow: Read(**)"]}'
+
+# 从数组类配置移除值
+curl -X POST http://127.0.0.1:8080/api/v1/settings/permissions/remove \
+  -H "Content-Type: application/json" \
+  -d '{"values": ["Allow: Read(**)"]}'
 ```
 
 ## 错误码
