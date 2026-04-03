@@ -117,9 +117,11 @@ curl http://host:port/api/v1/sessions?password=YOUR_PASSWORD
 
 | 方法 | 端点 | 说明 |
 |------|------|------|
-| GET | `/api/v1/sessions` | 获取会话列表 |
+| GET | `/api/v1/sessions` | 获取会话列表（支持 cwd 查询参数） |
 | DELETE | `/api/v1/sessions/:id` | 删除会话 |
 | POST | `/api/v1/sessions/:id/rename` | 重命名会话 |
+| GET | `/api/v1/sessions/across-projects` | ⚠️ 已废弃，使用 `GET /api/v1/sessions?cwd=*` 代替 |
+| GET | `/api/v1/sessions/workspaces` | ⚠️ 已废弃 |
 
 ### PTY（终端）
 
@@ -365,14 +367,31 @@ curl http://127.0.0.1:8080/api/v1/metrics
 ### 会话管理
 
 ```bash
-# 获取会话列表
+# 获取当前工作空间的会话列表
 curl http://127.0.0.1:8080/api/v1/sessions
+
+# 获取所有工作空间的会话列表
+curl http://127.0.0.1:8080/api/v1/sessions?cwd=*
+
+# 获取指定工作目录的会话列表
+curl http://127.0.0.1:8080/api/v1/sessions?cwd=/path/to/workspace
+
+# 获取指定项目的会话列表（按压缩工作目录名过滤）
+curl http://127.0.0.1:8080/api/v1/sessions?cwd=*&projectId=workspace-hash
 
 # 重命名会话
 curl -X POST http://127.0.0.1:8080/api/v1/sessions/SESSION_ID/rename \
   -H "Content-Type: application/json" \
   -d '{"name": "性能优化讨论"}'
 ```
+
+**cwd 查询参数说明**:
+
+| cwd 值 | 说明 |
+|--------|------|
+| 不传 | 返回当前工作空间的会话 |
+| `*` | 返回所有工作空间的会话 |
+| `/path/to/workspace` | 返回指定工作目录的会话 |
 
 ### 文件变更管理
 
