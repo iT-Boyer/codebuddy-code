@@ -94,7 +94,7 @@
 
 ### 选择安装作用域
 
-使用交互式界面选择[安装作用域](/docs/settings.md#配置作用域)：
+使用交互式界面选择[安装作用域](./settings.md#配置作用域)：
 
 1. 运行 `/plugin` 打开插件管理器
 2. 进入**发现**标签页
@@ -102,7 +102,7 @@
    - **用户作用域**（默认）：为你自己在所有项目中安装
    - **项目作用域**：为所有协作者在此仓库中安装（添加到 `.codebuddy/settings.json`）
    - **本地作用域**：仅为你自己在此仓库中安装（不与协作者共享）
-   - **托管作用域**：由管理员通过[托管设置](/docs/settings.md#托管设置)安装（不可修改）
+   - **托管作用域**：由管理员通过[托管设置](./settings.md#托管设置)安装（不可修改）
 
 > 📌 **提示**：运行 `/plugin` 进入**已安装**标签页，查看按作用域分组的插件
 
@@ -190,7 +190,7 @@ CodeBuddy Code 可以在启动时自动更新市场及其已安装的插件。�
 
 **禁用所有自动更新**：
 
-设置 `DISABLE_AUTOUPDATER` 环境变量可以禁用 CodeBuddy Code 和所有插件的自动更新。参见[自动更新](/docs/env-vars.md#自动更新)。
+设置 `DISABLE_AUTOUPDATER` 环境变量可以禁用 CodeBuddy Code 和所有插件的自动更新。参见[自动更新](./env-vars.md#自动更新)。
 
 **保持插件自动更新，禁用 CodeBuddy 自动更新**：
 
@@ -227,7 +227,7 @@ export FORCE_AUTOUPDATE_PLUGINS=1
 | Swift | `swift-lsp` | `sourcekit-lsp` |
 | TypeScript | `typescript-lsp` | `typescript-language-server` |
 
-你也可以为其他语言[创建自己的 LSP 插件](/docs/plugins-reference.md#lsp-servers)
+你也可以为其他语言[创建自己的 LSP 插件](./plugins-reference.md#lsp-servers)
 
 > ⚠️ **注意**：如果在 `/plugin` 错误标签页中看到 `Executable not found in $PATH`，请从上表中安装所需的二进制文件。
 
@@ -242,7 +242,7 @@ export FORCE_AUTOUPDATE_PLUGINS=1
 
 ### 外部集成
 
-这些插件捆绑了预配置的 [MCP 服务器](/docs/mcp.md)，让你无需手动设置即可连接 CodeBuddy Code 到外部服务：
+这些插件捆绑了预配置的 [MCP 服务器](./mcp.md)，让你无需手动设置即可连接 CodeBuddy Code 到外部服务：
 
 * **源代码管理**：`github`、`gitlab`
 * **项目管理**：`atlassian`（Jira/Confluence）、`asana`、`linear`、`notion`
@@ -307,7 +307,7 @@ export FORCE_AUTOUPDATE_PLUGINS=1
 /plugin install commit-commands@your-org-codebuddy-plugins
 ```
 
-参见[配置作用域](/docs/settings.md#配置作用域)了解更多关于作用域的信息。
+参见[配置作用域](./settings.md#配置作用域)了解更多关于作用域的信息。
 
 ### 4. 使用新插件
 
@@ -342,11 +342,11 @@ export FORCE_AUTOUPDATE_PLUGINS=1
 }
 ```
 
-完整配置选项（包括 `extraKnownMarketplaces` 和 `enabledPlugins`），参见[插件设置](/docs/settings.md#插件设置)
+完整配置选项（包括 `extraKnownMarketplaces` 和 `enabledPlugins`），参见[插件设置](./settings.md#插件设置)
 
 ## 安全性
 
-插件和市场是高度受信任的组件，可以以你的用户权限在你的计算机上执行任意代码。仅从你信任的来源安装插件和添加市场。组织可以使用[托管市场限制](/docs/settings.md#托管市场限制)限制用户允许添加的市场。
+插件和市场是高度受信任的组件，可以以你的用户权限在你的计算机上执行任意代码。仅从你信任的来源安装插件和添加市场。组织可以使用[托管市场限制](./settings.md#托管市场限制)限制用户允许添加的市场。
 
 ## 故障排除
 
@@ -357,7 +357,7 @@ export FORCE_AUTOUPDATE_PLUGINS=1
 1. **检查版本**：运行 `codebuddy --version` 查看已安装的版本
 2. **更新 CodeBuddy Code**：
    * **npm**：`npm update -g @tencent-ai/codebuddy-code`
-   * **本地安装器**：重新运行[安装](/docs/installation.md)中的安装命令
+   * **本地安装器**：重新运行[安装](./installation.md)中的安装命令
 3. **重启 CodeBuddy Code**：更新后，重启终端并再次运行 `codebuddy`
 
 ### 常见问题
@@ -367,7 +367,7 @@ export FORCE_AUTOUPDATE_PLUGINS=1
 * **安装后文件未找到**：插件被复制到缓存，所以引用插件目录外的文件路径无法工作
 * **插件技能不显示**：清除缓存 `rm -rf ~/.codebuddy/plugins/cache`，重启 CodeBuddy Code 并重新安装插件
 
-更多故障排除方案参见[完整故障排除指南](/docs/troubleshooting.md)。调试工具参见[调试和开发工具](/docs/plugins-reference.md#调试和开发工具)
+更多故障排除方案参见[完整故障排除指南](./troubleshooting.md)。调试工具参见[调试和开发工具](./plugins-reference.md#调试和开发工具)
 
 ### 代码智能问题
 
@@ -409,7 +409,7 @@ export FORCE_AUTOUPDATE_PLUGINS=1
 }
 ```
 
-参见[插件引用](/docs/plugins-reference.md)了解完整的市场和插件配置选项。
+参见[插件引用](./plugins-reference.md)了解完整的市场和插件配置选项。
 
 ## 后续步骤
 

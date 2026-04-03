@@ -7,6 +7,33 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.77.0] - 2026-04-03
+
+### ✨ 新功能
+
+- **插件系统增强**：全面升级插件系统，支持 npm/Git 子目录安装、MCP Bundle 加载（.mcpb/.dxt/.zip）、Output Style 插件扩展、插件 settings.agent 默认 Agent、插件 bin/ PATH 注入、用户配置选项交互式收集、DFS 闭包依赖解析
+- **市场名称保护**：四层防御机制防止第三方冒充官方市场
+- **企业策略服务**：通过 managed-settings 控制插件启用/禁用
+- **`--plugin-dir` 参数**：支持从本地目录加载插件用于开发测试
+- **`/reload-plugins` 命令**：无需重启即可重新加载所有插件组件
+- **`/plugin-validate` 命令**：四层校验插件目录结构和 manifest 有效性
+
+### 🔧 功能改进
+
+- **Venus 端点兼容适配器**：支持 Venus OpenAI 兼容代理端点的 Prompt 缓存注入和请求字段清理，模型适配器与端点适配器可叠加使用
+- **SDK MCP 工具过滤器**：修复 SDK MCP 服务器缺失工具过滤器的问题，确保权限和 deny 规则正确应用于 SDK 注册的自定义工具
+- **设置面板组件 props 兼容修复**：修复 settings-panel 和 memory-saving-menu 组件因额外 props 传递导致的类型警告
+
+### 🐛 问题修复
+
+- **AskPanel 竞态修复**：修复 doneAsk/rejectAsk 与 approve/reject 的调用顺序，避免工具在获得答案前继续执行
+- **图片消息类型修复**：`stripImageContent` 使用正确的 `input_text` 类型替换图片占位
+
+### 📝 文档更新
+
+- **插件市场文档**：更新插件市场指南，修复文档内部链接路径
+- **CLI 文档全面更新**：更新 CLI 参考、环境变量、HTTP API、斜杠命令、插件系统等多篇文档的中英文版本
+
 ## [2.76.0] - 2026-04-03
 
 ### ✨ 新功能
