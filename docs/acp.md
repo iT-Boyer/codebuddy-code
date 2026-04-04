@@ -95,6 +95,75 @@ CodeBuddy Code 会在创建新会话时自动向客户端推送可用的 Slash �
 
 命令列表会自动过滤掉本地命令（如 `/clear`、`/exit`）和客户端专属命令（如 `/theme`、`/config`），只推送适用于 ACP 模式的命令。
 
+### Agent Teams 协议扩展
+
+CodeBuddy Code 通过 `session_info_update` 的 `_meta` 字段扩展 ACP 协议，支持 Agent Teams 多智能体协作的实时状态推送。
+
+#### Team 状态事件
+
+通过 `_meta['codebuddy.ai/teamUpdate']` 推送以下事件类型：
+
+**成员状态变化** (`member_status_change`)：
+
+```json
+{
+  "sessionUpdate": "session_info_update",
+  "_meta": {
+    "codebuddy.ai/teamUpdate": {
+      "type": "member_status_change",
+      "teamName": "my-team",
+      "isAutoTeam": false,
+      "members": [
+        {
+          "name": "ux-designer",
+          "color": "blue",
+          "description": "用户体验设计分析",
+          "status": "running",
+          "taskId": "agent-abc123",
+          "sessionId": "session-xyz",
+          "tokenUsage": { "inputTokens": 1000, "outputTokens": 500, "lastContextWindow": 42000 },
+          "toolCallCount": 5
+        }
+      ]
+    }
+  }
+}
+```
+
+**Team 创建** (`team_created`) / **删除** (`team_deleted`)：
+
+```json
+{
+  "sessionUpdate": "session_info_update",
+  "_meta": {
+    "codebuddy.ai/teamUpdate": {
+      "type": "team_created",
+      "teamName": "my-team"
+    }
+  }
+}
+```
+
+#### 成员流式消息
+
+成员的实时消息（文本、工具调用）通过标准 ACP 事件推送，附加 `_meta['codebuddy.ai/memberEvent']` 标记来标识消息来源：
+
+```json
+{
+  "sessionUpdate": "agent_message_chunk",
+  "content": { "type": "text", "text": "正在分析架构方案..." },
+  "_meta": {
+    "codebuddy.ai/memberEvent": "tech-architect"
+  }
+}
+```
+
+客户端收到带 `memberEvent` 标记的事件后，应将其路由到对应成员的对话时间线，而非主对话区。
+
+#### 页面刷新恢复
+
+页面刷新后，`loadSession` 的 `replayHistory` 完成后会自动推送当前 Team 状态（`member_status_change` 事件），客户端无需单独请求。`AcpTeamBridge` 在订阅成员 session 时会自动重放其完整历史，因此成员的对话数据也通过 ACP SSE 完整恢复，无需额外 HTTP API。
+
 ## 其他编辑器支持
 
 ACP 是开放协议，理论上任何支持 ACP 的编辑器都可以集成 CodeBuddy Code。配置方式与 Zed 类似：
