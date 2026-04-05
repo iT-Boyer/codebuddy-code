@@ -85,7 +85,7 @@ curl http://host:port/api/v1/sessions?password=YOUR_PASSWORD
 |------|------|------|
 | GET | `/api/v1/health` | 健康检查 |
 | GET | `/api/v1/info` | 环境信息（版本、OS、CWD 等） |
-| GET | `/api/v1/metrics` | 系统资源指标（对齐 E2B envd） |
+| GET | `/api/v1/metrics` | 系统资源指标 + 实例进程指标 |
 | GET | `/api/v1/envs` | 环境变量（对齐 E2B envd） |
 
 ### 认证
@@ -360,8 +360,9 @@ curl -X POST http://127.0.0.1:8080/api/v1/process/signal/send \
   -H "Content-Type: application/json" \
   -d '{"process": {"tag": "my-script"}, "signal": 15}'
 
-# 系统指标
+# 系统指标 + 实例进程指标
 curl http://127.0.0.1:8080/api/v1/metrics
+# 响应: { data: { ts, cpuCount, cpuUsedPct, memTotalMib, memUsedMib, diskUsed, diskTotal, instances: [{ id, cwd, pid, rssMib, heapUsedMib, heapTotalMib, uptimeSeconds, ... }] } }
 ```
 
 ### 会话管理
