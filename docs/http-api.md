@@ -136,13 +136,33 @@ curl http://host:port/api/v1/sessions?password=YOUR_PASSWORD
 | POST | `/api/v1/pty/:id/resize` | 调整 PTY 大小（对齐 E2B Process.Update） |
 | WebSocket | `/api/v1/pty/:id/ws` | PTY 双向数据传输（兼容保留） |
 
-### 实例
+### Workers & Daemon
+
+Worker 是运行中的 CLI 进程（interactive / bg / daemon），通过 PID 文件注册表管理。
 
 | 方法 | 端点 | 说明 |
 |------|------|------|
-| GET | `/api/v1/instances` | 获取实例列表 |
-| POST | `/api/v1/instances` | 添加远程实例 |
-| DELETE | `/api/v1/instances/:id` | 删除实例 |
+| GET | `/api/v1/workers` | 获取所有活跃 Worker 列表 |
+| POST | `/api/v1/workers` | 手动添加远程 Worker |
+| GET | `/api/v1/workers/:id` | 获取 Worker 详情（按 PID 或名称） |
+| GET | `/api/v1/workers/:id/logs` | 获取 Worker 日志（支持多类型） |
+| DELETE | `/api/v1/workers/:id` | 终止 Worker 进程 |
+| GET | `/api/v1/daemon/status` | 查询 Daemon 状态 |
+| POST | `/api/v1/daemon/start` | 启动 Daemon |
+| POST | `/api/v1/daemon/stop` | 停止 Daemon |
+| POST | `/api/v1/daemon/restart` | 重启 Daemon |
+
+**Workers 查询参数**:
+- `?kind=bg` — 按类型过滤（interactive / bg / daemon / daemon-worker）
+- `?local=true` — 仅返回本地 Worker（远程代理调用时使用）
+
+**日志类型参数** (`GET /api/v1/workers/:id/logs`):
+- `?type=telemetry` — 遥测日志（`~/.codebuddy/logs/{date}/`）
+- `?type=process` — 进程 stdout/stderr（bg/daemon 日志）
+- `?type=debug` — 调试日志（`~/.codebuddy/debug/`，需 `--debug`）
+- `?type=transcript` — 对话历史摘要
+- `?tail=200` — 只返回最后 N 行
+- 不传 type 时自动选择最佳来源（telemetry > process > debug > transcript）
 
 ### Channels（远程控制）
 

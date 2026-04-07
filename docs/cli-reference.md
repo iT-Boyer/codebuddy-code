@@ -15,6 +15,14 @@
 | `codebuddy -r "<session-id>" "查询"` | 通过 ID 恢复会话                         | `codebuddy -r "abc123" "完成这个 MR"`          |
 | `codebuddy update`                  | 更新到最新版本                           | `codebuddy update`                             |
 | `codebuddy mcp`                     | 配置 Model Context Protocol (MCP) 服务器 | 参见 [CodeBuddy Code MCP 文档](./mcp.md)      |
+| `codebuddy daemon start`           | 启动 Daemon 守护进程                     | `codebuddy daemon start --port 8080`           |
+| `codebuddy daemon stop`            | 停止 Daemon                              | `codebuddy daemon stop`                        |
+| `codebuddy daemon status`          | 查看 Daemon 状态                         | `codebuddy daemon status`                      |
+| `codebuddy daemon restart`         | 重启 Daemon                              | `codebuddy daemon restart`                     |
+| `codebuddy ps`                     | 列出所有活跃 Worker 进程                 | `codebuddy ps`                                 |
+| `codebuddy logs <pid\|name>`       | 查看 Worker 日志                         | `codebuddy logs feature-x`                     |
+| `codebuddy attach <pid\|name>`     | 附加到后台 Worker                        | `codebuddy attach feature-x`                   |
+| `codebuddy kill <pid\|name>`       | 终止 Worker 进程                         | `codebuddy kill feature-x`                     |
 
 ## CLI 参数
 
@@ -53,6 +61,9 @@
 | `--worktree [name]`              | 在独立的 git worktree 中运行（详见 [Worktree 文档](./worktree.md)）                                                               | `codebuddy --worktree` 或 `codebuddy --worktree my-feature`                                        |
 | `--tmux`                         | 在 tmux 会话中运行（与 `--worktree` 配合使用）                                                                                     | `codebuddy --worktree --tmux`                                                                      |
 | `--plugin-dir <dirs...>`         | 从本地目录加载插件（用于开发/测试），可指定多个路径。详见 [插件文档](plugins.md)                                                     | `codebuddy --plugin-dir ./my-plugin ../other-plugin`                                               |
+| `--bg`                           | 后台运行会话（detached 模式），日志输出到 `~/.codebuddy/logs/`。详见 [Daemon 文档](daemon.md)                                      | `codebuddy --bg "实现登录页面"`                                                                    |
+| `--name <name>`                  | 后台会话名称（与 `--bg` 配合使用，便于通过 `ps`/`logs`/`kill` 查找）                                                               | `codebuddy --bg --name feature-x "实现功能"`                                                       |
+| `--serve`                        | 启动 HTTP 服务（Web UI、REST API、ACP 协议）                                                                                       | `codebuddy --serve --port 8080`                                                                    |
 
 > **重要提示**：在使用 `-p/--print` 参数进行非交互式执行时,涉及文件读写、命令执行、网络请求等操作通常需要添加 `-y` （或 `--dangerously-skip-permissions`)参数才能执行，否则操作会被阻止。
 
