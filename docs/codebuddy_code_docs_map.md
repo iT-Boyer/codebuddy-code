@@ -370,17 +370,6 @@
   * 文本输入 (默认)
   * 流式 JSON 输入
 
-### [沙箱使用指南](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/sandboxing.md)
-
-* 沙箱类型
-* 快速开始
-  * Container Sandbox (容器)
-  * E2B Sandbox (云端)
-  * Teleport 模式 (远程连接)
-* 沙箱复用机制
-  * 别名系统
-  * 默认行为
-
 ### [检查点](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/checkpointing.md)
 
 * 概述
