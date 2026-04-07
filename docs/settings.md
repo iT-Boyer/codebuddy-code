@@ -89,15 +89,16 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 | `defaultMode` | 打开 CodeBuddy Code 时的默认[权限模式](iam.md#权限模式) | `"acceptEdits"` |
 | `disableBypassPermissionsMode` | 设置为 `"disable"` 以防止激活 `bypassPermissions` 模式。这会禁用 `-y` 和 `--dangerously-skip-permissions` 命令行标志 | `"disable"` |
 
-### 记忆功能配置（Experimental）
+### 记忆功能配置
 
 记忆功能允许 CodeBuddy Code 在会话之间保持持久化记忆，自动管理项目上下文和学习历史。
 
 | 配置键 | 描述 | 示例 |
 |:------|:-----|:-----|
-| `enabled` | 是否启用记忆功能（默认：`false`） | `true` |
 | `autoMemoryEnabled` | 是否启用 Auto Memory 功能（默认：`true`）。Auto Memory 允许 CodeBuddy 自动管理跨会话的持久化记忆，存储在 `~/.codebuddy/memories/` 目录 | `true` |
-| `typedMemory` | [Experimental] 是否启用 Typed Memory 模式（默认：`false`）。启用后使用 4 种记忆类型（user/feedback/project/reference）+ YAML frontmatter 格式管理记忆 | `true` |
+| `typedMemory` | 是否启用 Typed Memory 模式（默认：`true`）。启用后使用 4 种记忆类型（user/feedback/project/reference）+ YAML frontmatter 格式管理记忆 | `true` |
+| `relevanceSelection` | 是否启用记忆相关性选择（默认：`true`）。启用后根据用户查询自动选择最多 5 个相关记忆注入上下文 | `true` |
+| `memoryExtraction` | 是否启用后台记忆提取（默认：`false`）。启用后在对话结束时自动从对话中提取值得记住的信息 | `true` |
 | `teamMemory.enabled` | 是否启用团队记忆模式（默认：`false`）。启用后，项目记忆存储在项目目录下，便于团队共享 | `true` |
 | `teamMemory.userId` | 团队用户 ID，用于隔离不同用户的记忆。默认自动获取（git user.name > 系统用户名） | `"yangsubo"` |
 
@@ -106,9 +107,10 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 ```json
 {
   "memory": {
-    "enabled": true,
     "autoMemoryEnabled": true,
-    "typedMemory": false,
+    "typedMemory": true,
+    "relevanceSelection": true,
+    "memoryExtraction": false,
     "teamMemory": {
       "enabled": true,
       "userId": "yangsubo"

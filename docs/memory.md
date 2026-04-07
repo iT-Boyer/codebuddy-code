@@ -335,9 +335,9 @@ Auto Memory 是 CodeBuddy Code 的自动记忆系统，允许 CodeBuddy 在会�
 - 通过 `settings.json` 配置：`"memory": { "autoMemoryEnabled": false }`
 - 通过环境变量：`CODEBUDDY_DISABLE_AUTO_MEMORY=1`
 
-### Typed Memory 模式（Experimental）
+### Typed Memory 模式
 
-Typed Memory 是 Auto Memory 的增强版本，提供结构化的记忆类型系统。启用后，记忆文件使用 YAML frontmatter 和 4 种类型进行管理。
+Typed Memory 是 Auto Memory 的增强版本，提供结构化的记忆类型系统（默认启用）。记忆文件使用 YAML frontmatter 和 4 种类型进行管理。
 
 **4 种记忆类型：**
 
@@ -360,13 +360,12 @@ type: user
 用户是资深后端工程师，拥有 10 年 Go 语言经验，但首次接触项目的 React 前端部分。
 ```
 
-**启用方式：**
+**禁用方式（如需回退到通用格式）：**
 
-- 通过 `/config` 面板启用 `[Experimental] Typed Memory`
-- 通过 `settings.json` 配置：`"memory": { "typedMemory": true }`
-- 通过环境变量：`CODEBUDDY_TYPED_MEMORY_ENABLED=true`
+- 通过 `settings.json` 配置：`"memory": { "typedMemory": false }`
+- 通过环境变量：`CODEBUDDY_TYPED_MEMORY_ENABLED=false`
 
-> **提示**：Typed Memory 关闭时，Auto Memory 会使用简化的通用格式，无类型系统和 YAML frontmatter。
+> **提示**：Typed Memory 默认启用。如果禁用，Auto Memory 会使用简化的通用格式，无类型系统和 YAML frontmatter。
 
 ## 缓存与重载
 
