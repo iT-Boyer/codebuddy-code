@@ -25,6 +25,7 @@ CodeBuddy Code 内置一系列工具来帮助理解和修改代码库。下表�
 | `LSP` | 通过语言服务器提供代码智能。文件编辑后自动报告类型错误和警告。还支持跳转定义、查找引用、获取类型信息、列出符号、查找实现、追踪调用层级等导航操作。需要[代码智能插件](plugins.md)及其语言服务器二进制文件 | 否 |
 | `MultiEdit` | 在单个原子操作中对同一文件执行多步编辑 | 是 |
 | `NotebookEdit` | 修改 Jupyter notebook 单元格内容 | 是 |
+| `PowerShell` | 在 Windows 上执行 PowerShell 命令。仅 Windows 可用，参见 [PowerShell 工具行为](#powershell-工具行为) | 是 |
 | `Read` | 读取文件内容，支持图片、PDF 和 Jupyter notebook | 否 |
 | `SendMessage` | 在 [Agent 团队](agent-teams.md)中向队友发送消息 | 否 |
 | `Skill` | 在主对话中执行 [Skill 技能](skills.md) | 否 |
@@ -53,6 +54,7 @@ CodeBuddy Code 内置一系列工具来帮助理解和修改代码库。下表�
 | :--- | :--- |
 | `TaskOutput` | `BashOutput` |
 | `TaskStop` | `KillShell` |
+| `PowerShell` | `pwsh`、`ps` |
 
 ## Bash 工具行为
 
@@ -72,6 +74,31 @@ Bash 工具支持[沙箱隔离](bash-sandboxing.md)，可限制文件系统和�
 ### 后台执行
 
 通过 `run_in_background` 参数可将命令在后台运行，使用 `TaskOutput` 工具读取输出。适用于长时间运行的构建、测试等场景。
+
+## PowerShell 工具行为
+
+PowerShell 工具仅在 Windows 上可用，提供原生 PowerShell 命令执行能力。
+
+### 与 Bash 工具的关系
+
+* **有 Git Bash 时**：Bash 工具和 PowerShell 工具同时可用，模型根据场景选择合适的工具
+* **无 Git Bash 时**：Bash 工具自动禁用，PowerShell 工具成为唯一的 shell 工具
+* macOS/Linux 上 PowerShell 工具不可用
+
+### 版本适配
+
+PowerShell 工具自动检测 PowerShell 版本，优先使用 PowerShell 7+（pwsh），其次使用 Windows PowerShell 5.1。prompt 中的语法指导会根据版本差异自动调整（如 `&&` 操作符仅 7+ 支持）。
+
+### 安全检查
+
+PowerShell 工具内置安全检查器，覆盖代码注入、下载执行、提权操作、系统破坏等危险模式。危险命令（如 `Invoke-Expression`、`Add-Type`）会被阻止，系统修改类命令需要用户确认。
+
+### 环境变量
+
+| 环境变量 | 说明 |
+|---------|------|
+| `CODEBUDDY_POWERSHELL_PATH` | 显式指定 PowerShell 路径（优先于自动检测） |
+| `CODEBUDDY_USE_POWERSHELL_TOOL` | 设为 `0` 禁用 PowerShell 工具 |
 
 ## 延迟加载工具
 
