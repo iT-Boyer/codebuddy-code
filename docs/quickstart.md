@@ -241,7 +241,7 @@ codebuddy -p "为 services 目录下的所有文件添加单元测试" -y
 
 - 🐛 [提交 Bug](https://cnb.cool/codebuddy/codebuddy-code/-/issues)
 - 📧 技术支持：codebuddy@tencent.com
-- 📚 [完整文档](../README.md)
+- 📚 [完整文档](./README.md)
 - 🌐 [官方网站](https://copilot.tencent.com/cli)
 
 ---

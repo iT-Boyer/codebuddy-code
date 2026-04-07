@@ -73,7 +73,7 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 | `showTokensCounter` | 是否在界面中显示 Tokens 计数器 | `false` |
 | `endpoint` | 自定义服务端点地址 | `"https://api.example.com"` |
 | `envRouteMode` | 环境路由模式配置 | `"production"` |
-| `sandbox` | Bash 沙箱配置,见[Bash 沙箱设置](#bash 沙箱设置) | `{"enabled": true}` |
+| `sandbox` | Bash 沙箱配置,见[Bash沙箱设置](#bash沙箱设置) | `{"enabled": true}` |
 | `promptSuggestionEnabled` | 启用 Prompt 建议功能，在 Agent 完成对话后自动预测下一步操作（默认：`true`） | `false` |
 | `reasoningEffort` | Reasoning effort 级别配置，控制模型推理的深度。可选值：`low`、`medium`、`high`、`xhigh`。留空时使用产品配置默认值。可通过 `/config` 面板切换，选择 `auto` 等效于清除此设置 | `"high"` |
 | `memory` | [Experimental] 记忆功能配置，见[记忆功能配置](#记忆功能配置experimental) | `{"enabled": true}` |

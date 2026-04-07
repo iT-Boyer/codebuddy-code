@@ -357,7 +357,7 @@ codebuddy-prod:
 
 ## 参考资源
 
-- [CodeBuddy Code 官方文档](../README.md)
+- [CodeBuddy Code 官方文档](./README.md)
 - [CLI 参考](cli-reference.md)
 - [设置配置](settings.md)
 - [常见工作流](common-workflows.md)
