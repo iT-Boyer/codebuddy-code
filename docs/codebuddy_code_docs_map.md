@@ -714,6 +714,25 @@
 * 配置文件
   * 完整配置示例
 * 可用设置
+
+### [自定义快捷键](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/keybindings.md)
+
+* 配置文件
+* 上下文（Contexts）
+* 可用动作（Actions）
+  * 应用动作、历史动作、聊天动作、自动补全动作
+  * 确认动作、转录动作、历史搜索动作
+  * 任务动作、帮助动作、设置动作
+  * 选择列表动作、命令面板动作、Diff 动作
+  * 消息选择器动作、插件动作
+* 按键语法
+  * 修饰键、弦序列（Chords）、特殊按键
+* 解绑默认快捷键
+* 保留快捷键
+* 终端冲突
+* Web UI 可视化配置
+  * REST API
+* 验证
   * 权限设置
   * 记忆功能配置（Experimental）
   * Bash沙箱设置
