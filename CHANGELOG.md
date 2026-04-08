@@ -7,6 +7,33 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.81.0] - 2026-04-08
+
+### 🎉 新功能
+
+- **命令面板**：支持 Cmd+Shift+P (Mac) / Ctrl+Shift+P (Windows) 打开全局命令面板，模糊搜索命令、视图导航和操作
+- **全局快捷键**：新增 5 个快捷键 — 命令面板、侧边栏切换、终端切换、新建对话、打开设置
+- **Toast 通知系统**：新增统一的 Toast 通知组件，替代 console.error 静默吞噬
+- **Error Boundary**：新增全局错误边界，防止组件崩溃导致白屏
+- **工具过程折叠**：Agent 执行完成后工具调用自动折叠为摘要行，按需展开查看细节
+
+### 🔧 功能改进
+
+- **确认对话框统一**：新增 ConfirmDialog 组件，替换碎片化的确认实现
+- **状态栏优化**：补全所有视图标题，增加模型名和连接状态显示
+- **无障碍增强**：添加全局 focus-visible 焦点样式、ARIA 角色标注、disabled 状态规范
+- **移动端适配**：InputBox 安全区域适配、iOS 点击高亮修复、PWA manifest 支持
+- **设计系统**：新增交互状态 CSS 变量、Tailwind 设计 token 扩展（圆角/过渡/z-index）
+- **边框对比度**：修复浅色/深色主题边框几乎不可见的问题
+- **插件市场来源校验**：扩展可信 Git 托管域名支持，新增 cnb.cool 和 cnb.woa.com 作为可信来源，同时将 `codebuddy-plugins-official` 加入官方保留名称白名单
+- **ACP 协议合规**：移除不符合 ACP 规范的自定义 `state_update` 消息类型，消除 `as any` 类型绕过
+- **Settings agent 配置**：新增 `settings.json` 的 `agent` 字段，支持通过配置文件指定默认 agent
+
+### 🐛 Bug 修复
+
+- **Compact 后 Agent 恢复**：修复上下文压缩后 session 错误使用 compact agent 的问题，确保后续对话恢复到压缩前的 agent
+- **AskUserQuestion 输入规范化**：修复模型返回错误字段名（answers 代替 options）、纯字符串数组等格式问题，在工具层和 UI 层多点防御
+
 ## [2.80.0] - 2026-04-08
 
 ### 🎉 新功能
