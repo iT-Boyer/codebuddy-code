@@ -273,6 +273,38 @@ CBC 增强：
 | GET | `/api/v1/tasks/templates` | 获取任务模板 |
 | POST | `/api/v1/tasks/templates/refresh` | 刷新（触发 AI 推荐） |
 
+### 使用统计
+
+| 方法 | 端点 | 说明 |
+|------|------|------|
+| GET | `/api/v1/stats` | 历史使用统计（跨所有项目） |
+| GET | `/api/v1/stats/session` | 当前会话实时统计 |
+
+### 链路追踪
+
+| 方法 | 端点 | 说明 |
+|------|------|------|
+| GET | `/api/v1/traces` | 获取 trace 列表（支持分页和过滤） |
+| GET | `/api/v1/traces/:traceId` | 获取 trace 详情（含 spans） |
+| DELETE | `/api/v1/traces` | 清空所有 traces |
+
+**Traces 查询参数**:
+- `?offset=0&limit=50` — 分页（limit 上限 200）
+- `?session_id=xxx` — 按会话 ID 过滤
+- `?worker_pid=12345` — 指定 Worker 实例（支持远程代理）
+- `?worker_pid=all` — 扫描所有实例
+
+### 定时任务
+
+| 方法 | 端点 | 说明 |
+|------|------|------|
+| GET | `/api/v1/scheduled-tasks` | 获取定时任务列表 |
+| POST | `/api/v1/scheduled-tasks` | 创建定时任务 |
+| DELETE | `/api/v1/scheduled-tasks/:id` | 删除定时任务 |
+
+**定时任务查询参数**:
+- `?sessionId=xxx` — 会话 ID（必需，不传则使用当前活跃会话）
+
 ## 使用示例
 
 ### 健康检查
@@ -512,6 +544,60 @@ curl -X POST http://127.0.0.1:8080/api/v1/settings/permissions/items \
 curl -X POST http://127.0.0.1:8080/api/v1/settings/permissions/remove \
   -H "Content-Type: application/json" \
   -d '{"values": ["Allow: Read(**)"]}'
+```
+
+### 使用统计
+
+```bash
+# 获取历史使用统计（活动热力图、模型/工具使用排行、连续活跃天数等）
+curl http://127.0.0.1:8080/api/v1/stats
+
+# 获取当前会话的实时成本统计
+curl http://127.0.0.1:8080/api/v1/stats/session
+```
+
+### 链路追踪
+
+```bash
+# 获取 trace 列表（分页）
+curl "http://127.0.0.1:8080/api/v1/traces?offset=0&limit=20"
+
+# 按会话 ID 过滤
+curl "http://127.0.0.1:8080/api/v1/traces?session_id=SESSION_ID"
+
+# 获取 trace 详情（含所有 spans）
+curl http://127.0.0.1:8080/api/v1/traces/TRACE_ID
+
+# 从远程 Worker 获取 traces
+curl "http://127.0.0.1:8080/api/v1/traces?worker_pid=12345"
+
+# 清空所有 traces
+curl -X DELETE http://127.0.0.1:8080/api/v1/traces
+```
+
+### 定时任务管理
+
+```bash
+# 获取定时任务列表
+curl "http://127.0.0.1:8080/api/v1/scheduled-tasks?sessionId=SESSION_ID"
+
+# 创建定时任务（每 5 分钟执行）
+curl -X POST http://127.0.0.1:8080/api/v1/scheduled-tasks \
+  -H "Content-Type: application/json" \
+  -d '{"cron": "*/5 * * * *", "prompt": "检查构建状态", "sessionId": "SESSION_ID"}'
+
+# 创建一次性任务（每周一上午 9 点）
+curl -X POST http://127.0.0.1:8080/api/v1/scheduled-tasks \
+  -H "Content-Type: application/json" \
+  -d '{"cron": "0 9 * * 1", "prompt": "生成周报", "recurring": false, "sessionId": "SESSION_ID"}'
+
+# 创建持久化任务（重启后仍保留）
+curl -X POST http://127.0.0.1:8080/api/v1/scheduled-tasks \
+  -H "Content-Type: application/json" \
+  -d '{"cron": "0 0 * * *", "prompt": "每日清理", "durable": true, "sessionId": "SESSION_ID"}'
+
+# 删除定时任务
+curl -X DELETE "http://127.0.0.1:8080/api/v1/scheduled-tasks/TASK_ID?sessionId=SESSION_ID"
 ```
 
 ## 错误码
