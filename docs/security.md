@@ -83,6 +83,24 @@ CodeBuddy Code 允许用户配置模型上下文协议(MCP)服务器。允许的
 
 详见 [MCP 集成文档](mcp.md)。
 
+## Gateway 网络安全
+
+当通过 `--serve` 模式或 Daemon 启动 HTTP 服务时，CodeBuddy Code 采用多层防御保护 API 端点：
+
+### CORS 白名单
+
+仅允许来自合法源的跨域请求。非法 Origin 的请求（无论 OPTIONS 预检还是实际请求）均被直接拒绝，不执行任何业务逻辑。
+
+### 自定义请求头校验
+
+所有 API 请求必须携带 `X-CodeBuddy-Request: 1` 头。此机制利用浏览器安全策略：自定义头会强制触发 CORS preflight，且 `no-cors` 模式下浏览器不允许发送自定义头，从而阻止跨站请求伪造。
+
+可通过 `CODEBUDDY_DISABLE_REQUEST_VALIDATION=1` 关闭。详见 [HTTP API 安全](http-api.md#安全)。
+
+### 认证保护
+
+敏感端点（包括 `/info`、`/health`）在启用密码认证时需要 Bearer Token。详见 [HTTP API 认证](http-api.md#认证)。
+
 ## 沙箱安全
 
 CodeBuddy Code 支持 Bash 沙箱功能，将 bash 命令与您的文件系统和网络隔离：

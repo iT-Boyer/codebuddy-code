@@ -39,7 +39,37 @@ curl http://127.0.0.1:8080/api/v1/health
 | **公开 ACP 协议** | `/api/v1/acp` | 遵循 ACP 规范 | 完整对话能力，参见 [ACP 文档](https://agentclientprotocol.com) |
 | **内部 RPC** | `/internal/*` | 不保证兼容性 | CLI 内部使用，不对外开放 |
 
-## 认证
+## 安全
+
+### 自定义请求头
+
+所有 API 请求（除[豁免路径](#豁免路径)外）必须携带自定义请求头：
+
+```
+X-CodeBuddy-Request: 1
+```
+
+**原理**：自定义请求头会使浏览器的跨域请求变为"非简单请求"，强制触发 CORS preflight。配合 CORS 白名单，非法源的请求会被拦截。即使攻击者使用 `fetch(url, { mode: 'no-cors' })`，浏览器也不允许在 no-cors 模式下发送自定义头，请求会因缺少该头而被服务端拒绝（403）。
+
+#### 豁免路径
+
+以下路径不需要携带 `X-CodeBuddy-Request` 头：
+
+| 路径 | 说明 |
+|------|------|
+| `GET /` | SPA 入口页 |
+| `GET /assets/*` | 静态资源 |
+| `GET /docs/*` | API 文档页 |
+| `GET /manifest.webmanifest` | PWA 清单 |
+| `GET /api/v1/auth/status` | 认证状态检查 |
+| `POST /api/v1/auth/login` | 登录 |
+| `*/api/v1/webhooks/*` | Webhook（有平台签名验证） |
+| `GET /api/openapi.json` | OpenAPI 规范 |
+| `GET /api/docs*` | Swagger UI |
+
+可通过环境变量 `CODEBUDDY_DISABLE_REQUEST_VALIDATION=1` 关闭此校验。
+
+### 认证
 
 支持两种模式（环境变量 `CODEBUDDY_GATEWAY_AUTH` 控制）：
 
@@ -51,11 +81,14 @@ curl http://127.0.0.1:8080/api/v1/health
 密码认证支持以下方式（任一通过即可）：
 
 ```bash
-# Bearer Token
-curl -H "Authorization: Bearer YOUR_PASSWORD" http://host:port/api/v1/sessions
+# Bearer Token（同时携带安全头）
+curl -H "X-CodeBuddy-Request: 1" \
+     -H "Authorization: Bearer YOUR_PASSWORD" \
+     http://host:port/api/v1/sessions
 
 # URL 参数
-curl http://host:port/api/v1/sessions?password=YOUR_PASSWORD
+curl -H "X-CodeBuddy-Request: 1" \
+     http://host:port/api/v1/sessions?password=YOUR_PASSWORD
 ```
 
 ## 响应格式
