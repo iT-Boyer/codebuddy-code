@@ -25,9 +25,19 @@ codebuddy daemon start --port 8080
 
 # 指定绑定地址（允许远程访问）
 codebuddy daemon start --host 0.0.0.0
+
+# 指定权限模式（默认为 delegate 委托模式）
+codebuddy daemon start --permission-mode default
+
+# 传递其他标准参数（model、mcp-config 等会自动继承）
+codebuddy daemon start --model claude-sonnet-4-20250514 --mcp-config ./mcp.json
 ```
 
 Daemon 启动后以 detached 进程运行，父进程立即退出。本地地址默认免密访问，非本地地址自动开启密码认证。
+
+> **默认委托模式**：Daemon 默认以委托（delegate）模式运行——主 agent 只负责协调调度，不直接修改代码。所有实现工作通过 subagent 完成。可通过 `--permission-mode` 切换为其他模式。
+
+> **参数继承**：`daemon start` 时指定的标准 CLI 参数（`--model`、`--permission-mode`、`--mcp-config`、`--tools`、`--agent`、`--settings` 等）会自动继承到 daemon 子进程中。
 
 > **幂等启动**：多次执行 `daemon start` 不会创建多个 daemon。如果已有 daemon 在运行，会直接返回现有 daemon 的信息。
 

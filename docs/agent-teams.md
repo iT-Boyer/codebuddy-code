@@ -128,7 +128,13 @@ CodeBuddy 会根据任务自动决定生成多少成员，也可以明确指定�
 
 ### 委派模式
 
-默认情况下，领导可能会自己动手实现任务，而不是等成员完成。按 `Shift+Tab` 可以切换到委派模式（Delegate Mode），限制领导只能使用协调工具（生成成员、发送消息、管理任务），不直接修改代码。
+默认情况下，领导可能会自己动手实现任务，而不是等成员完成。按 `Shift+Tab` 可以切换到委派模式（Delegate Mode），限制领导只能使用协调工具（Agent、TaskStop、SendMessage、AskUserQuestion、StructuredOutput），不直接修改代码或读取文件。
+
+委派模式下：
+- 领导不能自己探索代码、运行命令或编辑文件，所有工作都通过 subagent/成员完成
+- Subagent 默认使用 `default` 权限模式（完整工具访问），不继承领导的委派限制
+- 可通过 Agent 工具的 `mode` 参数为单个 subagent 指定权限模式（如 `mode: "bypassPermissions"`）
+- 委派模式下不走 fork 路径，强制使用标准 subagent
 
 适合你希望领导专注于任务拆分、分配和汇总的场景。
 
@@ -206,7 +212,15 @@ CodeBuddy 会根据任务自动决定生成多少成员，也可以明确指定�
 
 ### 权限
 
-成员继承领导的权限设置。如果领导使用 `--dangerously-skip-permissions` 启动，所有成员也会如此。
+成员的权限模式按以下优先级确定：
+
+1. **Agent `mode` 参数**：为单个成员指定权限模式（如 `Agent({ mode: "bypassPermissions" })`）
+2. **CLI `--subagent-permission-mode`**：本次会话所有 subagent 的默认权限
+3. **环境变量 `CODEBUDDY_SUBAGENT_PERMISSION_MODE`**：进程级覆盖
+4. **Settings `permissions.subagentPermissionMode`**：全局或项目级配置
+5. **继承主 session**：默认继承领导的权限模式（但委派模式不继承，subagent 使用 `default`）
+
+> **委派模式特殊规则**：委派模式的工具限制只约束领导自身。subagent/成员默认使用 `default` 权限（完整工具访问），因为它们需要完整能力执行实际工作。
 
 ## 使用场景示例
 
