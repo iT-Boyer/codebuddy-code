@@ -7,6 +7,28 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.87.0] - 2026-04-14
+
+### 🎉 新功能
+
+- **委托模式 prompt 重构**：重新设计委托模式系统提示，完整覆盖角色定义、工具规则、通知格式、任务工作流、prompt 编写指南、交互示例
+- **团队 leader prompt 模板化**：从硬编码提取为可配置模板，支持动态成员列表和完整协调指南
+- **委托模式工具白名单**：收窄为 Agent、TaskStop、SendMessage、AskUserQuestion、StructuredOutput 五个核心协调工具
+- **Subagent 权限继承配置**：支持 CLI (`--subagent-permission-mode`)、环境变量 (`CODEBUDDY_SUBAGENT_PERMISSION_MODE`)、Settings (`permissions.subagentPermissionMode`) 三层配置 subagent 默认权限模式
+- **委托模式禁用 fork**：委托模式下不走 fork 路径，强制使用标准 subagent
+- **Daemon 默认委托模式**：daemon 启动时默认使用委托模式，支持通过 `--permission-mode` 自定义
+- **Daemon 参数继承**：daemon 子进程继承父进程的 CLI 参数（model、mcp-config、tools 等）
+
+### 🔧 功能改进
+
+- **委托模式颜色调整**：从红棕色调整为琥珀/金色，更有"调度/指挥"视觉含义
+- **权限继承映射表**：使用可扩展映射表替代硬编码 if-else，便于新增权限模式
+- **E2E 测试基础设施**：新增 Record/Replay 模式支持 E2E 测试，录制模式通过 `CODEBUDDY_RECORD_DIR` 录制模型响应，回放模式通过 `CODEBUDDY_REPLAY_DIR` 回放，支持流式和非流式响应，新增 13 个 E2E 测试用例覆盖核心工具和多轮对话场景
+
+### 🐛 Bug 修复
+
+- **Compact 同步死锁修复**：修复 subagent 场景下 compact 永不执行的三重根因——重置 abortController、使用 `agentService.run(agent)` 确保 compact agent 正确识别、清除 `providerData.skipRun` 标志避免恢复失败
+
 ## [2.86.0] - 2026-04-13
 
 ### 🎉 新功能
