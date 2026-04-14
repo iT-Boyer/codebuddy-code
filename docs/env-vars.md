@@ -192,6 +192,19 @@ CodeBuddy Code 支持通过环境变量来控制其行为。这些变量可以�
 | `CODEBUDDY_DEBUG_REQUEST` | 设置为 `1` 启用请求调试 |
 | `CODEBUDDY_STARTUP_PROFILE` | 设置为 `1` 启用启动性能分析 |
 
+## E2E 测试 (Record/Replay)
+
+用于 E2E 测试的模型响应录制/回放功能。录制模式下捕获真实模型响应，回放模式下使用录制文件替代真实 API 调用。
+
+| 环境变量 | 说明 |
+|---------|------|
+| `CODEBUDDY_RECORD_DIR` | 录制模式：指定录制文件保存目录。设置后模型响应会保存到该目录的 `recording.jsonl` 文件 |
+| `CODEBUDDY_REPLAY_DIR` | 回放模式：指定录制文件读取目录。设置后从 `recording.jsonl` 回放响应，无需真实 API |
+| `CODEBUDDY_REPLAY_SPEED` | 回放速度倍率。`0` 表示无延迟立即返回，`1` 表示按原始时间间隔回放（默认：`1`）|
+| `CODEBUDDY_REPLAY_STRICT` | 设置为 `1` 启用严格模式：录制耗尽时抛出错误而非透传到真实 API |
+
+> **注意**：`CODEBUDDY_RECORD_DIR` 和 `CODEBUDDY_REPLAY_DIR` 互斥，不能同时设置。
+
 ## 其他
 
 | 环境变量 | 说明 |
