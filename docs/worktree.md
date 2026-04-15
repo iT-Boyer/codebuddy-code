@@ -71,7 +71,7 @@ AI 会自动调用 `EnterWorktree` 工具创建隔离工作目录并切换过去
    - 如果指定了 `--worktree-branch xxx`，基于本地分支 `xxx`
    - 如果未指定，默认基于远程默认分支（通常是 `origin/main` 或 `origin/master`）
 3. 自动创建对应的分支(如 `worktree-feature-auth`)
-4. 将工作目录切换到 worktree
+4. 将工作目录切换到 worktree；如果你是从仓库子目录启动，会优先进入新 worktree 中对应的相对子目录
 5. 执行初始化(复制设置、创建符号链接、复制 `.worktreeinclude` 文件等)
 
 **分支不存在时的行为**：
