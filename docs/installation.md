@@ -98,11 +98,11 @@ codebuddy install
 ::: code-group
 
 ```bash [macOS / Linux]
-curl -fsSL https://copilot.tencent.com/cli/install.sh | bash
+curl -fsSL https://www.codebuddy.cn/cli/install.sh | bash
 ```
 
 ```powershell [Windows]
-irm https://copilot.tencent.com/cli/install.ps1 | iex
+irm https://www.codebuddy.cn/cli/install.ps1 | iex
 ```
 
 :::
