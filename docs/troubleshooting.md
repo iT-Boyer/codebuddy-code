@@ -20,7 +20,7 @@ node -v          # 检查版本
 
 #### Git Bash 依赖
 
-Windows 平台必须安装 Git Bash。
+Windows 平台推荐安装 Git Bash。缺失时 CodeBuddy Code 会启动时打印一次性提示并自动降级到 PowerShell 执行 shell 命令，`/enter-worktree`、`/leave-worktree` 等 Git Bash 特有功能将不可用。
 
 - 下载：https://git-scm.com/downloads/win
 - 安装时勾选 "Git Bash" 组件
@@ -33,6 +33,13 @@ set CODEBUDDY_CODE_GIT_BASH_PATH=C:\Program Files\Git\bin\bash.exe
 
 # PowerShell
 $env:CODEBUDDY_CODE_GIT_BASH_PATH="C:\Program Files\Git\bin\bash.exe"
+```
+
+**抑制启动提示**（例如上游进程已管理 shell）：
+
+```bash
+# PowerShell
+$env:CODEBUDDY_SKIP_GIT_BASH_CHECK="1"
 ```
 
 #### "codebuddy 不是内部或外部命令"
