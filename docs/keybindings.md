@@ -101,7 +101,7 @@ keybindings 配置文件是一个包含 `bindings` 数组的对象。每个 bloc
 
 | 动作 | 默认按键 | 说明 |
 | :--- | :--- | :--- |
-| `chat:cancel` | Escape | 取消当前输入 |
+| `chat:cancel` | Escape | 取消当前输入，或中断当前前台请求 |
 | `chat:submit` | Enter | 发送消息 |
 | `chat:killAgents` | Ctrl+X Ctrl+K | 终止所有后台代理 |
 | `chat:cycleMode` | Shift+Tab* | 切换权限模式 |
