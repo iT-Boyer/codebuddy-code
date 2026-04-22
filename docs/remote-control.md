@@ -130,6 +130,12 @@ Gateway 默认允许以下来源的跨域请求：
 - Tunnel 分配的公网地址
 - 通过 `gateway.corsOrigins` 配置的额外来源
 
+支持三种配置模式：
+
+- **精确匹配**：`https://example.com`
+- **子域通配**：`https://*.example.com`（匹配所有子域，包括多级子域如 `a.b.example.com`）
+- **全部允许**：`*`
+
 ## Web UI
 
 Web UI 提供了完整的 CodeBuddy Code 交互界面，包括：
@@ -153,7 +159,7 @@ Web UI 基于 ACP（Agent Client Protocol）与本地 Agent 通信，保证了�
   "gateway": {
     "auth": "password",
     "password": "your-custom-password",
-    "corsOrigins": ["https://your-domain.com"],
+    "corsOrigins": ["https://your-domain.com", "https://*.example.com"],
     "maxConnections": 5,
     "tokenTtlMs": 86400000
   }
@@ -164,7 +170,7 @@ Web UI 基于 ACP（Agent Client Protocol）与本地 Agent 通信，保证了�
 |:------|:-----|:------|
 | `auth` | 认证模式，`"password"` 或 `"none"` | `"none"` |
 | `password` | 自定义密码。为空时首次启动自动生成 | 自动生成 |
-| `corsOrigins` | 额外允许的 CORS 来源列表 | `[]` |
+| `corsOrigins` | 额外允许的 CORS 来源列表。支持精确 origin、`*.domain` 子域通配和 `*` 全开 | `[]` |
 | `maxConnections` | ACP 最大并发连接数 | `5` |
 | `tokenTtlMs` | ACP Session Token 有效期（毫秒） | `86400000`（24 小时） |
 
@@ -172,7 +178,7 @@ Web UI 基于 ACP（Agent Client Protocol）与本地 Agent 通信，保证了�
 
 | 环境变量 | 说明 |
 |:---------|:-----|
-| `CODEBUDDY_CODE_CORS_ORIGINS` | 额外的 CORS 允许来源（逗号分隔） |
+| `CODEBUDDY_CODE_CORS_ORIGINS` | 额外的 CORS 允许来源（逗号分隔）。支持精确 origin、`*.domain` 子域通配和 `*` 全开。如 `https://*.example.com,https://specific.com` |
 
 ## 实例管理
 

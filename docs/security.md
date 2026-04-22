@@ -89,7 +89,7 @@ CodeBuddy Code 允许用户配置模型上下文协议(MCP)服务器。允许的
 
 ### CORS 白名单
 
-仅允许来自合法源的跨域请求。非法 Origin 的请求（无论 OPTIONS 预检还是实际请求）均被直接拒绝，不执行任何业务逻辑。
+仅允许来自合法源的跨域请求。非法 Origin 的请求（无论 OPTIONS 预检还是实际请求）均被直接拒绝，不执行任何业务逻辑。支持精确 origin（`https://example.com`）、子域通配（`https://*.example.com`）和全部允许（`*`）三种配置模式。通过环境变量 `CODEBUDDY_CODE_CORS_ORIGINS` 或 Settings `gateway.corsOrigins` 配置。
 
 ### 自定义请求头校验
 
