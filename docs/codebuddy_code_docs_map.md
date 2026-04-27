@@ -174,6 +174,7 @@
   * 目录结构
   * SKILL.md 格式
   * Frontmatter 字段
+* 变量占位符
 * 执行 Shell 命令
   * 支持的特性
 * Context Fork

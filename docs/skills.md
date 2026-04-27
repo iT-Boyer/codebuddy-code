@@ -85,6 +85,33 @@ allowed-tools: Read, Write, Bash, WebFetch
 | `context` | 否 | 设置为 `fork` 时，Skill 在独立的 subagent 上下文中执行 | `fork` |
 | `agent` | 否 | 指定 subagent 类型，仅在 `context: fork` 时有效 | `Explore` |
 
+## 变量占位符
+
+SKILL.md 内容支持以下占位符，加载或执行时自动替换。同样的占位符也适用于自定义斜杠命令和 subagent 定义。
+
+| 占位符 | 替换为 | 适用来源 |
+|------|------|------|
+| `${CODEBUDDY_PLUGIN_ROOT}` | 插件安装根目录 | 仅插件来源的 skill |
+| `${CODEBUDDY_SKILL_DIR}` | 当前 SKILL.md 所在目录的绝对路径 | 所有来源 |
+| `${CODEBUDDY_SESSION_ID}` | 当前会话 ID（运行时注入） | 所有来源 |
+| `${MY_ENV_VAR}` 等大写环境变量 | `process.env.MY_ENV_VAR` 的值 | 所有来源 |
+| `${MY_ENV_VAR:-默认值}` | 环境变量，缺失时使用默认值 | 所有来源 |
+
+为与 Claude Code 保持兼容，`${CLAUDE_PLUGIN_ROOT}`、`${CLAUDE_SKILL_DIR}`、`${CLAUDE_SESSION_ID}` 也被识别为等价的别名。
+
+未设置的环境变量占位符会原样保留，不会被替换为空字符串；用户或项目来源的 skill 中 `${CODEBUDDY_PLUGIN_ROOT}` 会保留字面量（该变量仅适用于插件来源）。
+
+**示例**：
+
+```markdown
+---
+description: 带占位符的 skill 示例
+---
+
+读取脚本 @${CODEBUDDY_SKILL_DIR}/scripts/analyze.py 并使用密钥 ${MY_API_TOKEN:-dev-fallback} 执行。
+当前会话标识：${CODEBUDDY_SESSION_ID}
+```
+
 ## 执行 Shell 命令
 
 与[斜杠命令](slash-commands.md)一样，Skills 也支持在 SKILL.md 中使用 `!`command`` 语法内联执行 Shell 命令。当 Skill 被触发时（无论是 AI 自动调用还是用户通过 `/skill-name` 手动触发），这些命令会被执行，输出结果会替换到 Skill 内容中，供 AI 后续分析。
