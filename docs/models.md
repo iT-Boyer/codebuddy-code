@@ -72,6 +72,7 @@
 | `supportsToolCall` | boolean | - | 是否支持工具调用 |
 | `supportsImages` | boolean | - | 是否支持图片输入 |
 | `supportsReasoning` | boolean | - | 是否支持推理模式 |
+| `relatedModels` | object | - | 关联模型配置，指定在不同场景（`lite`/`reasoning`/`vision`/`longContext`/`subagent`）下使用哪个模型 id。详见[配置关联模型](#配置关联模型) |
 
 **重要说明：**
 - 目前仅支持 OpenAI 接口格式的 API
@@ -283,25 +284,123 @@ http://localhost:11434
 
 ### DeepSeek 平台配置示例
 
-使用 DeepSeek 模型：
+使用 DeepSeek 模型（配置 `url` 后，即使与云端同 id 也会按"完全替换"语义生效，不会被云端默认项合并覆盖）：
 
 ```json
 {
   "models": [
     {
-      "id": "deepseek-chat",
-      "name": "DeepSeek Chat",
+      "id": "deepseek-v4-pro",
+      "name": "DeepSeek V4 Pro",
       "vendor": "DeepSeek",
       "url": "https://api.deepseek.com/v1/chat/completions",
-      "apiKey": "sk-your-deepseek-api-key",
-      "maxInputTokens": 32000,
-      "maxOutputTokens": 4096,
+      "apiKey": "${DEEPSEEK_API_KEY}",
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 8192,
+      "supportsToolCall": true,
+      "supportsImages": false
+    },
+    {
+      "id": "deepseek-v4-flash",
+      "name": "DeepSeek V4 Flash",
+      "vendor": "DeepSeek",
+      "url": "https://api.deepseek.com/v1/chat/completions",
+      "apiKey": "${DEEPSEEK_API_KEY}",
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 8192,
       "supportsToolCall": true,
       "supportsImages": false
     }
+  ],
+  "availableModels": [
+    "deepseek-v4-pro",
+    "deepseek-v4-flash"
   ]
 }
 ```
+
+设置 API 密钥环境变量后启动：
+
+```bash
+export DEEPSEEK_API_KEY="<your-deepseek-api-key>"
+codebuddy --model deepseek-v4-pro
+```
+
+> **提示**：如果不希望维护 `models.json`，也可以完全通过环境变量对接 DeepSeek，见 [env-vars.md 对接 DeepSeek 示例](./env-vars.md#对接-deepseek-示例)。
+
+### 配置关联模型
+
+CodeBuddy Code 在一次会话中会根据场景切换模型，避免用大模型处理简单任务、或用通用模型处理需要推理 / 视觉 / 长上下文的请求。这些场景通过模型条目的 `relatedModels` 字段声明。
+
+**支持的场景（variant type）：**
+
+| 场景 | 用途 | 当前状态 |
+|------|------|---------|
+| `lite` | 轻量快速模型，用于后台提取、摘要等低价值请求；也是 Agent 工具 `model: "lite"` 参数对应的模型 | **已生效** |
+| `reasoning` | 推理增强模型，用于需要深度思考的复杂推理；Agent 工具 `model: "reasoning"` 参数对应的模型 | **已生效** |
+| `subagent` | 子 Agent / 团队成员默认使用的模型 | **预留未启用**——当前子代理模型通过 `CODEBUDDY_CODE_SUBAGENT_MODEL` 环境变量或 agent 配置的 `models[0]` 决定，不读取本字段 |
+| `vision` | 视觉理解模型，用于需要处理图片的请求 | **预留未启用**——类型已定义，尚无调用点消费此 variant |
+| `longContext` | 长上下文模型，用于上下文超长的请求 | **预留未启用**——类型已定义，尚无调用点消费此 variant |
+
+> **当前实际可用**：只有 `lite` 和 `reasoning` 两个 variant 在 agent-manager 中被消费并映射到模型切换逻辑。`subagent` / `vision` / `longContext` 三项仅保留在类型定义中，为后续迭代预留，现在写进 `relatedModels` 不会报错但也不会生效。
+
+**关键规则（自定义模型必读）：**
+
+> 通过 `models.json` 添加的自定义模型**不会继承**产品内置的 `defaultRelatedModels`。
+> 如果没有在自身条目里显式声明 `relatedModels`，所有场景都会回退到主模型自己——也就是说子代理、lite、reasoning 全部用同一个大模型跑，成本和速度都不划算。
+
+**配置示例（DeepSeek 主模型 + flash 作为 lite / reasoning）：**
+
+```json
+{
+  "models": [
+    {
+      "id": "deepseek-v4-pro",
+      "name": "DeepSeek V4 Pro",
+      "vendor": "DeepSeek",
+      "url": "https://api.deepseek.com/v1/chat/completions",
+      "apiKey": "${DEEPSEEK_API_KEY}",
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 8192,
+      "supportsToolCall": true,
+      "relatedModels": {
+        "lite": "deepseek-v4-flash",
+        "reasoning": "deepseek-v4-pro"
+      }
+    },
+    {
+      "id": "deepseek-v4-flash",
+      "name": "DeepSeek V4 Flash",
+      "vendor": "DeepSeek",
+      "url": "https://api.deepseek.com/v1/chat/completions",
+      "apiKey": "${DEEPSEEK_API_KEY}",
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 8192,
+      "supportsToolCall": true
+    }
+  ],
+  "availableModels": [
+    "deepseek-v4-pro",
+    "deepseek-v4-flash"
+  ]
+}
+```
+
+**解析优先级（从高到低，当前仅 `lite` / `reasoning` 会走到这个解析链）：**
+
+1. 环境变量显式指定（`CODEBUDDY_SMALL_FAST_MODEL` 对应 `lite`、`CODEBUDDY_BIG_SLOW_MODEL` 对应 `reasoning`）
+2. 当前主模型条目里的 `relatedModels[variant]`
+3. 产品内置的 `defaultRelatedModels[variant]`（**仅对内置模型生效，自定义模型跳过这步**）
+4. 回落到主模型自身
+
+> **子代理模型的取值规则不走 `relatedModels.subagent`**，而是独立的链路：Agent 工具 `model` 参数 > `CODEBUDDY_CODE_SUBAGENT_MODEL` 环境变量 > agent 配置的 `models[0]` > 主模型。
+
+**与环境变量方式的取舍：**
+
+- 想让某主模型在 `lite` / `reasoning` 场景自动切到另一个同厂小模型：在主模型条目里声明 `relatedModels` 最直观，绑定关系跟着模型走。
+- 想让子代理用小模型：目前必须走环境变量 `CODEBUDDY_CODE_SUBAGENT_MODEL`，或在 agent 配置里把小模型写到 `models[0]`——**不是** `relatedModels.subagent`。
+- 想在不同项目里用不同的大小模型组合：用环境变量（`CODEBUDDY_MODEL` / `CODEBUDDY_BIG_SLOW_MODEL` / `CODEBUDDY_SMALL_FAST_MODEL` / `CODEBUDDY_CODE_SUBAGENT_MODEL`），配合项目级 `.env` 切换。
+- 两种方式同时生效时，环境变量优先。
 
 ### 完整示例
 

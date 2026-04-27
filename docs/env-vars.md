@@ -249,6 +249,33 @@ export CODEBUDDY_BASE_URL="https://api.example.com/v1"
 codebuddy --model your-model-name
 ```
 
+#### 对接 DeepSeek 示例
+
+对接任意兼容 Anthropic 协议的第三方模型服务（如 DeepSeek），只需配置 Base URL、API Key 和模型变量，无需额外修改 `models.json`：
+
+```bash
+# 端点与密钥
+export CODEBUDDY_BASE_URL="https://api.deepseek.com"
+export CODEBUDDY_API_KEY="<your-deepseek-api-key>"
+
+# 主 Agent 默认模型
+export CODEBUDDY_MODEL="deepseek-v4-pro"
+
+# 复杂推理使用的大模型
+export CODEBUDDY_BIG_SLOW_MODEL="deepseek-v4-pro"
+
+# 后台/轻量任务使用的小模型
+export CODEBUDDY_SMALL_FAST_MODEL="deepseek-v4-flash"
+
+# 子代理使用的模型（不设置则继承主 Agent）
+export CODEBUDDY_CODE_SUBAGENT_MODEL="deepseek-v4-flash"
+
+# 启动时可通过 --model 显式指定主模型
+codebuddy --model deepseek-v4-pro
+```
+
+> **提示**：以上变量也可以写入 `settings.json` 的 `env` 字段，每个会话自动应用，便于团队统一配置。
+
 ### 中国版配置
 
 ```bash

@@ -281,6 +281,16 @@ CodeBuddy Code 支持几种权限模式，可以在[设置文件](settings.md#�
   `bypassPermissions` 模式应仅在安全、隔离的环境中使用，例如 Docker 容器或 VM。在生产环境或包含敏感数据的系统上使用此模式可能会带来安全风险。
 </Warning>
 
+<Note>
+  **`trustAll` / `trustedDirectories` 不是权限模式替代项。** 这两个字段只影响启动时的**目录信任授权提示**（即"是否信任此目录并允许在其中运行 CodeBuddy"的一次性弹窗），和工具执行时是否弹审批无关。
+
+  - 免除工具审批请设置 `permissions.defaultMode` 或使用 `--permission-mode bypassPermissions` / `-y` / `--dangerously-skip-permissions`
+  - 免除目录信任弹窗才用 `trustAll: true` 或把目录加入 `trustedDirectories`
+  - 两个开关独立；`bypassPermissions` 开着时目录信任弹窗仍会正常出现，反之亦然
+
+  所以"开了 `bypassPermissions` + `trustAll`，其他就不用配"这个说法是不准确的——前者控制工具审批，后者控制目录信任，两者解决的是不同的确认入口。
+</Note>
+
 #### 工作目录
 
 默认情况下，CodeBuddy 可以访问其启动目录中的文件。您可以扩展此访问权限：
