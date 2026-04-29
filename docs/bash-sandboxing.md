@@ -136,6 +136,17 @@ git push
 # 3. 在非 AcceptEdits 模式下的所有命令
 ```
 
+## Bypass 权限模式下的沙箱越权自动放行
+
+当命令尝试越过沙箱边界时（例如写入 `.git/refs/*.lock`、模型带 `dangerouslyDisableSandbox=true` 调用 Bash），沙箱会弹出"是否在沙箱外运行此命令"的二次审批。
+
+从 v2.90.x 起，在 `bypassPermissions` 权限模式下，此类沙箱越权审批会对**非高危命令**自动放行，避免 `cd X && yarn build` 这类日常组合命令反复触发审批：
+
+* ✅ **自动放行**：命令安全等级为 SAFE / LOW / MEDIUM 时，直接以 `allow_once` 继续执行
+* ⛔ **仍需确认**：命令安全等级为 HIGH / CRITICAL 时（如 `rm -rf /`、`chmod 777 /etc` 等），即使在 bypass 模式下也保留交互式审批
+
+该策略与 bypass 模式下对 Bash 危险命令的保护语义一致——`bypassPermissions` 不等于无脑放行，高危操作永远需要显式确认。
+
 ### 安全保障
 
 沙箱自动批准在保持安全的同时提升效率：
