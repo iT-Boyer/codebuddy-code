@@ -274,7 +274,7 @@ LSP 集成提供:
 
 ## 三、插件清单架构（plugin.json）
 
-`.codebuddy-plugin/plugin.json`（或 `.claude-plugin/plugin.json`）文件定义插件的元数据和配置。本节记录所有支持的字段和选项。
+`.codebuddy-plugin/plugin.json`（或 `.workbuddy-plugin/plugin.json`、`.claude-plugin/plugin.json`）文件定义插件的元数据和配置。本节记录所有支持的字段和选项。
 
 清单是可选的。如果省略，CodeBuddy 会自动发现[默认位置](#文件位置参考)中的组件，并从目录名派生插件名称。当需要提供元数据或自定义组件路径时使用清单。
 
@@ -550,7 +550,7 @@ enterprise-plugin/
 └── CHANGELOG.md              # 版本历史
 ```
 
-> **重要**: `.codebuddy-plugin/` 目录包含 `plugin.json` 文件。所有其他目录（`commands/`、`agents/`、`skills/`、`output-styles/`、`hooks/`）必须位于插件根目录，而不是 `.codebuddy-plugin/` 内部。同时兼容 `.claude-plugin/` 目录。
+> **重要**: `.codebuddy-plugin/` 目录包含 `plugin.json` 文件。所有其他目录（`commands/`、`agents/`、`skills/`、`output-styles/`、`hooks/`）必须位于插件根目录，而不是 `.codebuddy-plugin/` 内部。同时兼容 `.workbuddy-plugin/` 与 `.claude-plugin/` 目录。
 
 ### 文件位置参考
 
@@ -855,7 +855,7 @@ CodeBuddy 插件系统在设计上兼容 Claude Code 插件规范，但存在以
 
 | 概念 | Claude Code | CodeBuddy |
 |------|-------------|-----------|
-| 元数据目录 | `.claude-plugin/` | `.codebuddy-plugin/`（优先）或 `.claude-plugin/`（兼容） |
+| 元数据目录 | `.claude-plugin/` | `.codebuddy-plugin/`（优先）、`.workbuddy-plugin/` 或 `.claude-plugin/`（兼容） |
 | 环境变量 | `${CLAUDE_PLUGIN_ROOT}` | `${CODEBUDDY_PLUGIN_ROOT}`（优先）或 `${CLAUDE_PLUGIN_ROOT}`（兼容） |
 | 数据目录变量 | `${CLAUDE_PLUGIN_DATA}` | `${CODEBUDDY_PLUGIN_DATA}`（优先）或 `${CLAUDE_PLUGIN_DATA}`（兼容） |
 
