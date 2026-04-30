@@ -812,6 +812,33 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如：
 - 成功/失败状态
 - 输出或错误消息
 
+## Agent / Skill Frontmatter Hooks
+
+除了全局 `~/.codebuddy/settings.json` 配置的 hooks 外，还可以直接在自定义 agent 的 `.md` 文件或 skill 的 `SKILL.md` 的 YAML frontmatter 里声明 `hooks` 字段。这些 hooks 只在对应的 subagent 或 fork skill 的生命周期内生效，结束后自动清理。
+
+```yaml
+---
+name: my-reviewer
+description: Code reviewer with pre-tool-use guard
+hooks:
+  PreToolUse:
+    - matcher: Bash
+      hooks:
+        - type: command
+          command: ./guard.sh
+          once: true
+  SubagentStop:
+    - hooks:
+        - type: command
+          command: echo "reviewer finished"
+---
+```
+
+- **范围限定**：skill 仅 `context: fork` 时支持 frontmatter hooks（注入路径无清晰生命周期边界，不接入）。
+- **`Stop` 自动转 `SubagentStop`**：agent 里写的 `Stop` event 会被转为 `SubagentStop` 以对齐 subagent 语义。
+- **安全闸门（默认关闭）**：出于安全考虑，来自**非 product 内置**来源的 frontmatter hooks 默认不会被注册，包括用户本地 `.codebuddy/agents|skills/*.md` 以及插件市场分发的 agent/skill。启用需在 `~/.codebuddy/settings.json` 中设置 `"allowUntrustedFrontmatterHooks": true`。只有 product 内置 agent/skill 自动放行。
+- **格式容错**：非法的 hook 定义会被静默丢弃，完全破损的 YAML 会在日志中输出 `Malformed YAML frontmatter in '<path>'` 诊断信息。
+
 ---
 
 通过本文档，你可以了解 CodeBuddy Code 中的 Hook 机制及其配置方式。若需快速实践示例，请继续阅读 [Hook 入门指南](./hooks-guide.md)。
