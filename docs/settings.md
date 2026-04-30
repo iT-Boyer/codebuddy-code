@@ -81,6 +81,7 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 | `memory` | [Experimental] 记忆功能配置，见[记忆功能配置](#记忆功能配置experimental) | `{"enabled": true}` |
 | `trustedDirectories` | 已经信任过的工作目录列表。命中的目录启动时不会再弹"是否信任此目录"的授权提示。通常由首次启动时的弹窗自动写入，也可手动编辑 | `["~/workspace/myproj"]` |
 | `trustAll` | 信任所有工作目录，启动时不再弹"是否信任此目录"的授权提示。**仅免除目录信任授权，不会跳过工具执行权限**——是否弹工具审批仍由 `permissions.defaultMode` / `bypassPermissions` 模式决定，与本字段相互独立 | `true` |
+| `gateway` | Remote Gateway 配置，见 [Gateway 配置](#gateway-配置) | `{"runTimeoutMs": 1800000}` |
 
 ### 权限设置
 
@@ -233,6 +234,50 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 ```
 
 匹配这些模式的文件将对 CodeBuddy Code 完全不可见，防止任何敏感数据的意外泄露。
+
+## Gateway 配置
+
+`gateway` 字段配置 Remote Gateway（`--serve` 模式下 HTTP/SSE 对外暴露 `/api/v1/runs` 等端点）的行为。
+
+```json
+{
+  "gateway": {
+    "auth": "none",
+    "maxConnections": 5,
+    "tokenTtlMs": 86400000,
+    "runTimeoutMs": 1800000
+  }
+}
+```
+
+| 字段 | 描述 | 默认 |
+|:-----|:-----|:-----|
+| `auth` | 认证模式。`"password"` 要求客户端携带密码，`"none"` 不做认证（仅建议 loopback 使用） | `"none"` |
+| `password` | `auth: "password"` 时的密码。为空首次启动会自动生成并打印到日志 | 自动生成 |
+| `corsOrigins` | 允许跨域访问 Gateway 的额外 Origin 列表（无需包含 loopback，loopback 自动放行） | `[]` |
+| `maxConnections` | ACP 协议最大并发连接数。环境变量 `CODEBUDDY_ACP_MAX_CONNECTIONS` 优先级更高 | `5` |
+| `tokenTtlMs` | ACP session token 有效期（毫秒）。环境变量 `CODEBUDDY_ACP_TOKEN_TTL_MS` 优先级更高 | `86400000`（24 小时）|
+| `runTimeoutMs` | `/api/v1/runs` 任务执行超时（毫秒）。超时返回 `{code:'EXECUTION_ERROR', message:'Task timed out after Xmin'}` | `1800000`（30 分钟）|
+
+### `runTimeoutMs` 覆盖优先级
+
+长任务（如复杂 agent 多轮搜索、大文件处理）可能超过默认 30 分钟，支持两种覆盖方式：
+
+1. **HTTP 请求头 `X-Codebuddy-Run-Timeout`**（毫秒数）— **针对单次请求覆盖**，优先级最高
+2. **`settings.json` 里 `gateway.runTimeoutMs`** — 进程级默认值
+3. **内置默认值** — 30 分钟
+
+示例：
+
+```bash
+# 单次请求给 60 分钟
+curl -X POST http://127.0.0.1:7890/api/v1/runs \
+  -H "Content-Type: application/json" \
+  -H "X-Codebuddy-Run-Timeout: 3600000" \
+  -d '{"id":"run-1","type":"message","payload":{"text":"..."}}'
+```
+
+设为 `0` 或负数关闭超时保护（不建议，长任务未结束会一直占用 SSE 长连接）。
 
 ## 子代理配置
 
