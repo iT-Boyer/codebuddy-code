@@ -7,6 +7,12 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.94.4] - 2026-05-01
+
+### 🐛 问题修复
+
+- **自定义模型兼容性**：修复自定义模型（如 `custom-local:xxx`）请求中残留 Anthropic 风格字段（`verbosity`、`reasoning_summary`、`reasoning_effort`）导致第三方 OpenAI 兼容接口返回 400 的问题
+
 ## [2.94.3] - 2026-04-29
 
 ### 🔧 功能改进
