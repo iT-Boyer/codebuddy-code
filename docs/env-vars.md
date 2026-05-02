@@ -85,6 +85,7 @@ CodeBuddy Code 支持通过环境变量来控制其行为。这些变量可以�
 | `MCP_TIMEOUT` | MCP 服务器连接的超时时间（毫秒） |
 | `MCP_TOOL_TIMEOUT` | MCP 工具执行的超时时间（毫秒） |
 | `MAX_MCP_OUTPUT_TOKENS` | MCP 工具响应中允许的最大 token 数（默认：20000） |
+| `CODEBUDDY_DISABLE_MCP_LARGE_OUTPUT_FILES` | 设为 `1` 时，MCP 超大响应不落盘（跳过 `~/.codebuddy/projects/.../tool-results/` 文件），始终走内容截断降级 |
 
 ## 性能和输出
 

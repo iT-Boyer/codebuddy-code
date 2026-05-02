@@ -258,6 +258,7 @@
   * 配置作用域
   * 安全审批机制
   * 工具权限管理
+  * 超大响应处理
 
 ### [Bash Sandboxing 沙箱功能](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/bash-sandboxing.md)
 
