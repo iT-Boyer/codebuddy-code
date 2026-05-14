@@ -276,6 +276,10 @@ Hooks 允许在特定事件发生时自动执行操作。命令通过标准输�
 }
 ```
 
+插件 `hooks/hooks.json` 中的 hooks 在插件启用时自动与用户和项目级 hooks **合并**（不会覆盖），并且**不**受 `allowUntrustedFrontmatterHooks` 闸门约束（该闸门只针对 Agent / Skill frontmatter 中声明的 hooks）。
+
+除了 `command`，hook 也支持 `type: prompt`（小模型语义判定）、`type: agent`（subagent 验证）、`type: http`（POST/PUT/PATCH 到指定 URL）三种执行方式，详见 [Hooks 文档](hooks.md)。如果你的插件还需要随 Skill 一起携带 frontmatter hooks，请参考 [Skills 文档 - 在 Skill 中配置 Hooks](skills.md#在-skill-中配置-hooks)（注意此路径受安全闸门约束）。
+
 详细说明请参考 [Hooks 文档](hooks.md)。
 
 ### 添加 LSP 服务器

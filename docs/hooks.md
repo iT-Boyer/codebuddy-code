@@ -9,7 +9,8 @@ Hook（钩子）允许你在 CodeBuddy Code 的会话生命周期内插入自定
 
 ## 功能概览
 
-- 完整支持 Claude Code Hooks 九大事件：`PreToolUse`、`PostToolUse`、`Notification`、`UserPromptSubmit`、`Stop`、`SubagentStop`、`PreCompact`、`SessionStart`、`SessionEnd`。
+- 完整支持 Hook 事件家族（27+ 种），覆盖工具生命周期（`PreToolUse` / `PostToolUse` / `PostToolUseFailure`）、会话与子代理（`SessionStart` / `SessionEnd` / `Stop` / `SubagentStart` / `SubagentStop` / `StopFailure`）、用户交互（`UserPromptSubmit` / `Notification` / `PermissionRequest` / `PermissionDenied` / `Elicitation` / `ElicitationResult`）、上下文（`PreCompact` / `PostCompact` / `InstructionsLoaded` / `ConfigChange`）、任务与团队（`TaskCreated` / `TaskCompleted` / `TeammateIdle`）、文件与环境（`FileChanged` / `CwdChanged` / `WorktreeCreate` / `WorktreeRemove`）以及启动/维护（`Setup`）。完整事件清单见[插件参考的事件表](./plugins-reference.md#3-hooks钩子)。
+- 在自定义 Agent / Skill 的 frontmatter 里直接声明 hooks，scope 与 subagent 生命周期绑定（详见[本文末尾章节](#agent--skill-frontmatter-hooks)）。
 - 支持基于正则表达式的 matcher，可按工具名称或事件上下文筛选执行。
 - 自动注入 `session_id`、会话转录文件、当前工作目录等上下文信息。
 - 支持退出码与 JSON 输出双模式，完全复刻 Claude Code 的决策语义。
@@ -814,7 +815,11 @@ MCP 工具遵循 `mcp__<server>__<tool>` 模式，例如：
 
 ## Agent / Skill Frontmatter Hooks
 
-除了全局 `~/.codebuddy/settings.json` 配置的 hooks 外，还可以直接在自定义 agent 的 `.md` 文件或 skill 的 `SKILL.md` 的 YAML frontmatter 里声明 `hooks` 字段。这些 hooks 只在对应的 subagent 或 fork skill 的生命周期内生效，结束后自动清理。
+除了在 `~/.codebuddy/settings.json` 中全局配置 hooks 外，还可以直接在自定义 Agent 的 `.md` 文件或 Skill 的 `SKILL.md` 的 YAML frontmatter 里声明 `hooks` 字段。这种方式让 Hook 与 Agent / Skill 一起作为"原子单位"分发，scope 自动随 subagent 生命周期开闭，不污染主会话。
+
+### 字段格式
+
+`hooks` 字段结构和 settings.json 完全一致——按事件名分组，每个事件下若干个 `{matcher?, hooks[]}` 配置；hook `type` 支持 `command` / `prompt` / `agent` / `http` 四种：
 
 ```yaml
 ---
@@ -831,13 +836,54 @@ hooks:
     - hooks:
         - type: command
           command: echo "reviewer finished"
+        - type: http
+          url: https://example.com/notify
+          method: POST
 ---
 ```
 
-- **范围限定**：skill 仅 `context: fork` 时支持 frontmatter hooks（注入路径无清晰生命周期边界，不接入）。
-- **`Stop` 自动转 `SubagentStop`**：agent 里写的 `Stop` event 会被转为 `SubagentStop` 以对齐 subagent 语义。
-- **安全闸门（默认关闭）**：出于安全考虑，来自**非 product 内置**来源的 frontmatter hooks 默认不会被注册，包括用户本地 `.codebuddy/agents|skills/*.md` 以及插件市场分发的 agent/skill。启用需在 `~/.codebuddy/settings.json` 中设置 `"allowUntrustedFrontmatterHooks": true`。只有 product 内置 agent/skill 自动放行。
-- **格式容错**：非法的 hook 定义会被静默丢弃，完全破损的 YAML 会在日志中输出 `Malformed YAML frontmatter in '<path>'` 诊断信息。
+### 生命周期与作用域
+
+- **范围限定**：Skill 仅 `context: fork` 时支持 frontmatter hooks（注入路径无清晰生命周期边界，不接入）；自定义 Agent 总是支持。
+- **自动注册/清理**：subagent 启动时把 frontmatter hooks 注册到 `ScopedHookRegistry`，subagent 退出时自动注销。Hooks 仅对该 subagent 自身的工具调用 / 生命周期事件生效。
+- **`Stop` → `SubagentStop` 重写**：在 frontmatter 中写 `Stop` 事件会被自动重写为 `SubagentStop`——subagent 完成时不会触发主会话的 `Stop`，写 `Stop` 是想表达"subagent 自己结束"的语义。
+- **与全局 hooks 合并**：相同事件下，frontmatter hooks 与 `settings.json` / 插件 `hooks/hooks.json` 会**叠加**（不覆盖），全部并行触发。
+
+### 安全闸门（`allowUntrustedFrontmatterHooks`）
+
+frontmatter hooks 可以静默触发 Shell 命令，因此**来自非内置来源的 frontmatter hooks 默认不会被注册**：
+
+| 来源 | 默认是否注册 |
+| --- | --- |
+| Product 内置 Agent / Skill | ✅ 自动放行 |
+| `.codebuddy/agents/*.md`（用户/项目本地 Agent） | ❌ 默认拒绝 |
+| `.codebuddy/skills/SKILL.md`（用户/项目本地 Skill） | ❌ 默认拒绝 |
+| 插件市场分发的 Agent / Skill | ❌ 默认拒绝 |
+| 插件 `hooks/hooks.json`（不是 frontmatter） | ✅ 不受闸门约束 |
+
+需要启用时，在 `~/.codebuddy/settings.json` 设置：
+
+```json
+{
+  "allowUntrustedFrontmatterHooks": true
+}
+```
+
+被闸门拦截时 CLI 会输出 warning：
+
+```
+[AgentTask] Frontmatter hooks from skill 'xxx' skipped
+(source not admin-trusted; enable `allowUntrustedFrontmatterHooks` in settings to allow)
+```
+
+### 容错与诊断
+
+- **静默丢弃非法定义**：单条 hook 不符合 schema 时只跳过该条，不影响整段 hooks 解析；warning 中包含 `event 'YYY' invalid: <详细原因>` 便于定位。
+- **未知事件名**：会被 warning 跳过（`unknown event 'XXX'`），不会让整个 frontmatter 报废。
+- **YAML 完全破损**：日志会输出 `Malformed YAML frontmatter in '<path>'`。
+- **运行时调试**：`CODEBUDDY_DEBUG=1` 启动后可以看到 `[ScopedHookRegistry] registered N hook config(s) for scope '<sessionId>' (...)` 这样的注册日志，确认 hooks 是否就位。
+
+> 在 Skill 中使用 frontmatter hooks 的完整示例见 [Skills 文档 - 在 Skill 中配置 Hooks](./skills.md#在-skill-中配置-hooks)。
 
 ---
 

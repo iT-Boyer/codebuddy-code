@@ -84,6 +84,8 @@ allowed-tools: Read, Write, Bash, WebFetch
 | `user-invocable` | 否 | 设置为 `false` 时，Skill 从 `/` 菜单中隐藏，仅供 AI 内部调用或其他 Skill 引用，默认 `true` | `false` |
 | `context` | 否 | 设置为 `fork` 时，Skill 在独立的 subagent 上下文中执行 | `fork` |
 | `agent` | 否 | 指定 subagent 类型，仅在 `context: fork` 时有效 | `Explore` |
+| `model` | 否 | 指定 Skill 执行时使用的模型（仅 `context: fork` 时生效，未配置时回退到 agent 默认模型） | `claude-sonnet-4` |
+| `hooks` | 否 | 在 SKILL.md 中声明 Skill 专属的 Hooks，仅 `context: fork` 时生效，详见 [在 Skill 中配置 Hooks](#在-skill-中配置-hooks) | 见下文 |
 
 ## 变量占位符
 
@@ -205,6 +207,95 @@ user-invocable: false
 4. 结果返回主对话
 
 > **注意**：`context: fork` 只适用于包含明确任务的 Skill。仅有指导方针没有具体任务时，不会产生有意义的输出。
+
+## 在 Skill 中配置 Hooks
+
+> **版本要求**：Skill frontmatter `hooks` 字段需要 CodeBuddy Code 支持 Frontmatter Hooks 的版本（Beta）。
+
+除了在 `~/.codebuddy/settings.json` 中全局配置 Hooks，Skill 还可以直接在 SKILL.md 的 frontmatter 里声明 `hooks` 字段，把 Hook 与 Skill 自身打包在一起。这对于 fork 类 Skill 尤其有用——可以在 fork subagent 内部加守卫、日志、回调，且不污染主会话。
+
+### 适用范围
+
+- **仅 `context: fork` 生效**：注入路径（默认 inline 模式）的 Skill 没有清晰的生命周期边界，frontmatter hooks 会被解析但不会注册到运行时。
+- **生命周期与 fork subagent 绑定**：fork subagent 启动时注册 hooks，结束时自动清理，不影响主会话和其他 Skill。
+- **`Stop` 自动转 `SubagentStop`**：在 frontmatter 中写 `Stop` event 会被自动重写为 `SubagentStop`，对齐 subagent 完成的真实事件。
+
+### 字段格式
+
+`hooks` 字段的结构和 `settings.json` 中的 `hooks` 完全一致——按事件名分组、每条配置可带 `matcher` 和 `hooks[]` 数组：
+
+```yaml
+---
+name: secure-reviewer
+description: 代码审查 Skill，在执行前检查文件白名单
+context: fork
+agent: Explore
+hooks:
+  PreToolUse:
+    - matcher: "Read|Glob|Grep"
+      hooks:
+        - type: command
+          command: ${CODEBUDDY_SKILL_DIR}/scripts/check-paths.sh
+          timeout: 10
+  PostToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: prompt
+          prompt: "检查 Bash 输出是否包含敏感信息，发现则在 reason 字段说明。"
+  Stop:  # 自动重写为 SubagentStop
+    - hooks:
+        - type: command
+          command: echo "review skill finished" >> ${CODEBUDDY_PROJECT_DIR}/.cbc-review.log
+---
+
+请审查 $ARGUMENTS 中提到的文件...
+```
+
+支持的 hook `type`：
+
+- `command`：执行 Shell 命令（含 `shell: bash | powershell`、`timeout`、`if`、`once`、`async` 等可选字段）
+- `prompt`：交给小模型（默认 Haiku 级）做语义判定
+- `agent`：起一个 subagent 做更复杂的判定，可以指定 `agentType` / `model`
+- `http`：把事件 payload 通过 POST/PUT/PATCH 发到指定 URL
+
+完整字段语义请参考 [Hook 参考指南](./hooks.md)。
+
+### 安全闸门：admin-trusted
+
+出于安全考虑，**来自非内置来源的 Skill frontmatter hooks 默认不会被注册**。当前所有通过 `.codebuddy/skills/`、项目本地、插件市场加载的 Skill 都属于"非可信来源"——它们可以静默触发 Shell 命令，因此需要用户显式同意。
+
+启用方式：在 `~/.codebuddy/settings.json` 中设置
+
+```json
+{
+  "allowUntrustedFrontmatterHooks": true
+}
+```
+
+启用后所有来源的 Skill / Agent frontmatter hooks 才会被注册；否则 CLI 会输出类似下面的 warning 并跳过该 Skill 的 hooks：
+
+```
+[AgentTask] Frontmatter hooks from skill 'secure-reviewer' skipped
+(source not admin-trusted; enable `allowUntrustedFrontmatterHooks` in settings to allow)
+```
+
+> 内置 product-bundled 的 Skill 不受此闸门约束，自动放行。Plugin 通过 `hooks/hooks.json` 配置的 hooks 走另一条路径，**不**受该闸门控制。
+
+### 与全局 hooks 的合并
+
+Skill frontmatter hooks 和 `settings.json` 中的全局 hooks 是**叠加合并**关系——同一事件下两边的所有匹配 hooks 都会被并行触发，不存在覆盖。区别在于：
+
+| 来源 | 作用域 | 受 admin-trusted 闸门约束 |
+| --- | --- | --- |
+| `settings.json` (全局/项目/local) | 整个会话 | 否 |
+| Plugin `hooks/hooks.json` | 整个会话（插件启用时） | 否 |
+| Agent `.md` frontmatter | 该 subagent 生命周期 | 是 |
+| Skill `SKILL.md` frontmatter（仅 fork） | 该 fork subagent 生命周期 | 是 |
+
+### 调试
+
+- 启动时设置 `CODEBUDDY_DEBUG=1`，可以在日志看到 `[ScopedHookRegistry] registered N hook config(s) for scope ...` 等注册行。
+- frontmatter 里非法的 hook 定义会被静默丢弃，但会在日志输出 `[parseFrontmatterHooks] skill 'xxx': event 'YYY' invalid: ...`，仔细看日志即可定位。
 
 ## 使用示例
 

@@ -306,6 +306,44 @@ Windows/macOS 需要替换为 `powershell` 或 `osascript` 的通知命令。
 }
 ```
 
+### 在 Skill 中使用 Hooks（frontmatter）
+
+如果你想把 Hook 与某个具体的 Skill 一起分发——例如让 `code-reviewer` Skill 在执行任何 `Bash` 命令前先做白名单检查——可以直接在 SKILL.md 的 frontmatter 中声明 `hooks`，作用域会自动随该 fork subagent 的生命周期开闭，**不影响主会话和其他 Skill**。
+
+> 仅 `context: fork` 的 Skill 支持 frontmatter hooks。注入式（默认）Skill 没有清晰的生命周期边界，frontmatter hooks 会被解析但不会注册。
+
+```yaml
+---
+name: code-reviewer
+description: 代码审查 Skill，执行前检查 Bash 命令白名单
+context: fork
+agent: Explore
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: ${CODEBUDDY_SKILL_DIR}/scripts/check-bash.sh
+          timeout: 5
+  Stop:  # 自动重写为 SubagentStop
+    - hooks:
+        - type: command
+          command: echo "review done at $(date)" >> ${CODEBUDDY_PROJECT_DIR}/.cbc-review.log
+---
+
+请审查 $ARGUMENTS 涉及的代码...
+```
+
+**启用前**：在 `~/.codebuddy/settings.json` 中开启闸门（默认关闭，所有非内置来源的 frontmatter hooks 都会被静默跳过）：
+
+```json
+{
+  "allowUntrustedFrontmatterHooks": true
+}
+```
+
+更详细的字段语义、安全闸门与作用域规则见 [Skills 文档 - 在 Skill 中配置 Hooks](./skills.md#在-skill-中配置-hooks) 与 [Hook 参考指南 - Frontmatter Hooks](./hooks.md#agent--skill-frontmatter-hooks)。
+
 ## 最佳实践与建议
 
 1. **小步验证**：先从日志类 hook 入手再逐步添加高风险操作。

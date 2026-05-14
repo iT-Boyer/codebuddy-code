@@ -138,6 +138,17 @@ disallowedTools: Write, Edit
 - `prompt`：使用 LLM 评估提示词（使用 `$ARGUMENTS` 占位符获取上下文）
 - `agent`：运行带工具的代理验证器，用于复杂验证任务
 
+**与 Skill / Agent frontmatter hooks 的区别**:
+
+插件可以通过两条不同的路径携带 hooks：
+
+| 路径 | 作用域 | 安全闸门 |
+| --- | --- | --- |
+| `hooks/hooks.json`（本节描述） | 整个会话（插件启用时） | 不受 `allowUntrustedFrontmatterHooks` 约束，启用插件即生效 |
+| `agents/*.md` 或 `skills/SKILL.md` 中的 `hooks` frontmatter | 仅在该 subagent / fork skill 生命周期内 | 受 `allowUntrustedFrontmatterHooks` 闸门约束，默认拒绝；用户需在 `settings.json` 显式开启 |
+
+由于 frontmatter hooks 受安全闸门拦截，插件分发的 Skill / Agent 如果依赖 frontmatter hooks 才能正常工作，应在插件 README 中明确告知用户开启 `allowUntrustedFrontmatterHooks` 设置。详见 [Hook 参考指南 - Frontmatter Hooks](./hooks.md#agent--skill-frontmatter-hooks)。
+
 ### 4. MCP Servers（MCP 服务器）
 
 插件可以捆绑 Model Context Protocol (MCP) 服务器，将 CodeBuddy 与外部工具和服务连接。
