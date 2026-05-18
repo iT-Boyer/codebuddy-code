@@ -7,6 +7,24 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.97.3] - 2026-05-19
+
+### 🔧 功能改进
+
+- **MCP 工具调用透传 Model ID**：MCP 工具调用时自动将当前模型 ID 透传到下游 MCP Server 的 HTTP 请求头（`X-Model-ID`），便于下游服务识别调用来源模型
+
+### 🐛 修复
+
+- **专家团子智能体重名**：修复专家团中子智能体重名导致 spawn 失败的问题
+- **团队名冲突**：团队名冲突时自动重命名，inbox 轮询增加重试机制，提升团队协作稳定性
+- **遥测数据准确性**：修复 `chat_user_action` 上报时 `requestModelName` 字段错误的问题
+- **computer-use macOS Retina 坐标修复**：修复 macOS Retina 屏幕下 computer-use 坐标偏移与 scroll 操作异常
+- **团队会话取消**：修复团队会话取消后队列残留拉活与列表状态闪回的问题
+- **PowerShell 防误执行**：阻止 cmd 语法误入 PowerShell 执行，避免跨 shell 语法错误
+- **终端按键兼容性**：修复 SS3 方向键及 Ghostty 下 Shift+Enter 按键无响应的问题
+- **MaxToken 压缩卡死**：修复 MaxToken 压缩取消后 ACP `forwardingPromise` 卡死的问题
+- **历史回放压缩过滤**：修复消息压缩记录持久化及回放时 `<cb_summary>` 标签未过滤的问题
+
 ## [2.97.2] - 2026-05-16
 
 ### 🔧 功能改进
