@@ -287,6 +287,7 @@ CBC 增强：
 | GET | `/api/v1/plugins/marketplaces` | 列出已配置的插件市场 |
 | POST | `/api/v1/plugins/marketplaces` | 添加插件市场 |
 | POST | `/api/v1/plugins/marketplaces/browse` | 浏览市场中的可用插件 |
+| POST | `/api/v1/plugins/marketplaces/update` | 更新市场（同步远端仓库内容） |
 | DELETE | `/api/v1/plugins/marketplaces/:name` | 删除插件市场 |
 
 ### 配置管理
@@ -544,6 +545,11 @@ curl -X POST http://127.0.0.1:8080/api/v1/plugins/marketplaces \
 
 # 浏览市场中的插件
 curl -X POST http://127.0.0.1:8080/api/v1/plugins/marketplaces/browse \
+  -H "Content-Type: application/json" \
+  -d '{"marketplace": "my-marketplace"}'
+
+# 更新市场（真正从远端拉取最新内容）
+curl -X POST http://127.0.0.1:8080/api/v1/plugins/marketplaces/update \
   -H "Content-Type: application/json" \
   -d '{"marketplace": "my-marketplace"}'
 
