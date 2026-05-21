@@ -714,6 +714,19 @@
 
 ## 配置
 
+### [.codebuddy 目录结构说明](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/codebuddy-dir.md)
+
+* 全局目录 `~/.codebuddy/`
+  * 核心配置文件（settings.json、CODEBUDDY.md、mcp.json）
+  * 用户级扩展目录（agents/、rules/、skills/）
+  * 运行时数据目录
+* 项目目录 `.codebuddy/`
+  * 配置文件（settings.json、settings.local.json、CODEBUDDY.md）
+  * 项目级扩展目录（agents/、rules/、skills/、commands/）
+* 配置优先级
+* 记忆加载顺序
+* 版本控制建议
+
 ### [设置配置](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/settings.md)
 
 * 配置文件
@@ -1063,12 +1076,12 @@
 
 ## 文档统计
 
-* **总计文档页面**: 46
+* **总计文档页面**: 47
 * **文档分类**: 5 个主要类别
   * 快速开始 (6 个页面)
   * 构建与扩展 (16 个页面)
   * SDK (9 个页面)
-  * 配置 (10 个页面)
+  * 配置 (11 个页面)
   * 参考 (5 个页面)
 
 ---
