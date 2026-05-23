@@ -146,6 +146,24 @@ CodeBuddy Code 支持通过环境变量来控制其行为。这些变量可以�
 | `DISABLE_AUTOUPDATER` | 设置为 `1` 禁用自动更新 |
 | `DISABLE_FEEDBACK_COMMAND` | 设置为 `1` 禁用 `/feedback` 命令 |
 
+### OpenTelemetry 自定义上报（traces）
+
+CodeBuddy Code 支持把内部 traces 通过 OTLP 协议上报到用户自有的 Collector，环境变量遵循 [OpenTelemetry 规范](https://opentelemetry.io/docs/specs/otel/protocol/exporter/)。详细使用方式见 [Monitoring](monitoring.md)。
+
+| 环境变量 | 说明 |
+|---------|------|
+| `CODEBUDDY_CODE_ENABLE_TELEMETRY` | 设置为 `1` 启用 OTel 自定义上报；为兼容从 Claude Code 迁移的客户，`CLAUDE_CODE_ENABLE_TELEMETRY` 同样生效 |
+| `OTEL_TRACES_EXPORTER` | `otlp`（默认）/ `console`（输出到日志，便于调试）/ `none`（关闭） |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | 通用 OTLP endpoint，工具会自动追加 `/v1/traces` |
+| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | traces 专用 endpoint，作为完整 URL 使用，优先级高于通用变量 |
+| `OTEL_EXPORTER_OTLP_HEADERS` | OTLP 请求头，格式 `k1=v1,k2=v2`，value 支持 URL 编码 |
+| `OTEL_EXPORTER_OTLP_TRACES_HEADERS` | traces 专用请求头，优先级高于通用变量 |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | 仅支持 `http/protobuf`（默认）；其他值（如 `grpc`、`http/json`）会回退并打告警 |
+| `OTEL_SERVICE_NAME` | 覆盖默认 `service.name` |
+| `OTEL_RESOURCE_ATTRIBUTES` | 资源属性，格式 `k1=v1,k2=v2`，会合并进 trace resource |
+
+> 当 `DISABLE_TELEMETRY=1` 时，无论上述变量如何设置，OTel 上报均关闭。
+
 ## 任务和后台工作
 
 | 环境变量 | 说明 |
