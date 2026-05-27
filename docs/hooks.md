@@ -1,9 +1,9 @@
 # Hook 参考指南
 
-> **版本要求**：本文档针对 CodeBuddy Code v1.16.0 及以上版本中提供的 Claude Code Hooks 兼容实现。
+> **版本要求**：本文档针对 CodeBuddy Code v1.16.0 及以上版本中提供的 Hooks 实现。
 > **功能状态**：Hook 功能当前处于 **Beta** 阶段，接口和行为可能在未来版本中调整。
 
-Hook（钩子）允许你在 CodeBuddy Code 的会话生命周期内插入自定义脚本或命令，实现自动化校验、环境初始化、合规检查等高级能力。我们的实现完全兼容 Claude Code Hooks 规范，支持相同的事件类型、输入输出结构以及安全特性。
+Hook（钩子）允许你在 CodeBuddy Code 的会话生命周期内插入自定义脚本或命令，实现自动化校验、环境初始化、合规检查等高级能力。
 
 ---
 
@@ -13,7 +13,7 @@ Hook（钩子）允许你在 CodeBuddy Code 的会话生命周期内插入自定
 - 在自定义 Agent / Skill 的 frontmatter 里直接声明 hooks，scope 与 subagent 生命周期绑定（详见[本文末尾章节](#agent--skill-frontmatter-hooks)）。
 - 支持基于正则表达式的 matcher，可按工具名称或事件上下文筛选执行。
 - 自动注入 `session_id`、会话转录文件、当前工作目录等上下文信息。
-- 支持退出码与 JSON 输出双模式，完全复刻 Claude Code 的决策语义。
+- 支持退出码与 JSON 输出双模式，提供清晰的决策语义。
 - 支持 CLI `/hooks` 面板进行图形化配置，所有外部修改需在面板审核后生效，保障安全。
 - 钩子脚本在 60 秒超时后自动终止，不影响其他 hook 执行。
 
@@ -155,11 +155,13 @@ Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
 
 > **支持的事件**：目前仅支持 `Stop`、`UserPromptSubmit` 和 `PreToolUse` 三种事件。
 
+> **会话级捷径**：内置斜杠命令 [`/goal`](./goal.md) 是 prompt-based Stop hook 的开箱即用封装——直接输入 `/goal <condition>` 即可让 CodeBuddy 持续工作直到条件满足，无需手写 hook 配置。如果你的判定逻辑可以靠条件文本表达，优先用 `/goal`；只有需要更复杂的 prompt 编排或跨多事件协作时才回到本节自己写 prompt hook。
+
 ### 基于提示词的 hooks 如何工作
 
 基于提示词的 hooks 不是执行 bash 命令，而是：
 
-1. 将 hook 输入和你的提示词发送给快速 LLM（Haiku）
+1. 将 hook 输入和你的提示词发送给快速小模型（绑定到 `lite` 槽位的小模型，按 model provider 分别映射）
 2. LLM 使用包含决策的结构化 JSON 响应
 3. CodeBuddy Code 自动处理决策
 
@@ -216,7 +218,8 @@ LLM 必须使用包含以下内容的 JSON 响应：
 ```jsonc
 {
   "ok": true | false,
-  "reason": "Explanation for the decision"  // 当 ok 为 false 时必需
+  "reason": "Explanation for the decision",  // 当 ok 为 false 时必需
+  "impossible": false                          // 可选，仅 Stop 事件下生效
 }
 ```
 
@@ -224,6 +227,9 @@ LLM 必须使用包含以下内容的 JSON 响应：
 
 - `ok`：`true` 允许操作，`false` 阻止操作
 - `reason`：当 `ok` 为 `false` 时必需，显示给 CodeBuddy 的解释
+- `impossible`：可选布尔值，仅 `Stop` hook 下有意义。`{ok: false, impossible: true}` 表示评估器判断"在当前会话里这个目标根本不可能完成"（条件自相矛盾、依赖资源不可用、模型已穷尽合理尝试）。CodeBuddy 不再继续循环，UI 显示"无法达成"终态。普通 `{ok: false}` 仍按"未达成、继续工作"处理。
+
+**reason 注入 history 的语义**：`Stop` hook 返回 `{ok: false}` 时，`reason` 文本不是简单地"显示给 CodeBuddy"——它会以 `isMeta=true` 的内部 user message 形式注入到对话 history 中，让主模型在下一轮看到评估器的视角，从而精准补做欠缺的部分。这是 prompt-based Stop hook 能驱动多轮迭代收敛的核心机制（`/goal` 命令底层就是依赖这条链路）。
 
 ### 示例：智能 Stop Hook
 
@@ -374,6 +380,8 @@ LLM 必须使用包含以下内容的 JSON 响应：
 ### Stop
 
 在主 CodeBuddy Code 代理完成响应时运行。如果停止是由于用户中断而发生的，则不会运行。
+
+> **会话级捷径**：内置斜杠命令 [`/goal`](./goal.md) 是 session-scoped prompt-based Stop hook 的封装——`/goal <condition>` 一行即可注册一个让 CodeBuddy 持续工作到条件满足为止的 Stop hook，并自动处理三态评估（达成 / 未达成继续 / 不可达成）、turn 计数、token 统计、`/resume` 自动恢复等细节。需要会话级"持续工作直到 X"时优先考虑 `/goal`，不必手写 hook 配置。
 
 ### SubagentStop
 
