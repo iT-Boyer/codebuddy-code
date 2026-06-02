@@ -266,13 +266,15 @@ CBC 增强：
 | POST | `/api/v1/acp` | 发送 JSON-RPC 请求（newSession、prompt、cancelRun 等） |
 | DELETE | `/api/v1/acp` | 断开连接 |
 
-### 文件变更（Checkpoint）
+### 文件变更（Checkpoint）— Internal
 
 | 方法 | 端点 | 说明 |
 |------|------|------|
-| GET | `/api/v1/file-changes/diff?path=...` | 获取单个文件的 diff 内容 |
-| GET | `/api/v1/file-changes/checkpoints` | 列出可回退的 checkpoint |
-| POST | `/api/v1/file-changes/revert` | 撤回文件变更或回退到 checkpoint |
+| POST | `/internal/file-changes/diff` | 获取单个文件的 diff 内容 |
+| POST | `/internal/file-changes/checkpoints` | 列出可回退的 checkpoint |
+| POST | `/internal/file-changes/revert` | 撤回文件变更或回退到 checkpoint |
+
+> **注意**：这些是内部端点，无稳定性保证，仅供 Web UI 消费。
 
 ### 插件管理
 
@@ -480,31 +482,35 @@ curl -X POST http://127.0.0.1:8080/api/v1/sessions/SESSION_ID/rename \
 | `*` | 返回所有工作空间的会话 |
 | `/path/to/workspace` | 返回指定工作目录的会话 |
 
-### 文件变更管理
+### 文件变更管理（Internal）
 
 ```bash
 # 获取文件 diff（需要文件在 checkpoint 中被跟踪）
-curl "http://127.0.0.1:8080/api/v1/file-changes/diff?path=/path/to/file.ts"
-# 响应: {"path": "/path/to/file.ts", "oldText": "...", "newText": "..."}
+curl -X POST http://127.0.0.1:8080/internal/file-changes/diff \
+  -H "Content-Type: application/json" \
+  -d '{"path": "/path/to/file.ts"}'
+# 响应: {"data": {"path": "/path/to/file.ts", "oldText": "...", "newText": "..."}}
 
 # 列出可回退的 checkpoint
-curl http://127.0.0.1:8080/api/v1/file-changes/checkpoints
-# 响应: {"checkpoints": [{"id": "xxx", "label": "...", "createdAt": 1234567890, "files": [...], "additions": 5, "deletions": 2}]}
+curl -X POST http://127.0.0.1:8080/internal/file-changes/checkpoints \
+  -H "Content-Type: application/json" \
+  -d '{}'
+# 响应: {"data": {"checkpoints": [{"id": "xxx", "label": "...", "createdAt": 1234567890, "files": [...], "additions": 5, "deletions": 2}]}}
 
 # 按文件撤回变更
-curl -X POST http://127.0.0.1:8080/api/v1/file-changes/revert \
+curl -X POST http://127.0.0.1:8080/internal/file-changes/revert \
   -H "Content-Type: application/json" \
   -d '{"paths": ["/path/to/file.ts"]}'
-# 响应: {"success": true, "revertedFiles": ["/path/to/file.ts"]}
+# 响应: {"data": {"success": true, "revertedFiles": ["/path/to/file.ts"]}}
 
 # 回退到指定 checkpoint
-curl -X POST http://127.0.0.1:8080/api/v1/file-changes/revert \
+curl -X POST http://127.0.0.1:8080/internal/file-changes/revert \
   -H "Content-Type: application/json" \
   -d '{"checkpointId": "checkpoint-uuid", "scope": "CodeAndConversation"}'
 # scope 可选值: "Code"（仅回退文件）, "Conversation"（仅回退对话）, "CodeAndConversation"（全部回退）
 
 # 撤回全部变更（回退到最早的 checkpoint）
-curl -X POST http://127.0.0.1:8080/api/v1/file-changes/revert \
+curl -X POST http://127.0.0.1:8080/internal/file-changes/revert \
   -H "Content-Type: application/json" \
   -d '{}'
 ```
