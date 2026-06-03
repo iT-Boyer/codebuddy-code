@@ -222,7 +222,8 @@ CodeBuddy Code 支持把内部 traces 通过 OTLP 协议上报到用户自有的
 
 | 环境变量 | 说明 |
 |---------|------|
-| `CODEBUDDY_DEBUG` | 设置为 `1` 启用调试模式 |
+| `CODEBUDDY_DEBUG` | 设置为 `1`/`true`/`yes`/`on` 启用调试模式（等同于 `--debug`）|
+| `CODEBUDDY_DEBUG_SDK` | 设置为 `1`/`true`/`yes`/`on` 启用 SDK 调试 |
 | `CODEBUDDY_DEBUG_REQUEST` | 设置为 `1` 启用请求调试 |
 | `CODEBUDDY_STARTUP_PROFILE` | 设置为 `1` 启用启动性能分析 |
 
