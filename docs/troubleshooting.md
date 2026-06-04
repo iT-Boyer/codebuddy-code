@@ -188,6 +188,22 @@ codebuddy --version                                 # 当前版本
 npm view @tencent-ai/codebuddy-code version        # 最新版本
 ```
 
+### 更新不到最新版
+
+如果 `codebuddy update` 或 `npm install -g @tencent-ai/codebuddy-code@latest` 始终拉取不到最新版本，通常是 npm 镜像源缓存延迟所致。可指定官方源重试：
+
+```bash
+npm install -g @tencent-ai/codebuddy-code@latest --registry=https://registry.npmjs.org/
+```
+
+确认本地 npm 配置的镜像源：
+
+```bash
+npm config get registry
+```
+
+若长期使用第三方镜像，可在更新命令中临时指定官方源，无需修改全局配置。
+
 ---
 
 ## 从 Claude Code 迁移
