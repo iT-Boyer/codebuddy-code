@@ -1,10 +1,10 @@
-# 权限模式（Permission Mode）
+# 权限模式
 
 > 控制 CodeBuddy 在编辑文件、运行命令、发起网络请求前要不要先停下来询问。模式决定整段会话的节奏：保守模式逐次审批，宽松模式让 CodeBuddy 长时间不打断地推进、最后回报。敏感操作选严格、信任方向时选宽松。
 
 ## 可用模式
 
-CodeBuddy Code 实际定义在 `src/node/settings/settings-protocol.ts::PermissionMode` 枚举里的所有模式如下。其中前 4 个是 CLI 直接面向用户的，后 4 个属于程序化/集成场景。
+CodeBuddy Code 提供以下权限模式。前 4 个是用户可在 CLI 中直接切换或指定的；后几个用于 IDE 集成与子代理场景。
 
 ### 用户可手动切换的模式
 
@@ -14,14 +14,14 @@ CodeBuddy Code 实际定义在 `src/node/settings/settings-protocol.ts::Permissi
 | [`acceptEdits`](#auto-edits自动批准文件编辑)                  | 信任目录内的 Read + Edit 系列工具                                                                             | 边写边走 git diff 复核                                |
 | [`plan`](#plan探索后再改)                                     | 委托给"进入 plan 前"的那个模式（默认 = `default`）；额外允许写入会话计划文件                                  | 落手改动前先摸清代码再决定                            |
 | [`bypassPermissions`](#bypasspermissions跳过所有检查)         | 全部工具，无询问                                                                                              | 沙箱容器 / VM / 离线 dev container 才用               |
-| [`delegate`](#delegate多代理协调模式)                         | 仅协调类工具（如 Agent / TaskCreate / SendMessage / 团队管理），实现类工具被装配层屏蔽                         | 主代理只做拆派、把执行交给子代理                      |
+| [`delegate`](#delegate多代理协调模式)                         | 仅协调类工具（如 Agent / TaskCreate / SendMessage / 团队管理），实现类工具被屏蔽                               | 主代理只做拆派、把执行交给子代理                      |
 
 ### 程序化 / 集成模式（不在 Shift+Tab 循环里）
 
 | 模式            | 何时出现                                                                                                                          |
 | :-------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
-| `fullAccess`    | ACP 客户端（IDE 集成）通过协议传入；语义上等价于 `bypassPermissions` 的全局放行（见 `sandbox-orchestrator.ts:946`）                 |
-| `work`          | ACP 客户端传入。Read 直接放行（不查信任目录），Edit 一律询问，Bash 仅安全命令直接放行，其他询问                                    |
+| `fullAccess`    | IDE 客户端通过协议传入；语义上等价于 `bypassPermissions` 的全局放行                                                                 |
+| `work`          | IDE 客户端传入。Read 直接放行（不查信任目录），Edit 一律询问，Bash 仅安全命令直接放行，其他询问                                     |
 | `ignore`        | 仅在子代理（subagent / teammate）场景生效，表示"用主会话的模式，不要被子代理自己的 frontmatter 覆盖"；主会话用不到                  |
 
 ## 切换权限模式
@@ -30,7 +30,7 @@ CodeBuddy Code 实际定义在 `src/node/settings/settings-protocol.ts::Permissi
 
 ### 会话中切换：Shift+Tab
 
-CLI 里按 `Shift+Tab` 在以下 5 个模式之间循环（顺序见 `input-hint-box.tsx:72`）：
+CLI 里按 `Shift+Tab` 在以下 5 个模式之间循环：
 
 ```
 default → bypassPermissions → acceptEdits → plan → delegate → default → ...
@@ -56,7 +56,7 @@ codebuddy --permission-mode bypassPermissions
 codebuddy --permission-mode default
 ```
 
-CLI 选项 `--permission-mode` 只接受这 4 个字面量（见 `cli-provider.ts:36`）。其他模式（`delegate` / `work` / `fullAccess` / `ignore`）不能在命令行传入。
+CLI 选项 `--permission-mode` 只接受这 4 个字面量。其他模式（`delegate` / `work` / `fullAccess` / `ignore`）不能在命令行传入。
 
 `-p`（[非交互模式](headless.md)）下同样有效：
 
@@ -66,7 +66,7 @@ codebuddy -p --permission-mode acceptEdits "重构 src/utils/foo.ts"
 
 启动时还可以追加：
 
-- `-y` / `--dangerously-skip-permissions`：等价于 `--permission-mode bypassPermissions`，跳过全部权限检查（见 `cli-provider.ts:35`）
+- `-y` / `--dangerously-skip-permissions`：等价于 `--permission-mode bypassPermissions`，跳过全部权限检查
 
 ### 持久化默认值：`defaultMode`
 
@@ -80,16 +80,14 @@ codebuddy -p --permission-mode acceptEdits "重构 src/utils/foo.ts"
 }
 ```
 
-启动时同时给 `--permission-mode` 时，CLI 参数优先（见 `stream-json-view.ts:525` 的 fallback 链：`session 当前值 → permissions.defaultMode → PermissionMode.Default`）。
+启动时同时给 `--permission-mode` 时，CLI 参数优先。优先级顺序为：会话当前值 → `permissions.defaultMode` → `default`。
 
 ### 计划进入前的"前置模式"自动记忆
 
-进入 `plan` 时，CodeBuddy 会把当前模式保存到 `session.meta.prePlanPermissionMode`，离开 plan 时还原。这意味着：
+进入 `plan` 时，CodeBuddy 会记住当前模式，离开 plan 时还原。这意味着：
 
 - 你在 `acceptEdits` 下按 `Shift+Tab` 进 `plan`，plan 期间 Read/Edit/Bash 的审批策略仍然按 `acceptEdits` 的规则做（计划文件除外，永不询问）
 - 离开 plan 时回到 `acceptEdits`，不会被强行掉到 `default`
-
-实现见 `tool-permission-strategy.ts:92` 的 `delegateToPrePlanStrategy`。
 
 ## 各模式语义详解
 
@@ -117,20 +115,20 @@ codebuddy -p --permission-mode acceptEdits "重构 src/utils/foo.ts"
 
 注意：
 
-- 仅自动批准 **`Edit` 类工具**（Edit / Write / NotebookEdit 等），不影响 Bash —— Bash 永远走单独的安全分级（`command-utils.ts::checkCommandSafety`）
-- "信任目录"以工作区根 + 用户配置的 `permissions.additionalDirectories` + 启动时 `--add-dir` 为准（见 `permission-utils.ts:561`）
+- 仅自动批准 **`Edit` 类工具**（Edit / Write / NotebookEdit 等），不影响 Bash —— Bash 永远走单独的安全分级
+- "信任目录"以工作区根 + 用户配置的 `permissions.additionalDirectories` + 启动时 `--add-dir` 为准
 - 读写[受保护文件](#受保护的关键文件)仍照原模式询问，不走自动放行
 
 ### plan（探索后再改）
 
 CodeBuddy 在 plan 模式下专心读代码、跑只读 Bash 命令探查，把方案写成计划再回来征求你的同意；不会落地修改你的源码。
 
-实现思路见 `tool-permission-strategy.ts:75` —— plan 模式不是独立的"全块只读"，而是**委托给前置模式**：
+plan 模式不是独立的"全块只读"，而是**委托给前置模式**：
 
 - Read：把决定权交给前置模式（默认是 `default`）
-- Edit：先判断目标路径是否就是当前 session 的**计划文件**（`PlanStorageService.getPlanFilePath`）→ 是则放行；否则委托给前置模式
+- Edit：仅当目标路径是当前会话的**计划文件**时放行；否则委托给前置模式
 - Bash：委托给前置模式
-- 进入 plan 通过 `Shift+Tab` 或工具 `EnterPlanMode`；退出通过再次 `Shift+Tab` 或 `ExitPlanMode`（见 `enter-planmode-tool.ts:94`、`exit-planmode-tool.ts:73`）
+- 进入 plan 通过 `Shift+Tab` 或工具 `EnterPlanMode`；退出通过再次 `Shift+Tab` 或 `ExitPlanMode`
 
 启动时直接进 plan：
 
@@ -167,16 +165,16 @@ codebuddy --dangerously-skip-permissions
 }
 ```
 
-写入后即使会话切到 `bypassPermissions`，权限策略也会**降级回 `default` 的判定**（见 `tool-permission-strategy.ts:192`）；多层 settings 任一层关掉即生效（user / project / local / cli flagSettings 任一层为 `"disable"` 即生效，见 `tool-permission-service.ts:670`）。
+写入后即使会话切到 `bypassPermissions`，权限策略也会**降级回 `default` 的判定**；多层 settings（user / project / local / CLI 启动参数）任一层为 `"disable"` 即生效。
 
 ### delegate（多代理协调模式）
 
 主代理在 `delegate` 模式下**只能调度**：发任务、起子代理、跨成员通信，自己不动手编辑或跑命令。
 
-实现思路：
+行为：
 
-- 装配层（tool-manager）会把"实现类工具"（Read/Write/Edit/Bash 等）从主代理的可用工具集里去掉
-- 进到 `delegate` 策略层（`tool-permission-strategy.ts:244`）的就只剩协调类工具（Agent / TaskCreate / SendMessage 等），全部自动放行
+- 主代理可用的工具集中只保留协调类工具（Agent / TaskCreate / SendMessage 等），全部自动放行
+- 实现类工具（Read / Write / Edit / Bash 等）会被屏蔽，由子代理执行
 
 适合的场景：你明确要做"主代理只规划、各专业子代理实施"的协作任务（[Agent Teams](agent-teams.md) / [子代理](sub-agents.md)）。
 
@@ -184,26 +182,26 @@ codebuddy --dangerously-skip-permissions
 
 ### work（IDE 集成）
 
-由 ACP 客户端（IDE 扩展）通过协议设置（见 `acp-agent.ts:3407`），CLI 用户不直接接触。语义：
+由 IDE 客户端通过协议设置，CLI 用户不直接接触。语义：
 
-| 工具类型 | 决定                                                                                |
-| :------- | :---------------------------------------------------------------------------------- |
-| Read     | **直接放行**（不检查信任目录）                                                      |
-| Edit     | 一律询问                                                                            |
-| Bash     | 安全命令（`checkCommandSafety` 标记为 `isSafe && !requiresApproval`）放行；其他询问 |
-| 其他     | 放行                                                                                |
+| 工具类型 | 决定                                                |
+| :------- | :-------------------------------------------------- |
+| Read     | **直接放行**（不检查信任目录）                      |
+| Edit     | 一律询问                                            |
+| Bash     | 安全命令直接放行；危险或需要审批的命令询问          |
+| 其他     | 放行                                                |
 
 ### fullAccess（IDE 集成）
 
-仅 ACP 协议传入；与 `bypassPermissions` 同语义（沙箱编排器把它和 `BypassPermissions` 一起短路放行，见 `sandbox-orchestrator.ts:946`）。
+仅由 IDE 客户端通过协议传入；与 `bypassPermissions` 同语义。
 
 ### ignore（子代理专用）
 
-仅子代理的 frontmatter / option 用到 —— 子代理把 `permissionMode: ignore` 写在自己的元信息里时，agent-task 装配会把它当作"不要覆盖父代理的模式"，沿用父会话当前模式（见 `agent-task.ts:1009`）。主会话不会出现这个值。
+仅子代理的 frontmatter / option 用到 —— 子代理把 `permissionMode: ignore` 写在自己的元信息里时，会被识别为"不要覆盖父代理的模式"，沿用父会话当前模式。主会话不会出现这个值。
 
 ## 受保护的关键文件
 
-下列路径的写入操作即使在 `acceptEdits` / `bypassPermissions` 也会保留特殊处理（与 cc 对齐）：
+下列路径的写入操作即使在 `acceptEdits` / `bypassPermissions` 也会保留特殊处理：
 
 - 仓库自身：`.git`、`.gitconfig`、`.gitmodules`
 - shell 配置：`.bashrc` / `.bash_profile` / `.zshrc` / `.zprofile` / `.envrc` 等
@@ -211,8 +209,6 @@ codebuddy --dangerously-skip-permissions
 - IDE / 工具：`.vscode` / `.idea` / `.husky` / `.devcontainer` / `.cargo` / `.yarn` / `.mvn`
 - CodeBuddy 自身：`.codebuddy`（除 `.codebuddy/worktrees`）
 - MCP / 配置：`.mcp.json` / `.codebuddy.json`
-
-具体清单与判定逻辑以 `tool-permission-service.ts` 为准。
 
 ## 子代理的权限模式继承
 
@@ -226,7 +222,7 @@ codebuddy --dangerously-skip-permissions
 }
 ```
 
-写入后所有子代理都会按 `bypassPermissions` 跑（实现见 `agent-task.ts:1009` 的优先级链）。注意：
+写入后所有子代理都会按 `bypassPermissions` 跑。注意：
 
 - Agent 工具调用时显式传 `mode` 参数 → **优先级最高**，覆盖此设置
 - 子代理 frontmatter 里写 `permissionMode: ignore` → 仍按主会话模式跑（不被本设置影响）

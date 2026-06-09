@@ -22,11 +22,14 @@ CodeBuddy Code 内置一系列工具来帮助理解和修改代码库。下表�
 | `ImageEdit` | 基于文本指令编辑或修改已有图片 | 是 |
 | `ImageGen` | 根据文本描述生成图片 | 是 |
 | `LeaveWorktree` | 退出 worktree 会话并返回原始目录 | 是 |
+| `ListMcpResources` | 列出已连接 [MCP 服务器](mcp.md)暴露的所有资源/模板，可选按服务器名过滤 | 否 |
 | `LSP` | 通过语言服务器提供代码智能。文件编辑后自动报告类型错误和警告。还支持跳转定义、查找引用、获取类型信息、列出符号、查找实现、追踪调用层级等导航操作。需要[代码智能插件](plugins.md)及其语言服务器二进制文件 | 否 |
 | `MultiEdit` | 在单个原子操作中对同一文件执行多步编辑 | 是 |
 | `NotebookEdit` | 修改 Jupyter notebook 单元格内容 | 是 |
+| `NotebookRead` | 读取 Jupyter notebook 单元格内容，可指定 `cell_id` 读单个 cell | 否 |
 | `PowerShell` | 在 Windows 上执行 PowerShell 命令。仅 Windows 可用，参见 [PowerShell 工具行为](#powershell-工具行为) | 是 |
 | `Read` | 读取文件内容，支持图片、PDF 和 Jupyter notebook | 否 |
+| `ReadMcpResource` | 按 server + URI 读取指定 MCP 资源的内容，配合 `ListMcpResources` 使用 | 是 |
 | `SendMessage` | 在 [Agent 团队](agent-teams.md)中向队友发送消息 | 否 |
 | `Skill` | 在主对话中执行 [Skill 技能](skills.md) | 否 |
 | `SlashCommand` | 执行自定义[斜杠命令](slash-commands.md) | 是 |
@@ -40,8 +43,10 @@ CodeBuddy Code 内置一系列工具来帮助理解和修改代码库。下表�
 | `TeamCreate` | 创建 [Agent 团队](agent-teams.md)以协调多个代理协作 | 否 |
 | `TeamDelete` | 删除 Agent 团队及其任务目录 | 否 |
 | `ToolSearch` | 搜索并加载延迟加载的工具，支持内置工具和 [MCP 工具](mcp.md#延迟加载-defer_loading) | 否 |
+| `WaitForMcpServers` | 等待指定的 MCP 服务器完成连接（默认等所有 pending 的服务器），最长 5 秒 | 否 |
 | `WebFetch` | 获取指定 URL 的内容并进行 AI 分析 | 是 |
 | `WebSearch` | 执行网络搜索 | 是 |
+| `Workflow` | 启动 [Dynamic Workflow](workflows.md) 异步运行，立刻返回 runId 并在后台执行；通过 `TaskOutput` 拉取结果 | 是 |
 | `Write` | 创建或覆盖文件 | 是 |
 
 权限规则可通过 `/permissions` 命令或在[权限设置](settings.md#权限设置)中配置。另请参阅[工具特定的权限规则](iam.md#工具特定的权限规则)。
@@ -103,18 +108,6 @@ PowerShell 工具内置安全检查器，覆盖代码注入、下载执行、提
 ## 延迟加载工具
 
 部分工具（如通过 [MCP 服务器](mcp.md)提供的工具）采用延迟加载机制。这些工具不会在初始工具列表中出现，需要通过 `ToolSearch` 发现和激活。一旦激活，工具在会话剩余时间内保持可用。
-
-通过产品配置可以将内置工具设置为延迟加载：
-
-```json
-{
-  "tools": {
-    "ToolName": {
-      "deferLoading": true
-    }
-  }
-}
-```
 
 ## 另请参阅
 

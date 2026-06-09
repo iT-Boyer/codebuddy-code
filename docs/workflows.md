@@ -1,4 +1,4 @@
-# Dynamic Workflows：用脚本编排成规模的子代理
+# Dynamic Workflows（动态工作流）
 
 > Dynamic Workflows 让 CodeBuddy 写一段 JavaScript 编排脚本，由运行时在后台调度数十甚至数百个子代理协作完成任务。脚本本身可读、可改、可重跑，适合代码库审计、大型迁移、需要交叉验证的研究类任务。
 
@@ -234,8 +234,6 @@ CodeBuddy 把列表作为结构化数据传入，脚本可以直接对 `args` �
 | `log(...)`                    | 写一条带时间戳的日志，会出现在进度视图的 Run log 里                                                                                   |
 | `args`                        | 调用方传入的参数（见 [给已保存的 Workflow 传参](#给已保存的-workflow-传参)）                                                           |
 | `workflow(name, args?)`       | 嵌套调用一个**已保存**的 Workflow（仅父级可调用，子级不再暴露此 hook，禁止深度嵌套）                                                    |
-
-更多模式见 [`build/patches/cli-saas/templates/workflow-tool-description.tpl`](../../../build/patches/cli-saas/templates/workflow-tool-description.tpl) 与 [`workflow-subagent-system-preamble.tpl`](../../../build/patches/cli-saas/templates/workflow-subagent-system-preamble.tpl)。
 
 ## 运行管理
 

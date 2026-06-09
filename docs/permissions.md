@@ -1,25 +1,25 @@
-# 权限规则（Permissions）
+# 权限规则
 
 > 用细粒度的 allow / ask / deny 规则、权限模式与多层 settings 精准约束 CodeBuddy Code 能做什么。规则可以提交到版本库与团队共享，也可以由开发者本地覆盖。
 
 ## 权限系统概览
 
-CodeBuddy Code 用一套分层评估机制平衡能力与安全。它在主代理执行任何工具调用前都会过一次权限服务（`tool-permission-service.ts::checkToolPermission`），8 个 Phase 顺序判定：
+CodeBuddy Code 用一套分层评估机制平衡能力与安全。每次工具调用前都会按下述 8 个 Phase 顺序判定：
 
 | Phase | 检查项 | 命中后行为 |
 | :---- | :---- | :--------- |
 | 1 | **Deny 规则** | 立刻拒绝，最高优先级 |
 | 2 | **可信 Allow 规则**（user / cli / flag / session / policy / 信任目录下的 project / `--allowedTools`） | 立刻放行，**可越过命令安全检查** |
-| 3 | **命令安全检查**（`checkCommandSafety`，仅交互式） | 高危/危险命令强制询问 |
+| 3 | **命令安全检查**（仅交互式） | 高危 / 危险命令强制询问 |
 | 4 | **Ask 规则** | 强制询问 |
 | 5 | **Bypass 模式短路** | `bypassPermissions` 模式直接放行；`disableBypassPermissionsMode` 已禁用时降级 default |
 | 6 | **不可信 Allow 规则**（不在信任目录的 project / local，以及 command / sandbox 来源） | 放行，但**不能越过命令安全检查** |
-| 7 | **权限模式策略**（`tool-permission-strategy.ts`） | 按当前 [PermissionMode](permission-modes.md) 决定是否需要审批 |
+| 7 | **权限模式策略** | 按当前 [权限模式](permission-modes.md) 决定是否需要审批 |
 | 8 | dontAsk / async agent 兜底 | print / 异步代理场景把 `ask` 转成 `deny` 避免死锁 |
 
-> **要点**：deny 永远优先，且分"可信 / 不可信" allow 两层 —— 项目根目录被列入信任目录前，`.codebuddy/settings.json` 的 allow 规则**不能越过命令安全门**。这是与 cc 不一样的地方，目的是防止恶意仓库把自己的 settings 推到团队 PR 时绕过本地安全保护。
+> **要点**：deny 永远优先，且分"可信 / 不可信" allow 两层 —— 项目根目录被列入信任目录前，`.codebuddy/settings.json` 的 allow 规则**不能越过命令安全门**。目的是防止恶意仓库把自己的 settings 推到团队 PR 时绕过本地安全保护。
 
-读类工具（Read / Grep / Glob 等）默认在信任目录内不弹审批，编辑类与 Bash 一律走完整 Phase 链。具体在 `tool-permission-strategy.ts::ToolPermissionDefaultStrategy` 与 `permission-utils.ts::isArgsInTrustedDirectories`。
+读类工具（Read / Grep / Glob 等）默认在信任目录内不弹审批，编辑类与 Bash 一律走完整 Phase 链。
 
 ## 规则的三种行为
 
@@ -43,7 +43,7 @@ CodeBuddy Code 用一套分层评估机制平衡能力与安全。它在主代�
 
 ### `/permissions` 命令
 
-会话里输入 `/permissions` 打开权限管理面板（命令实现见 `permissions-command-executor.ts`），可以查看当前所有 allow / ask / deny 规则、它们来自哪一层 settings，并临时增删（写到 user / project 或 project-local 任一作用域）。
+会话里输入 `/permissions` 打开权限管理面板，可以查看当前所有 allow / ask / deny 规则、它们来自哪一层 settings，并临时增删（写到 user / project 或 project-local 任一作用域）。
 
 弹窗里勾选 **"Yes, don't ask again"** 时，CodeBuddy 会把当前命令对应的最稳前缀写入对应作用域 settings 的 `allow` 数组。
 
@@ -56,8 +56,6 @@ CodeBuddy Code 用一套分层评估机制平衡能力与安全。它在主代�
 | `--add-dir <path>` | 把额外目录加入信任目录范围（影响 Read 是否需要弹询问） |
 | `-y` / `--dangerously-skip-permissions` | 等价于 `--permission-mode bypassPermissions` |
 
-定义见 `cli-provider.ts:40-55`。
-
 ### 配置文件
 
 详见 [Settings 配置](settings.md)。CodeBuddy 按这 4 个作用域合并：
@@ -68,8 +66,6 @@ CodeBuddy Code 用一套分层评估机制平衡能力与安全。它在主代�
 | project | `<repo>/.codebuddy/settings.json`（提交进 git） |
 | project-local | `<repo>/.codebuddy/settings.local.json`（不进 git，本地覆盖） |
 | cliArg / flagSettings / session / policySettings | 进程态，不落盘 |
-
-具体合并代码见 `tool-permission-service.ts:647-741`。
 
 ## 规则语法
 
@@ -86,7 +82,7 @@ CodeBuddy Code 用一套分层评估机制平衡能力与安全。它在主代�
 | `Read` | 所有文件读 |
 | `Edit` | 所有文件编辑 |
 
-`*` 也可以单独作为规则（`permission-utils.ts:194` 把它当成全匹配通配）。
+`*` 也可以单独作为规则，相当于全匹配通配。
 
 ### 加 specifier 做细粒度
 
@@ -108,22 +104,22 @@ CodeBuddy Code 用一套分层评估机制平衡能力与安全。它在主代�
 
 ### Bash
 
-Bash 规则支持三种语法（实现见 `permission-utils.ts::matchSingleCommandAgainstPattern`，`414-450 行`）：
+Bash 规则支持三种语法：
 
 | 语法 | 含义 | 示例 |
 | :--- | :--- | :--- |
 | 精确匹配 | pattern 完全等于命令 | `Bash(npm run build)` 仅匹配 `npm run build` |
 | `:*` 前缀 | pattern 末尾 `:*` → 匹配命令第一个词 / 多词前缀 | `Bash(git:*)` 匹配 `git status` / `git push origin main` |
-| 通配符 | pattern 含 `*` 时走 picomatch bash 模式（**`*` 可跨 `/`**） | `Bash(npm run *)` 匹配 `npm run build`；`Bash(ls *)` 匹配 `ls -al /tmp/x` |
+| 通配符 | pattern 含 `*` 时按 bash glob 模式匹配（**`*` 可跨 `/`**） | `Bash(npm run *)` 匹配 `npm run build`；`Bash(ls *)` 匹配 `ls -al /tmp/x` |
 
-> 与 minimatch 不同，cbc Bash 通配符模式刻意启用 `bash: true`，让 `*` 能跨越 `/` —— 否则 `ls *` 无法匹配 `ls -al /xxx`，这是用户最常踩的坑（见 `permission-utils.ts:441-446` 的注释）。
+> 通配符模式刻意让 `*` 能跨越 `/` —— 否则 `ls *` 无法匹配 `ls -al /xxx`，这是用户最常踩的坑。
 
 #### 复合命令
 
-CodeBuddy 用 `CommandParserService`（优先级：tree-sitter > shell-quote > regex 兜底，见 `permission-utils.ts:357-378`）解析 shell 操作符 `&&` / `||` / `;` / `|`，对每个子命令独立判定：
+CodeBuddy 会解析 shell 操作符 `&&` / `||` / `;` / `|`，对每个子命令独立判定：
 
-- **deny / ask 规则**：任一子命令命中即触发（`matchCommandRule`，`305-334 行`）
-- **allow 规则**：要求**所有子命令都命中**才放行（`isCommandAllowed`，`478-500 行`）。这是和 cc 不一样的取舍 —— 一个命中、一个不命中的复合命令仍会询问，避免攻击者把危险命令藏在被允许的命令旁边
+- **deny / ask 规则**：任一子命令命中即触发
+- **allow 规则**：要求**所有子命令都命中**才放行 —— 一个命中、一个不命中的复合命令仍会询问，避免攻击者把危险命令藏在被允许的命令旁边
 
 举例：
 
@@ -137,11 +133,11 @@ git status; rm *   → 询问（同上)
 
 #### 重定向
 
-包含 `>` / `<` / `>>` / `<<` / `&>` 的命令在 allow 规则下要求**精确匹配**（`permission-utils.ts:482-485`），通配符规则不生效。
+包含 `>` / `<` / `>>` / `<<` / `&>` 的命令在 allow 规则下要求**精确匹配**，通配符规则不生效。
 
 ### Read / Edit / Write
 
-文件类规则用 `minimatch` 做 glob 匹配，并做了三层路径归一（`permission-utils.ts::matchFileRule` 和 `normalizePath`，`241-268 行`）：
+文件类规则按 glob 匹配，并做了三层路径归一：
 
 | pattern | 解释 | 示例 |
 | :------ | :--- | :--- |
@@ -150,12 +146,12 @@ git status; rm *   → 询问（同上)
 | `/path` | 项目根起 | `Edit(/src/**/*.ts)` |
 | `path` 或 `./path` | 当前工作目录起 | `Read(.env)` |
 
-匹配开关：`dot: true`（允许点开头）、`nocase: true`（不区分大小写）、`matchBase: true`（裸文件名可匹配任意深度）。
+匹配开关：允许点开头、不区分大小写、裸文件名可匹配任意深度。
 
 注意：
 
 - `Edit(.git/**)` 之类的 deny 规则会阻挡所有走 Edit / Write / NotebookEdit 的尝试；但**不阻挡**通过 Bash 跑 `python -c 'open(".git/config", "w")...'` 这类间接路径 —— 操作系统级保护需要靠 [Bash 沙箱](bash-sandboxing.md)
-- Read 规则同样会被部分 Bash 文件读命令（`cat`、`head`、`tail` 等）拦截解析（见 `command-utils.ts::checkCommandSafety` 内部对这类命令的特殊识别）
+- Read 规则同样会被部分 Bash 文件读命令（`cat`、`head`、`tail` 等）拦截解析
 
 ### WebFetch
 
@@ -164,7 +160,7 @@ WebFetch                       # 任何 URL
 WebFetch(domain:example.com)   # 仅 example.com 及子域
 ```
 
-匹配实现见 `permission-utils.ts::matchURLRule`（`515 行`），支持 `domain:` 前缀做主机名匹配。
+支持 `domain:` 前缀做主机名匹配（含子域）。
 
 ### MCP 工具
 
@@ -176,7 +172,7 @@ MCP 工具命名格式：`mcp__<server>__<tool>`。规则三种粒度：
 | `mcp__puppeteer__*` | 同上（通配符写法） |
 | `mcp__puppeteer__navigate` | 仅 navigate 工具 |
 
-`tool-permission-service.ts:152` 起判定 `tool.name.startsWith('mcp__')`，进入 MCP 专用分支。
+工具名以 `mcp__` 开头时按 MCP 规则匹配。
 
 ### Agent（子代理）
 
@@ -206,7 +202,7 @@ codebuddy --disallowedTools "Agent(Explore) Agent(Plan)"
 }
 ```
 
-Skill 规则**必须**是精确匹配（`permission-utils.ts::matchSkillRule`，`458-464 行`），不支持通配符。
+Skill 规则**必须**是精确匹配，不支持通配符。
 
 ## 信任目录
 
@@ -221,22 +217,22 @@ CodeBuddy 默认认为只有**当前工作目录**是受信任的。Read 工具�
 | `permissions.additionalDirectories` 配置项 | 持久化 |
 | `permissions.trustedDirectories` 配置项 | 持久化 |
 
-实现见 `permission-utils.ts:561-583`：信任目录列表 = `工作区根 + settings.trustedDirectories + session.options.addDir`。
+最终生效的信任目录 = 工作区根 + `settings.trustedDirectories` + 启动时 `--add-dir` / 会话内 `/add-dir` 添加的目录。
 
-> `--add-dir` 和 `permissions.additionalDirectories` 都只授予**文件访问权**，**不会**让 CodeBuddy 加载这些目录里的 `.codebuddy/` 配置（agents / hooks / settings 等都仍以启动目录的为准）。这与 cc 行为一致。
+> `--add-dir` 和 `permissions.additionalDirectories` 都只授予**文件访问权**，**不会**让 CodeBuddy 加载这些目录里的 `.codebuddy/` 配置（agents / hooks / settings 等都仍以启动目录的为准）。
 
 ### 项目目录信任开关
 
-仓库目录是否被你"显式信任"还会影响 allow 规则的可信级别（`tool-permission-service.ts:182`）。当目录**未被信任**时：
+仓库目录是否被你"显式信任"还会影响 allow 规则的可信级别。当目录**未被信任**时：
 
 - `<repo>/.codebuddy/settings.json` 与 `.codebuddy/settings.local.json` 里的 `allow` 规则会被归到**不可信**层（Phase 6），**不能**越过命令安全检查
-- 用户在交互界面确认信任后（`directoryTrustService.isTrustDirectory`），项目级规则会被提升到 Phase 2 可信层
+- 用户在交互界面确认信任后，项目级规则会被提升到 Phase 2 可信层
 
-这是 cbc 独有的安全模型，目的是缓解仓库被克隆后立即跑产生的横向风险。
+目的是缓解仓库被克隆后立即跑产生的横向风险。
 
 ## 受保护文件 / 路径
 
-任意模式下，CodeBuddy 都会对一组关键路径加额外保护（与 [PermissionMode 文档](permission-modes.md#受保护的关键文件) 重合）：
+任意模式下，CodeBuddy 都会对一组关键路径加额外保护（与 [权限模式](permission-modes.md#受保护的关键文件) 一致）：
 
 - 仓库自身：`.git`、`.gitconfig`、`.gitmodules`
 - shell 配置：`.bashrc` / `.zshrc` / `.envrc` 等
@@ -245,7 +241,7 @@ CodeBuddy 默认认为只有**当前工作目录**是受信任的。Read 工具�
 - CodeBuddy 自身：`.codebuddy`（除 `.codebuddy/worktrees`）
 - MCP / 配置：`.mcp.json` / `.codebuddy.json`
 
-`bypassPermissions` 模式仍然会让其中绝大部分通过，但 `rm -rf /` / `rm -rf ~` 这类"灾难性命令"会通过 `isDangerousCommand` 兜底强制询问（`tool-permission-service.ts:244`）。
+`bypassPermissions` 模式仍然会让其中绝大部分通过，但 `rm -rf /` / `rm -rf ~` 这类"灾难性命令"会被强制询问。
 
 ## 用 Hooks 扩展权限
 
@@ -274,8 +270,8 @@ CodeBuddy 默认认为只有**当前工作目录**是受信任的。Read 工具�
 
 注意：
 
-- **deny / ask 规则始终先于钩子生效**。钩子返回 `"allow"` 不能越过 settings 里的 deny —— 这条与 cc 行为一致
-- 但**阻断式钩子**（exit code 2）能在 Phase 1 之前 short-circuit allow 规则，所以可以"先放行 Bash 全部，但用钩子单独拦几条特定命令"
+- **deny / ask 规则始终先于钩子生效**。钩子返回 `"allow"` 不能越过 settings 里的 deny
+- 但**阻断式钩子**（exit code 2）能在 Phase 1 之前短路 allow 规则，所以可以"先放行 Bash 全部，但用钩子单独拦几条特定命令"
 
 ## 与沙箱的协作
 
@@ -301,9 +297,9 @@ projectSettings > localSettings > command/sandbox 来源
 
 但**评估顺序**比 settings 优先级更重要：
 
-- `deny` 数组从所有作用域合并（`PermissionUtils.mergeRulesFromAllSources`），**任一作用域 deny 即拒**
-- `allow` 数组按"可信 / 不可信"分两次合并：可信合并里 user/cli/flag/session/policy 永远在；project/local 仅在目录被信任时算可信
-- `disableBypassPermissionsMode` 在 `user / project / local / cliArg` 四层任一为 `"disable"` 即生效（见 `tool-permission-service.ts:670-673`）—— 比 cc 多了项目级硬关闭通道
+- `deny` 数组从所有作用域合并，**任一作用域 deny 即拒**
+- `allow` 数组按"可信 / 不可信"分两次合并：可信合并里 user / cli / flag / session / policy 永远在；project / local 仅在目录被信任时算可信
+- `disableBypassPermissionsMode` 在 user / project / local / CLI 启动参数四层任一为 `"disable"` 即生效
 
 ## 示例配置
 
@@ -371,7 +367,7 @@ projectSettings > localSettings > command/sandbox 来源
 
 ## 相关资源
 
-- [权限模式（Permission Mode）](permission-modes.md)：default / acceptEdits / plan / bypassPermissions / delegate 等模式
+- [权限模式](permission-modes.md)：default / acceptEdits / plan / bypassPermissions / delegate 等模式
 - [Settings 配置](settings.md)：完整配置字段、作用域与合并规则
 - [Hooks 钩子系统](hooks-guide.md)：用钩子做编程式权限决策
 - [Bash 沙箱化](bash-sandboxing.md)：Bash 命令的 OS 级隔离
