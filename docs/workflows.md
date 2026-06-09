@@ -3,17 +3,17 @@
 > Dynamic Workflows 让 CodeBuddy 写一段 JavaScript 编排脚本，由运行时在后台调度数十甚至数百个子代理协作完成任务。脚本本身可读、可改、可重跑，适合代码库审计、大型迁移、需要交叉验证的研究类任务。
 
 <Note>
-Dynamic Workflows 目前为研究预览阶段，要求 CodeBuddy Code v2.1.154 或更高版本。在 `/config` 中通过 "Dynamic workflows" 开关启用。
+Dynamic Workflows 目前为研究预览阶段，要求 CodeBuddy Code v2.105.0 或更高版本，默认已启用。如需关闭，可在 `/config` 中关掉 "Dynamic workflows" 开关。
 </Note>
 
 Dynamic Workflow 是一段由 CodeBuddy 为你的任务现场编写的 JavaScript 脚本，运行时在后台执行它，你的会话保持响应。脚本里包含一个或多个 [`agent()`](#脚本-api) 调用，每次调用都派出一个独立的子代理工作；脚本拿到中间结果后，可以分支、可以并行、可以再投递给下一批子代理。
 
 当一项任务大到一个会话装不下，或者你希望编排逻辑被记录成"可重跑的脚本"时，就该用 Workflow。典型场景：
 
-- 全代码库的 Bug 巡检
-- 跨 500 个文件的迁移
-- 一个需要从多源交叉印证的研究问题
-- 一个值得从多个独立角度先草拟、再对比择优的复杂方案
+- 全 monorepo 的接口契约 / 鉴权 / 埋点巡检
+- 一组 issue 的批量分诊与归属定位
+- 跨多个仓库 / 多源资料的交叉印证调研
+- 一个值得从多个独立角度先各自起草、再相互对照择优的方案
 
 本页介绍：
 
@@ -50,7 +50,7 @@ Workflow 把"计划"挪进了代码。子代理 / Skills / Agent Teams 的编排
    带一个想调研的问题运行 `/deep-research`。它会从多个角度并行搜索、抓取并交叉印证来源，最终合成一份带引用的报告。
 
    ```text
-   /deep-research Node.js 的 permission model 在 v20 到 v22 之间有什么变化？
+   /deep-research 主流前端 monorepo 工具（Turborepo / Nx / Lerna）近一年在远端缓存与任务图上的演进对比
    ```
 
 2. **批准运行**
@@ -120,7 +120,7 @@ Workflow 在后台运行，会话保持响应。任何时候 `/workflows` 都能
 不想改会话整体 effort 等级，只想让某次任务走 Workflow，在提示里加上关键词 `ultracode`。用自然语言说"用一个 workflow 跑这个"或者 "use a workflow"，效果一样：CodeBuddy 把直接请求当作同等的显式 opt-in。
 
 ```text
-ultracode：审计 src/routes/ 下每个 API 端点是否漏了鉴权检查
+ultracode：扫描 packages/ 下所有 domain，找出哪些 Facade / CloudRepo 方法缺单测，按风险排序
 ```
 
 CodeBuddy Code 会高亮你输入里的关键词，CodeBuddy 收到这个提示后，会为该任务写一段 Workflow 脚本，而不是逐轮地展开工作。如果你不想触发 Workflow，按 macOS 的 `Option+W`、Windows / Linux 的 `Alt+W` 取消本次提示的高亮；或者光标停在关键词后面按 Backspace 删掉它即可。要彻底关闭关键词触发，到 `/config` 关掉 "Ultracode keyword trigger"。
@@ -145,19 +145,15 @@ ultracode 仅在当前会话生效，新开会话自动重置。回到日常工�
 
 CLI 里，每次启动都会弹出运行前确认：
 
-- **Yes, run it**：开始运行
-- **Yes, and don't ask again for `<name>` in `<path>`**：开始运行，并对该项目内同名 Workflow 不再询问
-- **View raw script**：先读脚本再决定
-- **No**：取消
-
-`Ctrl+G` 在你的编辑器里打开脚本；`Tab` 可以在运行前调整提示。
+- **Yes**：开始运行
+- **Yes, and don't ask again this session**：开始运行，并在当前会话内对 Workflow 工具不再询问（仅会话级，新会话会重新询问）
+- **No**：取消（也可按 `Esc`）
 
 是否会出现这个询问，取决于你的 [权限模式](permission-modes.md)：
 
 | 权限模式                                   | 何时询问                                                                                                                          |
 | :----------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
-| Default、Accept edits                      | 每次都询问；除非你为该 Workflow 在该项目下选过 **Yes, and don't ask again**                                                       |
-| Auto                                       | 只在首次启动时询问；任何 **Yes** 都会写入用户设置，后续直接启动。ultracode 开启时整个询问被跳过                                   |
+| Default、Accept edits、Auto                | 每次都询问；除非你在当前会话里选过 **Yes, and don't ask again this session**。ultracode 开启时整个询问被跳过                       |
 | Bypass permissions、`codebuddy -p`、Agent SDK | 永不询问，运行直接开始                                                                                                            |
 
 权限模式只影响**启动前**这个询问。Workflow 派出去的子代理始终在 `acceptEdits` 模式下跑，并继承你的[工具白名单](settings.md#permission-settings)，与你会话当前模式无关。文件改动是自动批准的。
@@ -186,7 +182,7 @@ CLI 里，每次启动都会弹出运行前确认：
 下面这段提示触发一个保存的 Workflow，并把 issue 列表作为参数传入：
 
 ```text
-> 用 /triage-issues 跑一下 issue 1024、1025、1030
+> 用 /review-branch 把 feat/skills-center 最近 20 条 commit 各自跑一遍架构评审
 ```
 
 CodeBuddy 把列表作为结构化数据传入，脚本可以直接对 `args` 用数组 / 对象方法，无需自己解析。如果调用方没传 `args`，脚本里 `args` 是 `undefined`。
