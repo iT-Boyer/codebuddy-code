@@ -3,7 +3,7 @@
 这是 CodeBuddy Code 所有文档页面及其标题的综合地图,便于 LLM 和用户快速导航。
 
 > **注意:** 本文件由自动化流程生成。请勿手动编辑。
-> 最后更新时间: 2026-03-15
+> 最后更新时间: 2026-06-10
 
 ## 文档结构
 
@@ -259,6 +259,31 @@
   * 安全审批机制
   * 工具权限管理
   * 超大响应处理
+
+### [MCP Apps 接入指南](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/mcp-apps.md)
+
+* 概述
+* 协议核心概念
+  * UI Resource
+  * App Tool
+  * Sandbox iframe
+  * AppBridge / postMessage
+* 最小接入示例
+  * Server 端
+  * HTML 模板（CSP 配置 + 远端 ESM 引入 ext-apps）
+  * 在 mcp.json 里挂上
+* Host 支持的能力
+  * Guest → Host 协议方法
+  * Host → Guest 推送通知
+  * hostContext 字段
+* 接入步骤
+* 安全模型
+  * Sandbox 隔离
+  * 授权机制
+  * 大小限制
+* 主题适配 best practice
+* 调试指南
+* 参考资源
 
 ### [Bash Sandboxing 沙箱功能](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/bash-sandboxing.md)
 
