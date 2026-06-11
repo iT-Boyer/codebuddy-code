@@ -19,8 +19,7 @@ CodeBuddy Code 内置一系列工具来帮助理解和修改代码库。下表�
 | `ExitPlanMode` | 提交计划供用户审批并退出计划模式 | 是 |
 | `Glob` | 基于 glob 模式查找文件 | 否 |
 | `Grep` | 在文件内容中搜索正则表达式模式 | 否 |
-| `ImageEdit` | 基于文本指令编辑或修改已有图片 | 是 |
-| `ImageGen` | 根据文本描述生成图片 | 是 |
+| `ImageGen` | 根据文本描述生成图片，支持文生图和图生图 | 是 |
 | `LeaveWorktree` | 退出 worktree 会话并返回原始目录 | 是 |
 | `ListMcpResources` | 列出已连接 [MCP 服务器](mcp.md)暴露的所有资源/模板，可选按服务器名过滤 | 否 |
 | `LSP` | 通过语言服务器提供代码智能。文件编辑后自动报告类型错误和警告。还支持跳转定义、查找引用、获取类型信息、列出符号、查找实现、追踪调用层级等导航操作。需要[代码智能插件](plugins.md)及其语言服务器二进制文件 | 否 |
@@ -43,6 +42,7 @@ CodeBuddy Code 内置一系列工具来帮助理解和修改代码库。下表�
 | `TeamCreate` | 创建 [Agent 团队](agent-teams.md)以协调多个代理协作 | 否 |
 | `TeamDelete` | 删除 Agent 团队及其任务目录 | 否 |
 | `ToolSearch` | 搜索并加载延迟加载的工具，支持内置工具和 [MCP 工具](mcp.md#延迟加载-defer_loading) | 否 |
+| `VideoGen` | 根据文本描述或输入图片生成视频，支持文生视频和图生视频 | 是 |
 | `WaitForMcpServers` | 等待指定的 MCP 服务器完成连接（默认等所有 pending 的服务器），最长 5 秒 | 否 |
 | `WebFetch` | 获取指定 URL 的内容并进行 AI 分析 | 是 |
 | `WebSearch` | 执行网络搜索 | 是 |
