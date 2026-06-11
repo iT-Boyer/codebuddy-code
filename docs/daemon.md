@@ -30,7 +30,7 @@ codebuddy daemon start --host 0.0.0.0
 codebuddy daemon start --permission-mode default
 
 # 传递其他标准参数（model、mcp-config 等会自动继承）
-codebuddy daemon start --model claude-sonnet-4-20250514 --mcp-config ./mcp.json
+codebuddy daemon start --model claude-sonnet-4-20250514 --mcp-config ./.mcp.json
 ```
 
 Daemon 启动后以 detached 进程运行，父进程立即退出。本地地址默认免密访问，非本地地址自动开启密码认证。

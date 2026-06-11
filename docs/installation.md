@@ -149,8 +149,7 @@ CodeBuddy Code 默认将配置文件存储在以下目录:
 ```
 ~/.codebuddy/
 ├── settings.json      # 用户设置
-├── mcp.json           # MCP 服务器配置
-├── .mcp.json          # MCP 服务器配置（备选位置）
+├── .mcp.json          # MCP 服务器配置
 └── skills/            # 用户自定义 Skills
 ```
 
