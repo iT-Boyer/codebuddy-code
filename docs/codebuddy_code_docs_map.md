@@ -285,6 +285,19 @@
 * 调试指南
 * 参考资源
 
+### [工具延迟加载覆盖](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/tool-defer-overlay.md)
+
+* 语法速览（Defer / NoDefer 修饰符）
+* 可用渠道（CLI --tools、自定义代理 frontmatter）
+* 修饰符不能用在哪里（--allowed-tools / --disallowed-tools）
+* 优先级与合并规则（NoDefer 优先）
+* 自动附加 ToolSearch 与 DeferExecuteTool
+* 典型用例
+* 错误排查
+* 与权限规则的协作
+* 与 ToolSearch / DeferExecuteTool 的交互
+* 已知边界
+
 ### [Bash Sandboxing 沙箱功能](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/bash-sandboxing.md)
 
 * 概述

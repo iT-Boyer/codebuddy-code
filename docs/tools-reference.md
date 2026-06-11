@@ -41,8 +41,8 @@ CodeBuddy Code 内置一系列工具来帮助理解和修改代码库。下表�
 | `TaskUpdate` | 更新任务状态、依赖、详情或删除任务 | 否 |
 | `TeamCreate` | 创建 [Agent 团队](agent-teams.md)以协调多个代理协作 | 否 |
 | `TeamDelete` | 删除 Agent 团队及其任务目录 | 否 |
-| `ToolSearch` | 搜索并加载延迟加载的工具，支持内置工具和 [MCP 工具](mcp.md#延迟加载-defer_loading) | 否 |
 | `VideoGen` | 根据文本描述或输入图片生成视频，支持文生视频和图生视频 | 是 |
+| `ToolSearch` | 搜索并加载延迟加载的工具，支持内置工具和 [MCP 工具](mcp.md#延迟加载-defer_loading)；可结合 [`Defer(...)`/`NoDefer(...)` 修饰符](tool-defer-overlay.md) 按需调整工具的延迟加载状态 | 否 |
 | `WaitForMcpServers` | 等待指定的 MCP 服务器完成连接（默认等所有 pending 的服务器），最长 5 秒 | 否 |
 | `WebFetch` | 获取指定 URL 的内容并进行 AI 分析 | 是 |
 | `WebSearch` | 执行网络搜索 | 是 |

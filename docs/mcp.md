@@ -512,6 +512,20 @@ Missing environment variables: API_TOKEN, DATABASE_URL
 | false/未设置 | 未设置 | false |
 | false/未设置 | true | true（覆盖） |
 
+#### 会话级 / 代理级覆盖
+
+除了 MCP 配置里的静态 `defer_loading`，还可以在 `--tools` 参数或自定义代理 frontmatter 中使用 `Defer(...)` / `NoDefer(...)` 修饰符，**临时改变**某个工具或某组工具的延迟加载状态：
+
+```bash
+# 临时把 GitHub 整组 MCP 工具收进延迟加载
+codebuddy --tools "default,Defer(mcp__github__*)"
+
+# 即便默认让某 MCP 工具延迟加载，本次也强制让它直接可用
+codebuddy --tools "default,NoDefer(mcp__time__current_time)"
+```
+
+修饰符的优先级**高于**MCP 静态 `defer_loading` 配置；`NoDefer` 永远胜过 `Defer`。详见 [工具延迟加载覆盖](tool-defer-overlay.md)。
+
 #### 使用场景
 
 - **工具数量多**：当 MCP 服务器提供超过 30 个工具时
