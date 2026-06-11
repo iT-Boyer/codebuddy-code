@@ -131,7 +131,8 @@ CodeBuddy Code 支持通过环境变量来控制其行为。这些变量可以�
 | 环境变量 | 说明 |
 |---------|------|
 | `CODEBUDDY_CODE_DISABLE_TERMINAL_TITLE` | 设置为 `1` 禁用自动终端标题更新 |
-| `CODEBUDDY_PROMPT_SUGGESTION_DISABLED` | 设置为 `true` 禁用提示建议 |
+| `CODEBUDDY_INCLUDE_PROMPT_SUGGESTION` | 显式启用提示建议，覆盖 headless 默认关闭和 `promptSuggestionEnabled=false` 配置 |
+| `CODEBUDDY_PROMPT_SUGGESTION_DISABLED` | 设置为 `1` / `true` 禁用提示建议，优先级高于 `CODEBUDDY_INCLUDE_PROMPT_SUGGESTION` |
 | `IS_DEMO` | 设置为 `true` 启用演示模式：隐藏邮箱和组织 |
 
 ## 安全和认证
