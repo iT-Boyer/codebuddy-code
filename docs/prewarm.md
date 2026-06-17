@@ -125,12 +125,9 @@ console.log(res); // { ok: true, cmd: 'activate', status: 'activating', cwd: '..
 - **退出清理**：优雅退出（SIGINT/SIGTERM）或 activate 完成后自动清理 socket；
   SIGKILL 残留的 socket 在下次同 id 启动时会被自动覆盖。
 
-## 环境变量
+## 配置方式
 
-| 变量 | 等价 flag | 说明 |
-|------|----------|------|
-| `CODEBUDDY_PREWARM=1` | `--prewarm` | 进入预热待命 |
-| `CODEBUDDY_PREWARM_ID=<id>` | `--prewarm-id <id>` | IPC 端点标识 |
+预热相关参数只能通过 CLI flag 配置：`--prewarm` / `--prewarm-id <id>` / `--prewarm-force`。
 
 ## 相关
 
