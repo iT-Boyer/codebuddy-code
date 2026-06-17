@@ -66,6 +66,8 @@
 | `--bg`                           | 后台运行会话（detached 模式），日志输出到 `~/.codebuddy/logs/`。详见 [Daemon 文档](daemon.md)                                      | `codebuddy --bg "实现登录页面"`                                                                    |
 | `--name <name>`                  | 后台会话名称（与 `--bg` 配合使用，便于通过 `ps`/`logs`/`kill` 查找）                                                               | `codebuddy --bg --name feature-x "实现功能"`                                                       |
 | `--serve`                        | 启动 HTTP 服务（Web UI、REST API、ACP 协议）                                                                                       | `codebuddy --serve --port 8080`                                                                    |
+| `--prewarm`                      | 以预热待命模式启动：先完成启动初始化后挂起，等待外部通过 IPC 唤醒（唤醒时才绑定工作目录）。用于消除会话拉起时的冷启动等待。默认关闭。 | `codebuddy --prewarm --prewarm-id pool1`                                                           |
+| `--prewarm-id <id>`              | 预热 IPC 端点标识（默认取进程 PID），用于构造本地 socket/管道地址。配合 `cbc-prewarm` 管理命令使用。                                | `codebuddy --prewarm --prewarm-id pool1`                                                           |
 
 > **重要提示**：在使用 `-p/--print` 参数进行非交互式执行时,涉及文件读写、命令执行、网络请求等操作通常需要添加 `-y` （或 `--dangerously-skip-permissions`)参数才能执行，否则操作会被阻止。
 

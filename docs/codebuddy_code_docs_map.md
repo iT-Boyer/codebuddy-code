@@ -1036,6 +1036,18 @@
   * 安全和权限
   * 网络和请求
 
+### [预热进程（prewarm）](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/prewarm.md)
+
+* 快速上手
+  * 启动预热进程
+  * 查看 / 唤醒（cbc-prewarm 命令）
+* 外部程序集成（IPC 协议）
+  * 地址约定
+  * 消息（ping / status / activate）
+  * Node.js 示例
+* 行为与约束
+* 环境变量
+
 ### [交互模式](https://cnb.cool/codebuddy/codebuddy-code/-/git/raw/main/docs/interactive-mode.md)
 
 * 键盘快捷键
