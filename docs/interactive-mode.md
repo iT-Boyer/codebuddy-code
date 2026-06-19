@@ -21,13 +21,13 @@
 | `Up/Down 方向键`                           | 导航命令历史                                                                             | 调用之前的输入                                             | ✅ 支持        |
 | `Esc` + `Esc`                              | 回退代码/对话                                                                            | 将代码和/或对话恢复到之前的状态 (需在输入框为空时连续按两次)                            | ✅ 支持      |
 | `Tab`                                      | 切换思考模式      | 在思考开启和思考关闭之间切换                               | ✅ 支持    |
-| `Shift+Tab` (macOS/Linux) 或 `Alt+M` (Windows) | 切换权限模式                                                                             | 在自动接受模式、计划模式和普通模式之间切换                 | ✅ 支持        |
+| `Shift+Tab` (macOS/Linux) 或 `Alt+M` (Windows) | 切换权限模式                                                                             | 在 `default`、`bypassPermissions`、`acceptEdits`、`auto`（可用时）、`plan`、`delegate` 之间循环 | ✅ 支持        |
 | `Option+P` (macOS) 或 `Alt+P` (Windows/Linux) | 切换模型                                                                                 | 快速打开模型选择面板                                       | ✅ 支持        |
 
 > **说明：**
 > - `Esc` + `Esc` 回退功能已支持：当输入框内容为空时，连续按两次 ESC 键可激活 `/rewind` 功能，快速回退代码或对话到之前的状态
 > - `Tab` 键在 CodeBuddy Code 中主要用于自动补全，扩展思考模式的切换功能部分支持
-> - `Shift+Tab` (macOS/Linux) 或 `Alt+M` (Windows) 用于切换权限模式，包括普通模式、自动接受编辑模式、跳过权限模式和计划模式。注意：在 Windows 上必须使用 `Alt+M`，`Shift+Tab` 不起作用
+> - `Shift+Tab` (macOS/Linux) 或 `Alt+M` (Windows) 用于切换权限模式。当前循环顺序为：`default → bypassPermissions → acceptEdits → auto（可用时）→ plan → delegate`。`dontAsk` 不在键盘循环中，需要通过 `--permission-mode dontAsk` 或 settings 进入。注意：在 Windows 上必须使用 `Alt+M`，`Shift+Tab` 不起作用
 
 ### 多行输入
 

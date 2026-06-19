@@ -60,6 +60,7 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 | `env` | 应用于每个会话的环境变量 | `{"FOO": "bar"}` |
 | `includeCoAuthoredBy` | 是否在 git 提交和拉取请求中包含 `co-authored-by CodeBuddy` 署名(默认:`true`） | `false` |
 | `permissions` | 权限配置，见下表 | |
+| `autoMode` | `auto` 权限模式的分类器规则，见 [Auto Mode 配置](#auto-mode-配置) | `{"allow": ["$defaults", "允许 dev 环境发布"]}` |
 | `hooks` | 配置在工具执行前后运行的自定义命令。见 [hooks 文档](hooks.md) | `{"PreToolUse": {"Bash": "echo 'Running command...'"}}` |
 | `disableAllHooks` | 禁用所有 [hooks](hooks.md) | `true` |
 | `allowUntrustedFrontmatterHooks` | 是否允许执行来自**非 product 内置**来源的 agent/skill 的 frontmatter `hooks` 字段（包括用户本地 `.codebuddy/agents\|skills/*.md` 和插件市场）。默认 `false`，防止不可信的 md 文件静默启动 shell 命令；只有 product 内置 agent/skill 不受影响。 | `true` |
@@ -92,9 +93,172 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 | `ask` | [权限规则](iam.md#配置权限)数组,在工具使用时询问确认 | `[ "Bash(git push:*)" ]` |
 | `deny` | [权限规则](iam.md#配置权限)数组,拒绝工具使用。用于排除 CodeBuddy Code 访问敏感文件。**注意:** Bash 模式是前缀匹配,可以被绕过(参见 [Bash 权限限制](iam.md#工具特定的权限规则)) | `[ "WebFetch", "Bash(curl:*)", "Read(./.env)", "Read(./secrets/**)" ]` |
 | `additionalDirectories` | CodeBuddy 可以访问的额外[工作目录](iam.md#工作目录) | `[ "../docs/" ]` |
-| `defaultMode` | 打开 CodeBuddy Code 时的默认[权限模式](iam.md#权限模式) | `"acceptEdits"` |
+| `defaultMode` | 打开 CodeBuddy Code 时的默认[权限模式](permission-modes.md)。常用值：`default`、`acceptEdits`、`auto`、`dontAsk`、`plan`、`bypassPermissions` | `"acceptEdits"` |
 | `disableBypassPermissionsMode` | 设置为 `"disable"` 以防止激活 `bypassPermissions` 模式。这会禁用 `-y` 和 `--dangerously-skip-permissions` 命令行标志 | `"disable"` |
-| `subagentPermissionMode` | 覆盖 subagent/团队成员的默认权限模式。设置后所有 subagent 使用此模式，而非继承主 session 的模式。Agent 工具的 `mode` 参数优先级更高 | `"bypassPermissions"` |
+| `disableAutoMode` | 设置为 `"disable"` 以防止激活 `auto` 模式。禁用后，`--permission-mode auto` 和 `defaultMode: "auto"` 都会回退到 `default` | `"disable"` |
+| `subagentPermissionMode` | 覆盖 subagent/团队成员的默认权限模式。设置后所有 subagent 使用此模式，而非继承主 session 的模式。Agent 工具的 `mode` 参数优先级更高；但主会话若处于 `auto` / `dontAsk`，子代理仍会受父会话权限上限约束 | `"bypassPermissions"` |
+
+### Auto Mode 配置
+
+`autoMode` 是一个**顶层 settings 字段**，不是 `permissions` 的子字段。它定义 `auto` 权限模式使用的分类器上下文与规则。
+
+#### `autoMode` 里有哪些字段？
+
+| 配置键 | 作用 | 示例 |
+|:------|:-----|:-----|
+| `environment` | 描述哪些仓库、域名、服务、存储位置属于你的受信边界，帮助分类器判断什么算“内部” | `["$defaults", "Trusted internal domains: staging.example.com"]` |
+| `allow` | 补充“在 auto 下通常可自动放行”的自然语言规则 | `["$defaults", "允许 dev namespace 的发布"]` |
+| `soft_deny` | 补充“通常应拦截，但在明确用户意图下可重试”的规则描述 | `["$defaults", "修改共享测试数据库 schema"]` |
+| `hard_deny` | 补充“默认必须阻断”的高风险规则描述 | `["$defaults", "把私有仓库内容发布到公网"]` |
+
+这些字段的值都是**字符串数组**。数组项不是正则，也不是工具模式，而是写给分类器看的**自然语言规则**。
+
+#### 分类器会从哪里读取 `autoMode`？
+
+CodeBuddy 只会从以下来源读取 `autoMode`：
+
+| 来源 | 典型位置 | 用途 |
+|:-----|:---------|:-----|
+| user settings | `~/.codebuddy/settings.json` | 跨项目的个人受信边界 |
+| project-local settings | `.codebuddy/settings.local.json` | 某个项目、某台机器上的本地补充规则 |
+| CLI `--settings` | `codebuddy --settings '{...}'` | 一次性自动化或临时覆盖 |
+
+不会读取的来源：
+
+- 共享项目配置 `.codebuddy/settings.json`
+
+原因是：`autoMode` 属于本地安全边界定义，仓库提交的配置不应该悄悄改变你本机对“哪些地方算内部、哪些动作算允许”的判断。
+
+#### 与 `permissions.defaultMode: "auto"` 的区别
+
+这里有两个容易混淆的限制：
+
+1. **`autoMode` 规则来源**：允许来自 user / project-local / CLI
+2. **默认进入 `auto` 模式的授权来源**：只允许来自 user / CLI
+
+也就是说：
+
+- `.codebuddy/settings.local.json` **可以**补充 `autoMode.environment / allow / soft_deny / hard_deny`
+- 但 `.codebuddy/settings.local.json` **不能**通过 `permissions.defaultMode: "auto"` 让会话默认进入 `auto`
+- `.codebuddy/settings.json` 两者都不行：既不能提供 `autoMode`，也不能授予 `defaultMode: "auto"`
+
+#### 多个来源如何合并？
+
+`autoMode` 的四个字段会按来源顺序合并：
+
+1. user
+2. project-local
+3. CLI
+
+合并时遵循两个原则：
+
+- 每个字段**独立合并**，互不影响
+- 每个字段都是把不同来源的数组**追加**在一起，再统一处理 `"$defaults"`
+
+这意味着：
+
+- 你只设置 `environment`，不会影响 `allow` / `soft_deny` / `hard_deny` 的默认值
+- 你可以在 user settings 里放组织级受信域名，再在 project-local 补充某个项目独有的 staging 服务
+
+#### `"$defaults"` 怎么工作？
+
+`"$defaults"` 是一个特殊占位符，表示“把内置默认规则插到这里”。
+
+例如：
+
+```json
+{
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "Trusted internal domains: staging.example.com"
+    ]
+  }
+}
+```
+
+表示：
+
+- 先使用内置 `environment` 默认规则
+- 再追加你自定义的 `staging.example.com`
+
+关键语义：
+
+- 字段**未配置**：该字段直接使用内置默认规则
+- 字段里**包含** `"$defaults"`：在该位置展开默认规则
+- 字段里**不包含** `"$defaults"`：表示**完整替换**该字段的内置默认规则
+- 多个来源都写了 `"$defaults"` 时，内置规则只会展开**一次**，不会重复注入
+
+额外提醒：
+
+- `soft_deny` / `hard_deny` 如果不写 `"$defaults"`，等于主动放弃内置安全规则
+- 运行时会对此打 warning，但不会阻止你这样配置
+
+#### 如何检查当前生效结果？
+
+```bash
+codebuddy auto-mode defaults
+codebuddy auto-mode config
+codebuddy auto-mode critique
+```
+
+这三个命令分别用于：
+
+- `defaults`：打印内置默认规则
+- `config`：打印**最终生效**的规则（含多来源合并、`"$defaults"` 展开后的结果）
+- `critique`：让 lite 模型审视你自定义的 `allow` / `soft_deny` / `hard_deny` 是否含糊、冗余或容易误伤
+
+如果你准备完全接管某个字段，最稳妥的做法通常是：
+
+1. 先运行 `codebuddy auto-mode defaults`
+2. 复制内置规则
+3. 在你的 settings 中显式改写
+4. 再运行 `codebuddy auto-mode config` 检查最终结果
+
+#### 配置示例
+
+##### 只补充受信环境
+
+```json
+{
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "Source control: git.example.com/acme and all repos under it",
+      "Trusted internal domains: staging.example.com, api.internal.example.com",
+      "Trusted buckets: s3://acme-build-artifacts"
+    ]
+  }
+}
+```
+
+##### 同时补充 allow / deny 规则
+
+```json
+{
+  "permissions": {
+    "defaultMode": "auto"
+  },
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "Trusted internal domains: staging.example.com"
+    ],
+    "allow": [
+      "$defaults",
+      "允许 dev namespace 的发布"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "修改共享测试数据库 schema"
+    ],
+    "hard_deny": [
+      "$defaults",
+      "把私有仓库内容发布到公网"
+    ]
+  }
+}
+```
 
 ### 记忆功能配置
 

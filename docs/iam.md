@@ -268,14 +268,18 @@ CodeBuddy Code 使用分层权限系统来平衡功能和安全性：
 
 #### 权限模式
 
-CodeBuddy Code 支持几种权限模式，可以在[设置文件](settings.md#配置文件)中设置为 `defaultMode`:
+CodeBuddy Code 支持多种权限模式，可在 [settings](settings.md) 的 `permissions.defaultMode` 中配置，也可通过 `--permission-mode` 指定。常用模式如下：
 
 | 模式 | 描述 |
 |:----|:-----|
-| `default` | 标准行为 - 首次使用每个工具时提示权限 |
-| `acceptEdits` | 自动接受会话的文件编辑权限 |
-| `plan` | 计划模式 - CodeBuddy 可以分析但不能修改文件或执行命令 |
-| `bypassPermissions` | 跳过所有权限提示（需要安全环境 - 见下方警告） |
+| `default` | 标准逐次审批模式 |
+| `acceptEdits` | 自动批准文件编辑，Bash 仍需审批 |
+| `auto` | 对原本会弹审批的动作使用分类器自动判定是否放行 |
+| `dontAsk` | 不弹权限框；未预批准动作直接拒绝 |
+| `plan` | 计划模式；读和探查为主，写源码前先产出计划 |
+| `bypassPermissions` | 跳过所有权限提示（需要安全环境） |
+
+更完整的模式语义、切换方式、状态栏提示和子代理继承规则，请直接参考 [权限模式](permission-modes.md)。
 
 <Warning>
   `bypassPermissions` 模式应仅在安全、隔离的环境中使用，例如 Docker 容器或 VM。在生产环境或包含敏感数据的系统上使用此模式可能会带来安全风险。

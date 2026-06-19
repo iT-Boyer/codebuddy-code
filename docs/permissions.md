@@ -4,22 +4,43 @@
 
 ## 权限系统概览
 
-CodeBuddy Code 用一套分层评估机制平衡能力与安全。每次工具调用前都会按下述 8 个 Phase 顺序判定：
+CodeBuddy Code 的权限不是“只看当前 mode”，而是一条分层求值链。每次工具调用，大致按下面顺序判定：
 
-| Phase | 检查项 | 命中后行为 |
-| :---- | :---- | :--------- |
+| 阶段 | 检查项 | 命中后行为 |
+| :--- | :--- | :--- |
+| 0 | **Hooks / 交互型工具特例** | `PreToolUse` 可直接 allow / deny / ask；`AskUserQuestion` 这类工具本身就要求交互 |
 | 1 | **Deny 规则** | 立刻拒绝，最高优先级 |
-| 2 | **可信 Allow 规则**（user / cli / flag / session / policy / 信任目录下的 project / `--allowedTools`） | 立刻放行，**可越过命令安全检查** |
-| 3 | **命令安全检查**（仅交互式） | 高危 / 危险命令强制询问 |
-| 4 | **Ask 规则** | 强制询问 |
-| 5 | **Bypass 模式短路** | `bypassPermissions` 模式直接放行；`disableBypassPermissionsMode` 已禁用时降级 default |
-| 6 | **不可信 Allow 规则**（不在信任目录的 project / local，以及 command / sandbox 来源） | 放行，但**不能越过命令安全检查** |
-| 7 | **权限模式策略** | 按当前 [权限模式](permission-modes.md) 决定是否需要审批 |
-| 8 | dontAsk / async agent 兜底 | print / 异步代理场景把 `ask` 转成 `deny` 避免死锁 |
+| 2 | **可信 Allow 规则**（user / CLI / session / policy / 已信任项目规则 / `--allowedTools`） | 立刻放行，且**可越过交互态危险命令检查** |
+| 3 | **命令安全检查**（仅交互式） | 高危 Bash 命令强制进入 ask |
+| 4 | **Ask 规则** | 强制 ask |
+| 5 | **Bypass 模式短路** | `bypassPermissions` 在这里放行大多数动作；若已被禁用则退化 |
+| 6 | **不可信 Allow 规则**（未信任项目规则、command / sandbox 来源） | 可放行，但**不能**越过上一步危险命令检查 |
+| 7 | **权限模式基线策略** | 由当前 [权限模式](permission-modes.md) 决定默认是 allow 还是 ask |
+| 8 | **非交互兜底** | 无法弹审批框时，把 unresolved `ask` 转成 `deny` |
+| 9 | **`dontAsk` / `auto` 最终收口** | `dontAsk` 把 ask 改写为 deny；`auto` 只接管 ask 并交给分类器 |
 
-> **要点**：deny 永远优先，且分"可信 / 不可信" allow 两层 —— 项目根目录被列入信任目录前，`.codebuddy/settings.json` 的 allow 规则**不能越过命令安全门**。目的是防止恶意仓库把自己的 settings 推到团队 PR 时绕过本地安全保护。
+> **要点 1**：`deny` 永远优先。
+>
+> **要点 2**：CodeBuddy 把 `allow` 分成“可信 allow”和“不可信 allow”两层。项目目录在你显式信任前，仓库内 `.codebuddy/settings.json` / `.codebuddy/settings.local.json` 的 allow 规则**不能越过危险命令检查**，目的是防止恶意仓库把自己的 settings 提交进来后悄悄放宽本地安全边界。
+>
+> **要点 3**：`auto` 不是整条链的替代品，它只处理“最后仍然会 ask 的动作”；显式 `ask` 规则不会进入 classifier。
 
-读类工具（Read / Grep / Glob 等）默认在信任目录内不弹审批，编辑类与 Bash 一律走完整 Phase 链。
+读类工具（Read / Grep / Glob 等）默认在信任目录内不弹审批；Edit、Bash 与大多数副作用工具会走完整判定链。
+
+### 权限模式和规则谁优先？
+
+可以把权限系统理解成两层：
+
+- **规则层**：`deny` / `ask` / `allow`
+- **模式层**：`default` / `acceptEdits` / `auto` / `dontAsk` / ...
+
+在 CodeBuddy 里，通常是**规则层先于模式层**。几个最重要的例子：
+
+- `deny` 会先于任何 mode 生效
+- 显式 `ask` 规则会先于 `auto` 生效，因此仍然需要人工确认
+- `dontAsk` 不会绕过规则；它只是把最后得到的 `ask` 改写成 `deny`
+- `bypassPermissions` 也不会抹掉前置规则；`deny` / `ask` 仍可能拦住它
+- 交互式会话里的危险 Bash 命令，即使在 `bypassPermissions` 下，也可能因为安全检查而进入 ask
 
 ## 规则的三种行为
 
@@ -270,8 +291,9 @@ CodeBuddy 默认认为只有**当前工作目录**是受信任的。Read 工具�
 
 注意：
 
-- **deny / ask 规则始终先于钩子生效**。钩子返回 `"allow"` 不能越过 settings 里的 deny
-- 但**阻断式钩子**（exit code 2）能在 Phase 1 之前短路 allow 规则，所以可以"先放行 Bash 全部，但用钩子单独拦几条特定命令"
+- `PreToolUse` 的结构化 `permissionDecision` 会在常规权限规则前生效：`allow` / `deny` / `ask` 分别直接放行、拒绝或强制询问
+- 阻断式钩子（exit code 2）也能在常规 allow 规则前短路，所以可以“先放行 Bash 全部，但用钩子单独拦几条特定命令”
+- 如果需要无条件的硬边界，仍建议优先使用 `permissions.deny`，便于在 `/permissions` 和 settings 中统一审计
 
 ## 与沙箱的协作
 

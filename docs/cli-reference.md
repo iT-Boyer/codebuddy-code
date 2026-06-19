@@ -19,6 +19,9 @@
 | `codebuddy daemon stop`            | 停止 Daemon                              | `codebuddy daemon stop`                        |
 | `codebuddy daemon status`          | 查看 Daemon 状态                         | `codebuddy daemon status`                      |
 | `codebuddy daemon restart`         | 重启 Daemon                              | `codebuddy daemon restart`                     |
+| `codebuddy auto-mode defaults`     | 打印 `auto` 模式的内置分类规则           | `codebuddy auto-mode defaults`                 |
+| `codebuddy auto-mode config`       | 打印当前生效的 `auto` 模式配置           | `codebuddy auto-mode config`                   |
+| `codebuddy auto-mode critique`     | 用 lite 模型审视你的自定义 `auto` 规则   | `codebuddy auto-mode critique`                 |
 | `codebuddy ps`                     | 列出所有活跃 Worker 进程                 | `codebuddy ps`                                 |
 | `codebuddy logs <pid\|name>`       | 查看 Worker 日志                         | `codebuddy logs feature-x`                     |
 | `codebuddy attach <pid\|name>`     | 附加到后台 Worker                        | `codebuddy attach feature-x`                   |
@@ -51,8 +54,8 @@
 | `--model`                        | 使用别名设置当前会话的模型，如最新模型的别名（`sonnet` 或 `opus`）或模型全名                                                         | `codebuddy --model gpt-5`                                                                          |
 | `--text-to-image-model`          | 设置文生图功能使用的模型 ID                                                                                                           | `codebuddy --text-to-image-model your-image-model`                                                 |
 | `--image-to-image-model`         | 设置图生图功能使用的模型 ID                                                                                                           | `codebuddy --image-to-image-model your-edit-model`                                                 |
-| `--permission-mode`              | 以指定的[权限模式](./iam.md#permission-modes)开始                                                                                 | `codebuddy --permission-mode plan`                                                                 |
-| `--subagent-permission-mode`     | 设置 subagent/团队成员的默认权限模式，覆盖从主 session 继承的模式                                                                  | `codebuddy --subagent-permission-mode bypassPermissions`                                           |
+| `--permission-mode`              | 以指定的[权限模式](./permission-modes.md)开始。常用值：`default`、`acceptEdits`、`auto`、`dontAsk`、`plan`、`bypassPermissions` | `codebuddy --permission-mode auto`                                                                 |
+| `--subagent-permission-mode`     | 设置 subagent/团队成员的默认权限模式，覆盖从主 session 继承的模式。支持 `acceptEdits`、`default`、`plan`、`auto`、`dontAsk`、`bypassPermissions` | `codebuddy --subagent-permission-mode dontAsk`                                           |
 | `--permission-prompt-tool`       | 指定在非交互模式下处理权限提示的 MCP 工具                                                                                         | `codebuddy -p --permission-prompt-tool mcp_auth_tool "查询"`                                       |
 | `--resume`                       | 通过 ID 恢复特定会话,或在交互模式下选择                                                                                           | `codebuddy --resume abc123 "查询"`                                                                 |
 | `--continue`                     | 加载当前目录中最近的对话                                                                                                          | `codebuddy --continue`                                                                             |
@@ -69,7 +72,7 @@
 | `--prewarm`                      | 以预热待命模式启动：先完成启动初始化后挂起，等待外部通过 IPC 唤醒（唤醒时才绑定工作目录）。用于消除会话拉起时的冷启动等待。默认关闭。 | `codebuddy --prewarm --prewarm-id pool1`                                                           |
 | `--prewarm-id <id>`              | 预热 IPC 端点标识（默认取进程 PID），用于构造本地 socket/管道地址。配合 `cbc-prewarm` 管理命令使用。                                | `codebuddy --prewarm --prewarm-id pool1`                                                           |
 
-> **重要提示**：在使用 `-p/--print` 参数进行非交互式执行时,涉及文件读写、命令执行、网络请求等操作通常需要添加 `-y` （或 `--dangerously-skip-permissions`)参数才能执行，否则操作会被阻止。
+> **重要提示**：在使用 `-p/--print` 进行非交互式执行时，涉及文件读写、命令执行、网络请求等操作必须有一个明确的权限策略：最常见的是 `-y` / `--dangerously-skip-permissions`，也可以使用 `--permission-mode auto`、`--permission-mode dontAsk`、预先配置的 `permissions.allow` 规则，或专门的权限提示 MCP 工具。否则需要人工确认的操作会被阻止。
 
 <Tip>
   `--output-format json` 参数特别适用于脚本和自动化，允许您以编程方式解析 CodeBuddy 的响应。
