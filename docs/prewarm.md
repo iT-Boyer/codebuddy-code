@@ -131,5 +131,4 @@ console.log(res); // { ok: true, cmd: 'activate', status: 'activating', cwd: '..
 
 ## 相关
 
-- Benchmark 与收益数据：[scripts/benchmark/README.md](../../scripts/benchmark/README.md)
 - CLI 参数总表：[cli-reference.md](cli-reference.md)
