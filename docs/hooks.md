@@ -210,6 +210,7 @@ Hooks 按匹配器组织，每个匹配器可以有多个 hooks:
   - 使用 `$ARGUMENTS` 作为 hook 输入 JSON 的占位符，会被直接替换
   - 如果不存在 `$ARGUMENTS`，输入 JSON 会以 `\n\nARGUMENTS:\n{JSON}` 格式追加到提示词末尾
 - **timeout**: （可选） 超时时间（秒）（默认： 30 秒）
+- **continueOnBlock**: （可选）当 prompt hook 返回 `ok: false` 时，是否让 Agent 继续工作而不是停止。设为 `true` 时行为类似 `/goal`：`reason` 会注入对话历史，Agent 继续循环直到条件满足。仅对 `Stop`/`SubagentStop` 事件有意义。默认为 `false`（Agent 停止）
 
 ### 响应模式
 
@@ -250,6 +251,37 @@ LLM 必须使用包含以下内容的 JSON 响应：
   }
 }
 ```
+
+### 示例：持续工作的 Stop Hook（continueOnBlock）
+
+通过设置 `continueOnBlock: true`，prompt Stop hook 可以在条件不满足时驱动 Agent 继续工作，类似 `/goal` 的效果：
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Check if all tests pass and code is properly formatted. Context: $ARGUMENTS\n\nIf tests pass and code is clean, return {\"ok\": true}.\nIf not, return {\"ok\": false, \"reason\": \"describe what still needs to be fixed\"}.",
+            "continueOnBlock": true,
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+当 `continueOnBlock` 为 `true` 时：
+- `ok: true` → Agent 正常停止
+- `ok: false` → `reason` 注入对话历史，Agent 继续工作直到条件满足
+- `ok: false, impossible: true` → Agent 停止，显示"目标不可达成"
+
+当 `continueOnBlock` 为 `false`（默认）时：
+- `ok: false` → Agent 停止，不会继续循环
 
 ### 示例：UserPromptSubmit 验证
 
