@@ -66,7 +66,8 @@ default → bypassPermissions → acceptEdits → auto（可用时）→ plan �
 
 - `auto` 只有当前环境可用时才会出现在循环里
 - `dontAsk` **不在**键盘循环中，只能通过 CLI、settings、SDK / IDE 控制信号进入
-- Windows 上默认使用 `Alt+M` 触发同一逻辑
+- Windows 上 `Shift+Tab` 和 `Alt+M` 均可触发（`Alt+M` 为兼容别名）
+- 可通过 `~/.codebuddy/keybindings.json` 自定义快捷键
 
 ### 状态栏提示
 

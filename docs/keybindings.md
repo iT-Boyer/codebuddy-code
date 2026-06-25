@@ -104,7 +104,7 @@ keybindings 配置文件是一个包含 `bindings` 数组的对象。每个 bloc
 | `chat:cancel` | Escape | 取消当前输入，或中断当前前台请求 |
 | `chat:submit` | Enter | 发送消息 |
 | `chat:killAgents` | Ctrl+X Ctrl+K | 终止所有后台代理 |
-| `chat:cycleMode` | Shift+Tab* | 切换权限模式 |
+| `chat:cycleMode` | Shift+Tab (Windows 同时支持 Alt+M) | 切换权限模式 |
 | `chat:modelPicker` | Meta+P | 打开模型选择器 |
 | `chat:thinkingToggle` | Meta+T | 切换扩展思考 |
 | `chat:undo` | Ctrl+_, Ctrl+Shift+- | 撤销 |
@@ -112,7 +112,7 @@ keybindings 配置文件是一个包含 `bindings` 数组的对象。每个 bloc
 | `chat:stash` | Ctrl+S | 暂存当前输入 |
 | `chat:imagePaste` | Ctrl+V (Windows: Alt+V) | 粘贴图片 |
 
-\*在没有 VT 模式的 Windows 上（Node <24.2.0/<22.17.0，Bun <1.2.23），默认为 Meta+M。
+\*所有平台统一使用 Shift+Tab 作为主快捷键。Windows 上同时保留 Alt+M 作为别名，方便终端不支持 Shift+Tab 时使用。
 
 ### 自动补全动作
 
