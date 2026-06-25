@@ -204,6 +204,99 @@ npm config get registry
 
 若长期使用第三方镜像，可在更新命令中临时指定官方源，无需修改全局配置。
 
+### npm 安装成功但执行的仍是旧版本
+
+**症状**：`npm install -g @tencent-ai/codebuddy-code@latest` 显示安装成功，但 `codebuddy --version` 仍为旧版本。
+
+**原因**：系统中存在多个 `codebuddy` 可执行文件，终端优先找到了旧版本。常见场景：
+
+- 同时通过 npm 和 Homebrew 安装，Homebrew 版本优先级更高
+- 使用 nvm 切换了 Node 版本，新版本安装在另一个 Node 版本的 bin 目录下
+- 系统中残留了旧的原生二进制版本（`~/.local/bin/codebuddy`）
+- PATH 中存在多个路径包含不同版本的 `codebuddy`
+
+**排查步骤**：
+
+```bash
+# 1. 确认实际执行的是哪个 codebuddy
+which codebuddy
+# 或查看所有匹配项
+which -a codebuddy
+
+# 2. 确认 npm 全局安装路径
+npm prefix -g
+# npm 安装的 codebuddy 在 $(npm prefix -g)/bin/ 下
+
+# 3. 对比路径
+# 如果 which codebuddy 的路径 ≠ $(npm prefix -g)/bin/codebuddy，
+# 说明终端执行的不是 npm 安装的版本
+```
+
+**解决方案**：
+
+**情况一：Homebrew 和 npm 同时安装**
+
+Homebrew 的 `/opt/homebrew/bin`（macOS Apple Silicon）或 `/usr/local/bin`（Intel Mac）通常在 PATH 中优先于 npm 全局目录。
+
+```bash
+# 方案 A：只保留一种安装方式（推荐）
+brew uninstall codebuddy-code          # 卸载 Homebrew 版本，使用 npm 版本
+# 或
+npm uninstall -g @tencent-ai/codebuddy-code  # 卸载 npm 版本，使用 Homebrew 版本
+brew upgrade codebuddy-code
+
+# 方案 B：保留两种安装但指定优先级
+# 在 ~/.zshrc 或 ~/.bashrc 中调整 PATH 顺序，将 npm 路径放在前面：
+export PATH="$(npm prefix -g)/bin:$PATH"
+```
+
+**情况二：nvm 切换 Node 版本导致**
+
+npm 全局包安装在当前 Node 版本的目录下。切换 Node 版本后，之前版本安装的全局包不可用。
+
+```bash
+# 查看当前 Node 版本
+node -v
+
+# 在当前版本下重新安装
+npm install -g @tencent-ai/codebuddy-code@latest
+
+# 或切换回安装时的 Node 版本
+nvm use <安装时的版本号>
+```
+
+**情况三：残留旧的原生二进制文件**
+
+```bash
+# 检查是否存在原生二进制版本
+ls -la ~/.local/bin/codebuddy
+
+# 如果存在且不需要，删除它
+rm ~/.local/bin/codebuddy
+```
+
+**情况四：shell 缓存了旧路径**
+
+部分 shell 会缓存命令路径。安装新版本后需要刷新缓存：
+
+```bash
+hash -r                    # bash / zsh 清除命令缓存
+# 或直接重启终端
+```
+
+**快速验证**：
+
+```bash
+# 一条命令完成排查
+echo "执行路径: $(which codebuddy)" && \
+echo "当前版本: $(codebuddy --version 2>/dev/null || echo '未找到')" && \
+echo "npm 安装路径: $(npm prefix -g)/bin/codebuddy" && \
+echo "npm 版本: $(cat "$(npm prefix -g)/lib/node_modules/@tencent-ai/codebuddy-code/package.json" 2>/dev/null | grep '"version"' || echo '未通过 npm 安装')" && \
+echo "所有 codebuddy: $(which -a codebuddy 2>/dev/null || where codebuddy 2>/dev/null)"
+```
+
+如果排查后仍无法解决，请将上述命令的输出提交到 [Issues 页面](https://cnb.cool/codebuddy/codebuddy-code/-/issues)。
+
 ---
 
 ## 从 Claude Code 迁移

@@ -216,12 +216,18 @@ npm install -g @tencent-ai/codebuddy-code
    echo $PATH
    ```
 
-2. 将 CodeBuddy 安装路径添加到 `PATH`（参考上方[验证安装](#验证安装）部分）
+2. 将 CodeBuddy 安装路径添加到 `PATH`（参考上方[验证安装](#验证安装)部分）
 
 3. 重启终端或重新加载配置文件：
    ```bash
    source ~/.bashrc  # 或 ~/.zshrc
    ```
+
+### 更新后仍是旧版本
+
+**问题：** `npm install -g` 显示安装成功，但 `codebuddy --version` 仍为旧版本
+
+这通常是系统中存在多个 `codebuddy` 可执行文件（如同时通过 npm 和 Homebrew 安装、nvm 切换了 Node 版本等）导致。详细排查步骤请参考 [故障排查 - npm 安装成功但执行的仍是旧版本](./troubleshooting.md#npm-安装成功但执行的仍是旧版本)。
 
 ### 网络问题
 
