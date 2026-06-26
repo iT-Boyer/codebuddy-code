@@ -7,6 +7,24 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.112.0] - 2026-06-26
+
+### 🎉 新功能
+
+- **企业 PAC 自动代理脚本支持**（#57186）：CLI 在企业终端使用 PAC（Proxy Auto-Config）脚本时，能完整识别脚本中的 per-URL 代理决策规则
+  - `ProxyResolver` 新增 L0 PAC 反查层（`resolveForUrl(url)` / `setResolveForUrlHook()`），优先于 settings / env / OS 探测层
+  - 当 WorkBuddy Desktop 注入 PAC RPC 通道时，CLI 会按目标 URL 逐请求反查正确的代理判定（DIRECT / PROXY ...）
+  - 独立 CLI / 单测 / headless 场景下 hook 自动跳过，行为退化为原有自治链，保持向后兼容
+
+### 🔧 功能改进
+
+- **HTTP 代理拦截器优化**（#57186）：`HttpProxyInterceptor` / `FetchProxy` 改为基于目标 URL 的 per-request 解析，更贴近浏览器行为
+
+### 🐛 Bug 修复
+
+- **消息队列**：修复 queue 模式下连续发送多条排队消息时，偶发被合并成一次回复的问题。后台辅助任务完成时不再误触发主对话的运行状态结束，确保每条排队消息按顺序独立处理、独立回复
+- **快捷键匹配**：修复部分终端快捷键缺少 `super` 修饰字段时，`shift+tab` 等组合键无法正确触发的问题
+
 ## [2.111.0] - 2026-06-26
 
 ### 🎉 新功能
