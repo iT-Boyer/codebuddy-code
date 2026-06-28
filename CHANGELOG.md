@@ -7,6 +7,34 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.113.0] - 2026-06-28
+
+### 🎉 新功能
+
+- **Web UI IDE 布局**：新增 IDE 风格布局，支持 Activity Bar、Side Panel、Bottom Panel 和可调整大小的面板
+- **Git 集成**：新增 Git 源代码管理面板，支持查看状态、暂存/取消暂存、提交、推送/拉取、分支管理和提交历史图
+- **全局搜索**：新增文件内容搜索面板，支持正则表达式、大小写敏感、全词匹配和文件过滤
+- **分支管理**：新增分支选择器，支持创建、切换分支和查看远程分支
+- **首 Token 回复时间 metrics**：新增 `agent.message.ttfb.user`（用户点击→首 token，含 IPC 全链路）和 `agent.message.ttfb.model`（CLI 进 prompt→首 token，含 prompt build）两个伽利略 metric，`agent.ttfb` 补充 `message_id` / `prompt_request_id` dimensions
+- **终端 Windows PTY 支持**：通过 ConPTY 在 Windows 10 1903+ 上启用原生 PTY，自动选择 PowerShell 作为默认 shell
+
+### 🔧 功能改进
+
+- **编辑器状态栏**：显示当前 Git 分支和语言信息
+- **终端面板**：支持在底部面板中内嵌展示，改善多面板协作体验
+- **标签持久化**：编辑器标签元数据持久化，刷新后恢复打开的文件
+- **搜索结果跳转**：点击搜索结果自动打开文件并定位到对应行
+- **终端标签右键菜单**：支持关闭、关闭其他、关闭右侧、关闭全部终端标签
+- **终端输出缓冲区**：重连回放缓冲区从 1MB 扩大至 5MB，scrollback 从 10000 行扩大至 50000 行，确保长会话内容不丢失
+- **终端 SSE 解析**：修复跨 onprogress 调用时事件被截断的问题，改用有状态解析器正确处理增量数据
+- **终端渲染刷新**：使用 xterm write callback 确保数据处理完毕后再触发 viewport 刷新，消除高频输出时的闪烁
+
+### 🐛 Bug 修复
+
+- **伽利略 trace**：修复 SDK 未就绪时视图 span 产生全零 spanId 的问题
+- **伽利略 trace**：修复伽利略关闭后 trace 数据仍被发往 galileotelemetry.tencent.com 的问题
+- **工具错误码上报**：修复 bash、search_content、read_file、write_to_file、replace_in_file、Agent、AskUserQuestion 等工具的结构化错误码在监控上报链路中丢失、被压平或不可达的问题，各失败场景现在按细分错误码如实上报，不再统一兜底为 99999
+
 ## [2.112.1] - 2026-06-27
 
 ### 🐛 Bug 修复
