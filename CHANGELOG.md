@@ -7,6 +7,25 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.114.0] - 2026-06-29
+
+### 🎉 新功能
+
+- **MCP 工具调用透传模型 ID**：调用下游 MCP 服务时，自动将当前模型 ID 注入 HTTP 请求头 `X-Model-ID`，便于下游服务与安全策略识别调用来源模型。仅作用于 HTTP/SSE 传输，按请求维度临时注入、调用后还原，不影响 stdio 类型连接。
+
+### 🔧 功能改进
+
+- **模型选择面板**：支持 Global/Session 作用域切换，用 Tab 键在全局持久化和仅当前会话生效之间切换，替代原来的 't' 键临时切换方案，交互更直观
+
+### 🐛 Bug 修复
+
+- **终端输入**：修复在部分宿主/终端下交互式界面输入被回显到屏幕底部、回车无法发送的问题。改为由界面统一接管键盘输入并转发全局快捷键，避免与底层输入流争用，输入、回车发送、Shift+Tab 及 Ctrl+C/Ctrl+D/Ctrl+B 等快捷键恢复正常。
+- **MCP 工具调用**：修复部分模型把工具参数二次编码为 JSON 字符串时，参数校验报 "must be object" 导致所有 MCP 工具不可用的问题；现在会先还原字符串形态的参数再校验。
+- **插件技能禁用**：修复用户在 UI 中禁用插件技能（如 agent-browser core）后，仍可在对话中描述并被模型调用的问题（#56942）。插件技能加载器（`SkillExtensionLoader`）此前未读取 SKILL.md frontmatter 中的 `disable: true` 软删除标记，导致禁用的技能仍被加载进 product.skills 暴露给模型。现已对齐 workspace 技能加载路径（`skill-product-provider.ts`），在解析阶段跳过 `disable: true` 的技能。
+- **消息队列**：修复运行中同时存在实时引导（Enter steer）消息与排队（Tab queue）消息时，按 Esc 中断会把 steer 与排队首条消息合并进同一轮发出的问题。现在 Esc 后只发出 steer 消息，排队消息保留到下一轮再发出。
+- **Glob 工具**：修复 ripgrep 超时后 fallback 到 npm `glob` 时缺少工具级超时、对超大目录（如用户 home）`**` 搜索永久挂死、端上「输出卡住、一直没结果」的问题（#46046 的修复仅覆盖 ripgrep 路径，未覆盖此 fallback 分支）。新增覆盖整个搜索（含 fallback）的工具级超时（Promise.race 兜底，保证即使 `glob` 不响应 abort 也能按时返回），并且 ripgrep 超时/中断时不再无条件 fallback，而是直接返回可解释错误。
+- **子 Agent 模型继承**：修复 spawn 子 agent / 团队成员时未指定 `model` 应继承主对话当前模型（inherit）却失效的问题。此前会被提前解析到 agent 模型列表首项，导致子 agent 跑成非主模型；现缺省 / `inherit` / `default` 一律跟随主对话模型，仅显式指定具体模型时才当场解析。
+
 ## [2.113.0] - 2026-06-28
 
 ### 🎉 新功能
