@@ -7,6 +7,28 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.118.0] - 2026-07-08
+
+### 🎉 新功能
+
+- **子代理 reasoning 控制**：子代理（sub agent）新增两个配置项，可单独控制其思考行为：
+  - `effort`：设置子代理的 reasoning 强度（minimal/low/medium/high/xhigh/max），对所有子代理（含自定义/插件）生效；
+  - `thinkingEnabled: false`：运行时强制关闭该子代理的思考，仅对内置子代理生效，避免外部来源绕过模型的推理产品语义。
+  两者互斥，关闭优先；配置省略时不干预，沿用会话/模型默认。该能力仅作用于子代理会话，不影响主代理。
+
+### 🔧 功能改进
+
+- **usage-update-builder**：抽取 usage 派生逻辑为独立纯函数模块，供 publisher 和 replay 两条路径复用，消除实现分叉
+
+### 🐛 Bug 修复
+
+- **上下文环 popover**：历史对话切换后上下文消耗细拆数据（usageByCategory）未展示，现在 replay 路径补推 usage_update 事件恢复数据
+- **积分归因**：主 session 每轮刷新 rootRequestId，确保消耗积分正确关联到当前 turn，修复积分未展示问题
+- **WSL1 安装报错**：修复 WSL1 下安装后执行二进制报 `Exec format error` 的问题。根因是构建工具链 Bun 1.3.13 的一个 ELF program-header 回归（WSL1 的严格 ELF loader 会以 `ENOEXEC` 拒绝），已将构建镜像的 Bun 升级到 1.3.14（该版本修复了此回归），新版二进制可在 WSL1 正常运行。同时 install.sh 保留 WSL1 检测但改为非阻断的 warning：若仍无法启动，会引导用户升级到 WSL2 或改用 Windows 原生安装方式，不再直接拦下已能正常运行的 WSL1 用户
+- **macOS git 探测**：内置市场安装前检测 git 可用性时，先判断 PATH 上的 `git` 是否为未安装 Command Line Tools 时的 `/usr/bin/git` stub；若是则不再执行 `git --version`，避免触发系统「安装开发者工具」弹窗，并正常降级为 Zip 市场安装
+- **预热进程 MCP 加载**：修复 prewarm 进程 activate 时，cwd 变更广播早于 argv/opts 落定，导致 `isHeadless()` 读到含 `--prewarm` 的 stale argv 而误判非 headless，进而跳过 headless MCP 初始化——stream-json 模式下（MCP 来自 `~/.codebuddy/mcp.json`）待命后落盘的 USER-scope MCP server 永久停在 connecting、`dynamicConfig` 卡满 10s、工具进不了首轮模型请求。改为先落定 cwd/env/argv/opts 全量状态再统一广播 cwd 变更
+- **微信支付拦截**：避免 WebFetch 工具结果中的网页摘要或文档内容误触发微信支付检测
+
 ## [2.117.2] - 2026-07-07
 
 ### 🔧 功能改进
