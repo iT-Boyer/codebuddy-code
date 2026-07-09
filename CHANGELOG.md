@@ -7,6 +7,12 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.118.2] - 2026-07-09
+
+### 🐛 Bug 修复
+
+- **reasoning-only 响应**：修复 thinking 模型只返回 reasoning 时 SDK patch 生成空 assistant message，导致 `Cannot read properties of undefined (reading 'type')` 的问题。
+
 ## [2.118.1] - 2026-07-09
 
 ### 🔧 功能改进
