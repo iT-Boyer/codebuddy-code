@@ -7,6 +7,37 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.119.0] - 2026-07-10
+
+### 🎉 新功能
+
+- **插件依赖**：支持 `dependencies` 声明、传递安装与启用、semver tag 解析、跨 marketplace allowlist、依赖冲突诊断和孤立依赖清理。
+- **插件缓存**：新安装的 marketplace 统一落到 `plugins/marketplaces/<marketplace>`，启用/安装插件时物化到 `plugins/cache/<marketplace>/<plugin>/<version>` 并写入 `installed_plugins.json`。
+- **插件能力**：支持插件 `bin/` PATH 注入、兼容的 root/data/project 与 `user_config` 环境、持久化 data 生命周期、`settings.json` allowlist、`defaultEnabled` 和完整目录说明；`themes/` 与 `monitors/` 当前仅记录为 experimental 字段，不加载到运行时。
+
+### 🔧 功能改进
+
+- **Windows 插件性能**：插件 data、MCPB、完整性检查与 Git 探测改用异步文件 I/O，Git/npm 安装不再同步阻塞主线程；MCPB 复用流式 ZIP 解压并将临时归档放入系统临时目录。
+- **Brokered Sandbox Runtime**：为 macOS 沙箱内 Python 和 Node 文件 API 接入 brokered file-token 与 host-op 链路，并新增 Node native addon 支持同步 fs API 消费 sandbox extension token；构建后复用 macOS `codesign-darwin.sh` 签名流程，避免正式发布包遗漏嵌套原生模块签名。
+- **Broker Shell 文件备份**：在 macOS broker shell 的重定向、toybox 写入和 host-op 修改前复用 ModifyBackup 备份链路；并将 `truncate` 纳入 macOS brokered toybox 入口，确保文件截断操作可触发修改前备份链路。
+- **Sandbox Telemetry**：`skipPreExecChecks=true` 下 `ExecPolicy forbidden` 仍会作为安全硬拦在 pre-exec 阶段拒绝命令，并产生 `permissionPath='new'` 与 `reason='forbidden'` 的预期埋点组合。
+- **Deep Research 输出格式化**：Workflow 返回结果从 JSON 结构改为可读的 Markdown 报告，包含摘要、发现、反驳声明和统计信息。
+- **文件撤回防复活**：Web UI 文件变更面板增加 recentlyReverted 机制，防止异步广播将已撤回的文件重新加入列表。
+- **Deferred Tool 解析兼容**：修复 SDK 传入 raw JSON string 时 Zod 校验失败的问题，通过 preprocess 自动解析。
+- **子 Agent 消息隔离**：Detached sub-agent 转发的 usage 消息不再在主对话 UI 中渲染，仅用于 token 消耗追踪。
+- **子 Agent 工具标题前缀**：Web UI 中为子 agent 内部执行的工具调用添加类型前缀显示。
+- **Skill 工具描述优化**：Skill 描述模板增加 deferred tool 优先使用 ToolSearch + DeferExecuteTool 的提示。
+- **Sub-agent 标识修正**：在 sub-agent session 中正确标记 isSubAgent 状态。
+
+### 🐛 Bug 修复
+
+- **提升多轮对话的 prompt 缓存命中率**：修复并行工具调用场景下，同一条工具结果在相邻轮次被组装进模型请求时序列化形态不一致的问题。此前仅对最后一个工具结果做归一化，并行批次中的其余结果要到下一轮才被归一化，导致缓存前缀在该处分叉、后续内容全部 miss。现统一在模型请求前对本轮所有工具结果归一化，缓存前缀不再抖动，多工具/子代理场景的缓存命中率与费用显著改善。
+- **stream-json + `--resume`**：修复 `--input-format stream-json --output-format stream-json -r <sessionId>` 场景下，`initialize` control_response 在 stdout 上被 resume 历史事件抢先写入的排序竞争。原代码在 initialize handler 尚未把响应写完前就 `initializeDeferred.resolve()`，让 resume replay 分支立刻开始把大历史流写到同一条 `process.stdout` 管道；下游（sandbox-proxy）读得慢时 initialize 响应会被卡在几十 KB 的历史事件后面，触发 sandbox-proxy 的 60s `sendControlRequest("initialize")` 超时并放大成 120s+ 的会话唤醒卡顿。改为在 `await initializeHandledPromise` 完成之后再 resolve deferred，保证 initialize 响应一定先落盘 stdout。#63837
+- **工具审批送达**：修复对话之外自动续跑（后台任务完成、错误恢复、定时/渠道触发）的执行撞到高危命令审批时，审批框无法送达客户端、用户确认不了、会话卡在等待授权状态的问题。
+- **认证初始化**：优化 apiKeyHelper 认证慢路径，避免网络配置同步抖动阻塞无头模式认证初始化。
+- **AskUserQuestion 多选回答**：修复多选题同时选择预设项和填写自定义项时，自定义内容覆盖已选项的问题。
+- **PostToolUse 图片结果**：修复 hook 返回附加上下文时破坏 `image_url` 结构化工具结果的问题，避免图片结果降级为文本或丢失。
+
 ## [2.118.2] - 2026-07-09
 
 ### 🐛 Bug 修复
