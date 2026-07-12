@@ -7,6 +7,12 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.119.4] - 2026-07-12
+
+### 🔧 功能改进
+
+- **Prewarm socket 目录支持 env 自定义**：新增 env `CODEBUDDY_CODE_PREWARM_SOCKET_PATH` 控制预热进程 unix socket 的落盘目录（默认 `/tmp`）。设置后 socket 改落 `<dir>/codebuddy-prewarm-<id>.sock`，进程侧创建与 `cbc-prewarm` 客户端连接读取同一 env 保持同构；仅影响 unix socket，Windows named pipe 不受影响。
+
 ## [2.119.3] - 2026-07-12
 
 ### 🐛 Bug 修复
