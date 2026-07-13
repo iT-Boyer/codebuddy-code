@@ -85,7 +85,7 @@ Bash 命令是否进入 brokered shell 以及是否启用修改前备份，取�
 | `WORKBUDDY_MANAGED_RUNTIME_DISABLED` 不含 `brokeredShell` | 含 `brokeredShell` 时跳过 brokered shell runtime 注入 |
 | 命令不在 `sandbox.excludedCommands` 中 | 命中 excludedCommands 的命令直接 fallback local 执行 |
 | 非 `dangerouslyDisableSandbox` | 模型请求 bypass 时走用户审批 → 通过则 local 执行，不进沙箱 |
-| 非 `rawCommand` 模式 | rawCommand 直接 spawn 可执行文件，不经 shell wrapping，不前置 `brokered-bin`，不切自编 zsh；默认 sandbox env 仍会注入基础 broker 变量 |
+| 非 `rawCommand` 模式 | rawCommand 直接 spawn 可执行文件，不经 shell wrapping，不前置 `brokered-bin`，不切自编 zsh；WorkBuddy Desktop 的默认 sandbox env 仍会注入基础 broker 变量 |
 | `sandbox.fileBackup.enabled !== false` | 备份不启用，brokered shell 仍然生效（权限控制和 token 签发正常），但不触发 `ModifyBackup` |
 
 典型正常链路：以上条件全部满足 → 命令进入自编 zsh + toybox brokered shell → 写操作经 broker 权限判断 → 已有普通文件触发 `ModifyBackup` → `FINAL_STOP` 时 `CommitModifyBackup`。
@@ -126,7 +126,7 @@ brokered shell runtime 只在 macOS 的沙箱 Bash 执行链路中注入。`Sand
 `injectBrokeredShellEnv()` 还会检查运行环境：
 
 - 非 `darwin` 不注入任何 brokered 环境变量。
-- **Broker IPC 环境变量**（`CODEBUDDY_BROKERED_FS_HOOK_ENABLED`、`CODEBUDDY_SANDBOX_BROKER_IPC_ADDRESS` 等）**始终注入**，不受 `brokeredShell` 开关影响。这使得 safe-delete shim（bash/Node.js/Python）即使在 brokeredShell 关闭时也能通过 broker IPC 发送 `HostFileOperation delete`，统一走 host service 的权限检查和 `ModifyBackup`。
+- **Broker IPC 环境变量**（`CODEBUDDY_BROKERED_FS_HOOK_ENABLED`、`CODEBUDDY_SANDBOX_BROKER_IPC_ADDRESS` 等）仅在 WorkBuddy Desktop 环境下注入，非 WorkBuddy Desktop 环境会清理调用方遗留的 broker IPC 和 toybox socket 地址；在 WorkBuddy Desktop 内不受 `brokeredShell` 开关影响。这使得 safe-delete shim（bash/Node.js/Python）即使在 brokeredShell 关闭时也能通过 broker IPC 发送 `HostFileOperation delete`，统一走 host service 的权限检查和 `ModifyBackup`。
 - **托管 runtime 产物**（toybox、zsh、brokered-bin）仅在以下条件全部满足时注入：非 `WORKBUDDY_MANAGED_RUNTIME_DISABLED=brokeredShell`、是 WorkBuddy Desktop 环境。
 
 ## macOS 文件修改识别链路
@@ -758,7 +758,7 @@ safe-delete shim (bash/Node/Python)
 
 ### 关键改动
 
-1. **`brokered-shell-env.ts`**：broker IPC 环境变量（`CODEBUDDY_BROKERED_FS_HOOK_ENABLED`、`CODEBUDDY_SANDBOX_BROKER_IPC_ADDRESS` 等）的注入不再受 `brokeredShell` disabled 开关控制。`brokeredShell` 仅控制托管 runtime 产物（toybox、zsh、brokered-bin）的注入。
+1. **`brokered-shell-env.ts`**：broker IPC 环境变量（`CODEBUDDY_BROKERED_FS_HOOK_ENABLED`、`CODEBUDDY_SANDBOX_BROKER_IPC_ADDRESS` 等）仅在 WorkBuddy Desktop 环境下注入，但不受 `brokeredShell` disabled 开关控制。`brokeredShell` 仅控制托管 runtime 产物（toybox、zsh、brokered-bin）的注入。
 
 2. **`safe-delete-broker-delete.cjs`**（新增）：独立 CJS 脚本，bash shim 可通过 `node safe-delete-broker-delete.cjs <path>` 调用。连接 broker IPC Unix socket，发送 `HostFileOperation delete` 请求。Exit code: 0=成功，1=拒绝（fail-closed），2=不可用（fallback）。
 
