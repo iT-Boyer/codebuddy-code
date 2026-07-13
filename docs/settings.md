@@ -65,6 +65,8 @@ CodeBuddy Code 使用分层配置系统，让您能够在不同级别进行个�
 | `disableAllHooks` | 禁用所有 [hooks](hooks.md) | `true` |
 | `allowUntrustedFrontmatterHooks` | 是否允许执行来自**非 product 内置**来源的 agent/skill 的 frontmatter `hooks` 字段（包括用户本地 `.codebuddy/agents\|skills/*.md` 和插件市场）。默认 `false`，防止不可信的 md 文件静默启动 shell 命令；只有 product 内置 agent/skill 不受影响。 | `true` |
 | `model` | 覆盖 CodeBuddy Code 使用的默认模型 | `"gpt-5"` |
+| `subagents` | 按内置子代理粒度指定模型。结构为 `{"agents": {"<子代理名>": {"model": "..."}}}`（`agents` 的 key = 子代理名，如 `Explore`；`model` = 模型 ID / 别名 / 变体 `lite`\|`reasoning` / `inherit`）。各子代理互不影响，支持全局 + 项目双 scope。可在 `/agents` 面板可视化编辑。优先级：env `CODEBUDDY_CODE_SUBAGENT_MODEL`（一刀切）> 项目 > 全局 > 内置默认 > 继承主模型。详见 [子代理文档](sub-agents.md) | `{"agents": {"Explore": {"model": "gpt-5.1-codex"}, "general-purpose": {"model": "claude-opus-4"}}}` |
+| `variantModels` | 通用场景变体 → 模型 的映射（key = `lite`\|`reasoning`；value = 模型 ID / 别名）。影响所有走该变体的逻辑（如 `Explore` 等声明 `lite` 的子代理）。可在 `/model` 面板的「场景变体区」编辑。优先级：env（`CODEBUDDY_SMALL_FAST_MODEL` / `CODEBUDDY_BIG_SLOW_MODEL`，按变体）> 项目 > 全局 > 模型级 `relatedModels` > 主模型兜底 | `{"lite": "gpt-5.1-codex-lite", "reasoning": "gpt-5.5"}` |
 | `agent` | 覆盖主线程使用的 agent 名称（内置或自定义 agent），应用该 agent 的 system prompt、工具限制和模型配置。优先级：`product.json default` → `plugin agent` → `settings.json agent` → `CLI --agent` | `"my-reviewer"` |
 | `statusLine` | 配置自定义状态行以显示上下文。见 [statusLine 文档](#状态行配置） | `{"type": "command", "command": "~/.codebuddy/statusline.sh"}` |
 | `enableAllProjectMcpServers` | 自动批准项目 `.mcp.json` 文件中定义的所有 MCP 服务器 | `false` |
