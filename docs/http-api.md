@@ -286,10 +286,12 @@ CBC 增强：
 | POST | `/api/v1/plugins/enable` | 启用插件 |
 | POST | `/api/v1/plugins/disable` | 禁用插件 |
 | POST | `/api/v1/plugins/uninstall` | 卸载插件 |
+| POST | `/api/v1/plugins/update` | 更新插件到最新版本 |
 | GET | `/api/v1/plugins/marketplaces` | 列出已配置的插件市场 |
 | POST | `/api/v1/plugins/marketplaces` | 添加插件市场 |
 | POST | `/api/v1/plugins/marketplaces/browse` | 浏览市场中的可用插件 |
 | POST | `/api/v1/plugins/marketplaces/update` | 更新市场（同步远端仓库内容） |
+| POST | `/api/v1/plugins/marketplaces/auto-update` | 开启/关闭市场自动更新 |
 | DELETE | `/api/v1/plugins/marketplaces/:name` | 删除插件市场 |
 
 ### 配置管理
@@ -541,6 +543,11 @@ curl -X POST http://127.0.0.1:8080/api/v1/plugins/uninstall \
   -H "Content-Type: application/json" \
   -d '{"plugin": "my-plugin@my-marketplace"}'
 
+# 更新插件到最新版本（传 waitForApply=true 可等待重建生效后再返回）
+curl -X POST http://127.0.0.1:8080/api/v1/plugins/update \
+  -H "Content-Type: application/json" \
+  -d '{"plugin": "my-plugin@my-marketplace"}'
+
 # 列出插件市场
 curl http://127.0.0.1:8080/api/v1/plugins/marketplaces
 
@@ -558,6 +565,11 @@ curl -X POST http://127.0.0.1:8080/api/v1/plugins/marketplaces/browse \
 curl -X POST http://127.0.0.1:8080/api/v1/plugins/marketplaces/update \
   -H "Content-Type: application/json" \
   -d '{"marketplace": "my-marketplace"}'
+
+# 开启/关闭市场自动更新（开启后后台周期性同步并升级已安装插件）
+curl -X POST http://127.0.0.1:8080/api/v1/plugins/marketplaces/auto-update \
+  -H "Content-Type: application/json" \
+  -d '{"marketplace": "my-marketplace", "autoUpdate": true}'
 
 # 删除插件市场
 curl -X DELETE http://127.0.0.1:8080/api/v1/plugins/marketplaces/my-marketplace
