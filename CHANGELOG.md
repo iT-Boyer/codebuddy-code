@@ -7,6 +7,26 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.120.0] - 2026-07-13
+
+### 🎉 新功能
+
+- **子 Agent 模型灵活配置 (#66763)**：支持按内置子 Agent（Explore / general-purpose / Plan 等）粒度独立指定模型。新增 `subagents` 配置项（`subagents.agents.<子Agent名>.model`，全局 + 项目双 scope，结构对齐 Copilot CLI 便于后续扩展），可在 `/agents` 面板查看每个子 Agent 的「实际生效模型 + 来源」并编辑；环境变量 `CODEBUDDY_CODE_SUBAGENT_MODEL` 仍为最高优先级、对所有子 Agent 一刀切。
+- **场景变体模型配置 (#66763)**：新增 `variantModels` 配置项，可在 `/model` 面板查看并修改 `lite` / `reasoning` 两个通用场景槽位当前映射的模型（全局 + 项目双 scope）；对应环境变量 `CODEBUDDY_SMALL_FAST_MODEL` / `CODEBUDDY_BIG_SLOW_MODEL` 仍按变体独立最高优先级。未配置时行为与现状完全一致（向后兼容）。
+
+### 🔧 功能改进
+
+- **Web UI 代码优化**：提取共享工具函数，消除重复代码，改善可维护性。
+- **Web UI 组件拆分**：将 InputBox 和 TerminalPaneView 的子逻辑提取为独立 hook（命令菜单、图片附件、文件附件、文件建议、PTY 连接），提升可维护性。
+- **chat-store 去重**：提取 `appendToSubagentTimeline` 公共函数，消除 addChunk 和 addThinkingChunk 中的重复代码。
+- **use-acp 依赖优化**：移除 useEffect 对 Zustand action 的冗余依赖，避免闭包过期导致的 sessionId 取值问题。
+
+### 🐛 Bug 修复
+
+- **沙箱 Bash 环境变量**：修复 Bash 沙箱执行时腾讯文档等 MCP 配置无法透传，导致相关工具不可用的问题。
+- **沙箱降级**：修复 `sandbox-cli` 启动失败并降级到本地执行时，内部 deferred Promise 额外触发 `unhandledRejection` 诊断的问题。
+- **Skill 加载优先级**：修复项目内 Skill 与全局 Skill 同名时，项目 Skill 未按就近优先级生效的问题。
+
 ## [2.119.4] - 2026-07-12
 
 ### 🔧 功能改进
