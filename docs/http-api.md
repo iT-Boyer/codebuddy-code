@@ -304,6 +304,15 @@ CBC 增强：
 | POST | `/api/v1/settings/:key/items` | 向数组类配置追加值 |
 | POST | `/api/v1/settings/:key/remove` | 从数组类配置移除值 |
 
+### 工作目录
+
+| 方法 | 端点 | 说明 |
+|------|------|------|
+| GET | `/api/v1/workspace-dirs` | 列出当前附加工作目录 |
+| POST | `/api/v1/workspace-dirs` | 添加单个工作目录 |
+| DELETE | `/api/v1/workspace-dirs?path=` | 移除单个工作目录 |
+| PUT | `/api/v1/workspace-dirs/sync` | 全量同步工作目录列表 |
+
 ### 任务模板
 
 | 方法 | 端点 | 说明 |
@@ -602,6 +611,33 @@ curl -X POST http://127.0.0.1:8080/api/v1/settings/permissions/remove \
   -H "Content-Type: application/json" \
   -d '{"values": ["Allow: Read(**)"]}'
 ```
+
+### 工作目录
+
+管理附加工作目录，使权限系统放行这些目录下的文件操作（与 `/add-dir` 命令效果一致）。
+
+```bash
+# 列出当前附加工作目录
+curl http://127.0.0.1:8080/api/v1/workspace-dirs
+
+# 添加工作目录
+curl -X POST http://127.0.0.1:8080/api/v1/workspace-dirs \
+  -H "Content-Type: application/json" \
+  -d '{"path": "/Users/me/other-project"}'
+
+# 移除工作目录
+curl -X DELETE "http://127.0.0.1:8080/api/v1/workspace-dirs?path=/Users/me/other-project"
+
+# 全量同步（页面刷新恢复后调用）
+curl -X PUT http://127.0.0.1:8080/api/v1/workspace-dirs/sync \
+  -H "Content-Type: application/json" \
+  -d '{"dirs": ["/Users/me/project-a", "/Users/me/project-b"]}'
+```
+
+**说明**：
+- 添加的目录存储在 CLI scope（进程内存），实例关闭后失效
+- 前端通过 Web UI 的 workspace storage 持久化，页面刷新后自动同步到后端
+- 添加后，Agent 工具（Read/Write/Glob/Grep/Bash）可免询问访问这些目录
 
 ### 使用统计
 
