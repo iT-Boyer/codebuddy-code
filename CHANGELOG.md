@@ -7,6 +7,24 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.121.2] - 2026-07-14
+
+### 🔧 功能改进
+
+- **Daemon 自动更新启用**：修复 daemon 模式下因 `--serve` 隐含 `print=true` 导致自动更新被跳过的问题，daemon 作为长驻进程现在始终启用自动更新。
+- **Daemon status 诊断增强**：`daemon status` 输出新增 `autoUpdate` 字段，展示自动更新启用状态及原因。
+- **端口解析修正**：修复 URL 使用默认端口（80/443）时 `url.port` 为空导致端口解析为 undefined 的问题。
+
+### 🐛 Bug 修复
+
+- **Daemon restart host 丢失**：修复 daemon 重启后 host 绑定丢失的问题，现在 `configuredHost` 会与 `configuredPort` 一起持久化到 PID 文件并在 restart 时复用。
+- **剪贴板复制**：修复非 HTTPS 环境下（如 HTTP 隧道访问）剪贴板复制功能失效的问题，增加 execCommand fallback 兜底，复制失败时通过 toast 提示用户。
+- **CORS**：修复 `--host 0.0.0.0` 启动时通过 IP 或自定义域名访问 Web UI 出现跨域问题。当绑定 0.0.0.0 且用户未显式指定 `CODEBUDDY_CODE_CORS_ORIGINS` 环境变量时，自动允许所有来源。
+- **MCP 配置健壮性**：当某个作用域的 MCP 配置中存在非对象条目（如误写成字符串 / null / 数字）时，跳过该条目并告警，不再让整个作用域加载失败或连累其他正常的 MCP server。
+- **Web UI 窗口标题**：修复将 Web UI 安装为 PWA 后，对话窗口标题栏重复显示应用名的问题（如 "CodeBuddy Code - 你好 - CodeBuddy Code"）。页面标题不再拼接应用名后缀，应用名由 PWA 应用信息统一提供。
+- **安全中心路径匹配**：修复 Windows 上沙箱路径匹配引擎对用户根目录识别过于宽泛的问题，避免其他账户目录被误判为当前用户目录，导致白名单/黑名单规则跨账户误匹配。
+- **文件安全规则**：修复命令白名单命中时，Windows 受保护目录自身因尾斜杠差异未命中文件黑名单的问题。
+
 ## [2.121.1] - 2026-07-14
 
 ### 🐛 Bug 修复
