@@ -7,6 +7,36 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.121.0] - 2026-07-14
+
+### 🎉 新功能
+
+- **插件更新公开接口**：新增 `POST /api/v1/plugins/update`，在公开 HTTP API 上提供「将已安装插件更新到最新版本」能力。请求体支持 `plugin`（`name@marketplace`）、可选 `scope`（`user`/`project`/`local`）与 `waitForApply`；`waitForApply=true` 时等待变更生效后再返回，否则写入后即返回。为客户端「套件自动更新」提供前置接口支持。
+- **市场自动更新开关**：新增 `POST /api/v1/plugins/marketplaces/auto-update`（请求体 `{ marketplace, autoUpdate }`），开启/关闭市场自动更新，等价于 `/plugin` 面板的「Enable/Disable auto-update」；并在 `GET /api/v1/plugins/marketplaces` 响应中返回 `autoUpdate` 当前状态。开启后由后台周期性（每 ≤24h）同步市场并把已安装插件升级到最新，与一次性的 `POST /api/v1/plugins/update` 互补。
+- **工作目录管理 API**：新增 `/api/v1/workspace-dirs` REST API，支持列出、添加、移除和全量同步附加工作目录。
+- **Web UI 工作目录管理**：输入框工具栏新增工作目录堆叠图标，支持可视化添加/移除附加工作目录。
+- **Agent 上下文注入**：附加工作目录信息自动注入到 Agent 系统提示词中。
+- **权限模式扩展**：ACP 新增 Full Access 和 Delegate 权限模式。
+
+### 🔧 功能改进
+
+- **PTY 稳定性**：将 `@lydell/node-pty` 及各平台预编译包同步升级至 `1.2.0-beta.14`，纳入 macOS PTY 退出后的 kqueue 文件描述符回收修复。
+- **Hooks**：PostToolUse 支持通过 `updatedToolOutput` 替换所有工具的输出，便于压缩冗长结果并降低上下文占用。
+- **后台任务开关**：新增环境变量 `CODEBUDDY_CODE_DISABLE_BACKGROUND_TASKS`，宿主显式设置为真值后，Agent、Bash、PowerShell 工具的 `run_in_background` 参数会从工具 schema 中隐藏，模型无法调用后台执行；即使历史/缓存 tool call 仍带该参数，运行时也会兜底回退到同步（Agent）/前台（Bash、PowerShell）执行路径，保证结果一定会回流到主答复中，避免请求-响应式 SDK 场景下 skill / 命令结果丢失。 #63114
+- **输入框工具栏**：Mode/Model 选择器尺寸优化，更紧凑。
+- **文件树加载态**：目录展开增加延迟显示 loading，避免快速加载时的闪烁。
+- **BottomSheet 精简**：移除与输入框工具栏重复的 Mode/Model 选择区域。
+
+### 🐛 Bug 修复
+
+- **空模型响应处理**：修复当模型请求正常结束但未返回任何有效内容时，对话被静默取消、界面只显示占位符且无任何错误提示的问题。现在这种上游异常会作为可重试错误处理（最多重试 1 次），仍为空时向用户明确提示模型返回空响应，不再将其误判为用户主动取消，避免会话被钉死后无法继续发送。
+- **--print stream-json 结果误报**：修复 `--print --output-format stream-json` 模式下，模型调用不可用工具触发工具未找到错误后、虽已自动恢复并成功完成任务，但最终 result 事件仍误报 `is_error=true`（`result` 为空）的问题。现已恢复的轮级错误不再被提升为会话级致命错误，行为与交互式会话模式保持一致。
+- **提升延迟加载工具参数稳定性**：修复部分模型在通过延迟加载工具重试复杂参数时，容易丢失真实参数结构约束并持续发出错误参数的问题。现在会在重试轮补充目标工具的参数结构提示，降低数组等复杂字段被误生成的概率，同时保持工具列表前缀稳定。
+- **AskUserQuestion**：参数不合规时不再静默返回空结果。新增前置参数校验，缺少必填字段或类型错误时返回精确到路径的可读报错，模型可据此自我纠错；同时为问题卡片加渲染兜底，避免坏数据导致卡片一闪即消。
+- **ACP 消息时间语义**：恢复 JSONL 每条消息独立记录 `timestamp` 的语义，并统一 live、广播与 replay 链路使用 ACP `_meta.timestamp`，避免完成耗时被首个流式分片时间截断。
+- **日志刷屏**：MCP 延迟工具索引的诊断日志此前打在 info 级别，且随工具列表刷新对每个工具逐条打印，长会话下日志文件被撑到 GB 级。现将这类诊断日志统一降为 debug 级（默认不落盘，可用 `-d` 排查），并删除逐工具热路径行，仅保留服务级汇总。
+- **Linux Sandbox**：在 WorkBuddy Linux 中启用 sandbox-cli 后端，并使用 pipe 模式执行命令。
+
 ## [2.120.0] - 2026-07-13
 
 ### 🎉 新功能
