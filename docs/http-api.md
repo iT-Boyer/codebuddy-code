@@ -363,16 +363,45 @@ curl http://127.0.0.1:8080/api/v1/health
 ### 发起 Agent 执行
 
 ```bash
-# 发送消息
+# 发送消息（body 为 Gateway Protocol 格式，id/type 必填）
 curl -X POST http://127.0.0.1:8080/api/v1/runs \
   -H "Content-Type: application/json" \
-  -d '{"text": "帮我分析代码性能", "sender": {"id": "dev", "name": "Developer"}}'
+  -H "X-CodeBuddy-Request: 1" \
+  -d '{
+    "id": "run-1",
+    "type": "message",
+    "source": {"platform": "generic", "sender": {"id": "dev", "name": "Developer"}, "conversation": {"id": "run-1", "type": "direct"}},
+    "payload": {"text": "帮我分析代码性能"}
+  }'
 
 # 响应: {"data": {"runId": "uuid-xxx", "status": "accepted"}}
 
-# 通过 SSE 流获取结果
-curl http://127.0.0.1:8080/api/v1/runs/uuid-xxx/stream
+# 通过 SSE 流获取结果（同样需携带 X-CodeBuddy-Request 头）
+curl -H "X-CodeBuddy-Request: 1" http://127.0.0.1:8080/api/v1/runs/uuid-xxx/stream
 ```
+
+#### 请求体字段（Gateway Protocol）
+
+`POST /api/v1/runs` 的请求体为 Gateway Protocol 入站消息格式：
+
+| 字段 | 必填 | 类型 | 说明 |
+|------|------|------|------|
+| `id` | ✅ | string | 消息唯一 ID，由调用方生成，用于去重与追踪 |
+| `type` | ✅ | `"message"` \| `"action"` | 消息类型。`message` 发起对话，`action` 发送控制指令 |
+| `payload.text` | — | string | prompt 文本（也兼容顶层 `text` / `prompt`） |
+| `payload.attachments` | — | array | 附件列表，元素含 `type`（`image`/`voice`/`video`/`file`）、`url`、`urlType`（`local-path`/`url`）等 |
+| `version` | — | string | 协议版本，默认 `"1.0"` |
+| `source.platform` | — | string | 来源平台，默认 `"generic"` |
+| `source.sender.id` | — | string | 发送者 ID，用于限流；缺省为 `"unknown"` |
+| `source.sender.name` | — | string | 发送者名称 |
+| `source.conversation.id` | — | string | 会话 ID，缺省取 `id` |
+| `source.conversation.type` | — | `"direct"` \| `"group"` | 会话类型，默认 `"direct"` |
+| `action` | — | `"cancel"` \| `"status"` | 仅 `type="action"` 时使用的控制动作 |
+| `callback.url` | — | string | 异步回传结果的回调地址（模式 B） |
+| `callback.headers` | — | object | 回调请求附加的自定义头 |
+| `timeoutMs` | — | number | 单次执行超时（毫秒），优先级高于 `settings.gateway.runTimeoutMs`；也可用请求头 `X-Codebuddy-Run-Timeout`。设为 0 或负数关闭超时保护 |
+
+> 权威定义见源码 `src/node/remote-gateway/gateway-protocol.ts` 的 `GatewayInboundMessage`。
 
 ### PTY 终端管理
 
