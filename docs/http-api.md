@@ -288,7 +288,7 @@ CBC 增强：
 | POST | `/api/v1/plugins/uninstall` | 卸载插件 |
 | POST | `/api/v1/plugins/update` | 更新插件到最新版本 |
 | GET | `/api/v1/plugins/marketplaces` | 列出已配置的插件市场 |
-| POST | `/api/v1/plugins/marketplaces` | 添加插件市场 |
+| POST | `/api/v1/plugins/marketplaces` | 添加插件市场（可选 `autoUpdate` 添加时即开启自动更新） |
 | POST | `/api/v1/plugins/marketplaces/browse` | 浏览市场中的可用插件 |
 | POST | `/api/v1/plugins/marketplaces/update` | 更新市场（同步远端仓库内容） |
 | POST | `/api/v1/plugins/marketplaces/auto-update` | 开启/关闭市场自动更新 |
@@ -593,6 +593,11 @@ curl http://127.0.0.1:8080/api/v1/plugins/marketplaces
 curl -X POST http://127.0.0.1:8080/api/v1/plugins/marketplaces \
   -H "Content-Type: application/json" \
   -d '{"source": "https://example.com/marketplace", "name": "my-marketplace"}'
+
+# 添加插件市场并默认开启自动更新（等价于添加后再调一次 marketplaces/auto-update）
+curl -X POST http://127.0.0.1:8080/api/v1/plugins/marketplaces \
+  -H "Content-Type: application/json" \
+  -d '{"source": "https://example.com/marketplace", "name": "my-marketplace", "autoUpdate": true}'
 
 # 浏览市场中的插件
 curl -X POST http://127.0.0.1:8080/api/v1/plugins/marketplaces/browse \
