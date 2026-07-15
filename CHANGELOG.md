@@ -7,6 +7,20 @@ CodeBuddy Code 的所有重要更新都会记录在这里。
 
 ## [未发布]
 
+## [2.121.3] - 2026-07-15
+
+### 🔧 功能改进
+
+- **stdio initialize 提速**：SDK `initialize` 握手在带 systemPrompt/agents 覆盖时不再被慢 MCP 阻塞。覆盖注入（product sync + agent rebuild，会等 MCP settle）改为后台执行，握手立即返回；首个 prompt 仍会等覆盖生效后再跑。实测一次真实会话 initialize 从 536ms（其中 529ms 花在覆盖注入）降到 ~ms 级返回。
+- **输出风格懒渲染**：内置输出风格的模板内容改为按需渲染——加载列表（`initialize` 握手、风格选择面板只需 name/description）时不再无条件渲染全部模板，真正应用某个风格时才渲染并缓存。
+
+### 🐛 Bug 修复
+
+- **首个 prompt 缺 MCP 工具（#67906 偶现续修）**：prewarm 模式下新会话第一个 prompt 的 ToolSearch 可用工具列表偶现缺少晚连的 USER-scope MCP 工具（如 netdrive / wb-issues），第二个 prompt 才有。根因是 ToolSearch 描述在 `buildTools` 时被冻结进 agent 实例的工具数组，此前的缓存失效边只失效描述缓存、不会重烤已冻结的 agent。修复在 run 路径（`resolveAgentForSession`）加 index-epoch 校验：若晚连 MCP 在 agent 冻结后才索引了新工具，则等 MCP settle 后重烤该 agent 再跑。`initialize` / `get_available_models` 不经此路径，前置请求性能零劣化。
+- **Agent 委派崩溃**：修复 sub-agent 委派 100% 失败的回归问题（`Cannot read properties of undefined (reading 'history')`）。Telemetry interceptor 在 input 为空时缺少判空导致崩溃，现在在源头和拦截器两层都加了防御性 guard。
+- **TUI 键盘输入崩溃**：修复粘贴文本 / 输入特定转义序列（如 `\x1b[1;5P` 等 Ctrl+功能键序列，可被夹带在大段粘贴中）时，`getKeyName` 读取 `undefined.length` 触发 `uncaughtException` 导致 CLI 进程崩溃退出的问题。现在 Ink 输入在 TUI 边界（`useKeybinding`）统一做空值归一化，下游键盘解析链保持 `string` 类型不变；`getKeyName` 额外保留空值守卫作纵深防御。(#66183)
+- **回滚延迟工具重试参数提示方案**：此前尝试通过注入激活工具的参数结构提示来引导模型自我纠正，经真实实验验证对部分模型的参数退化场景无效。现回滚该方案，改由上游工具直连方式解决，避免无效的提示注入带来额外开销。
+
 ## [2.121.2] - 2026-07-14
 
 ### 🔧 功能改进
